@@ -14,7 +14,7 @@
 <div><div class="kicker">产品研究　/　开题报告　　V0.2　·　2026.12.08</div>
 <h1>VisionLab Agent</h1><div class="subtitle">面向计算机视觉的自主科研助手</div>
 <p>建筑分割的平均得分提高了，天空却分得更差。该接受新配置，还是再做一次实验？VisionLab 将从研究者给定的目标、代码、数据和预算出发，寻找能改变决策的证据。</p>
-<div class="actions"><a href="#problem">阅读立项方案 ↓</a><a href="#case">探索实验数据</a></div></div>
+<div class="actions"><a href="monitor/">进入训练大屏 ↗</a><a href="#problem">阅读立项方案 ↓</a><a href="#case">探索实验数据</a></div></div>
 <figure class="coverplot">
 <div class="kicker">图 01　/　前期分割实验　·　8/8 相对 4/4</div>
 <h3>平均分都在提高，天空得分却反向变化</h3>
@@ -146,7 +146,7 @@
 <section id="roadmap"><div class="kicker">07　/　交付路线与边界</div>
 <h2>先验证一个视觉任务，再检验迁移能力</h2>
 <ol class="road">
-<li><b>已有基础　·　建筑分割</b>公开选型和确认记录，展示多指标取舍与待检验的假设。当前交互由浏览器本地规则驱动。</li>
+<li><b>已有基础　·　建筑分割</b><a href="monitor/">训练与评估大屏</a>支持查看真实分割实验、在浏览器运行聚类，以及从 Python 或 Colab 同步训练指标。模型解读与下一轮判断分别展示。</li>
 <li><b>第一阶段　·　完成一次自主研究</b>从一条研究目标开始，复现基线，执行至少一组能区分假设的对照，交付代码、数据清单、实验记录和复跑命令。保留阴性结果。</li>
 <li><b>第二阶段　·　工程验证</b>加入任务恢复、预算控制和独立验收，完成五组盲测，发布可分发的任务、失败分析及成本对照。</li>
 <li><b>第三阶段　·　迁移到图像分类</b>以 PathMNIST 少样本分类为候选任务。替换数据适配器、评测工具和领域 Skill，保留实验调度与证据记录，统计需要改动的模块和人力。</li>

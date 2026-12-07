@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisionLab · 训练与评估</title><link rel="stylesheet" href="ui.css">
+<header><div class="wrap row"><strong><svg width="33" height="33" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#2659da"/><path d="M6 10L15 27H21L30 10H24L18 21L12 10Z" fill="white"/><circle cx="18" cy="11" r="3" fill="#83ffdc"/></svg>VisionLab</strong>
+<nav><button data-tab="history" class="on">实验总览</button><button data-tab="live">实时训练</button><button data-tab="audit">数据与口径</button></nav>
+<a href="https://normanneumann.github.io/projects/visionlab/">项目说明 ↗</a></div></header>
+<main class="wrap">
+<div class="row"><div><small>VISIONLAB　/　SEGMENTATION</small><h1 id="title">建筑分割实验</h1></div><button id="save">↓　导出本轮报告</button></div>
+<section id="history">
+<div class="row filters"><span>●　历史实验　/　ADE20K</span>
+<label>评测集 <select id="role"><option value="confirmation">确认集 · 56 张</option><option value="heldout">历史复核集 · 59 张</option></select></label>
+<label>训练图像 <select id="arm"><option value="multi">多图 · 32 张</option><option value="single">单图 · 1 张</option></select></label>
+<label>随机种子 <select id="seed"><option value="all">全部 · 3 次均值</option><option>0</option><option>1</option><option>42</option></select></label></div>
+<div class="kpis" id="cards"></div>
+<div class="cols"><article><div class="row"><h2>重建损失 <em>平均 L1 ↓</em></h2><div><i></i>多图　<i class="purple"></i>单图</div></div><div id="loss"></div><div id="lossnote"></div></article>
+<article><div class="row"><h2>分项表现 <em>IoU / %</em></h2><div><i class="gray"></i>4/4　<i></i>8/8</div></div><div id="classes"></div><div class="row" id="light"></div></article></div>
+<article class="decision"><div class="row"><h2>下一轮判断　<b id="flag"></b></h2><label>天空 IoU 允许下降 <input type="range" min="0" max="30" value="5" id="limit"> <output id="tol"></output> 个百分点</label></div>
+<div id="reason"></div></article>
+<div class="cols"><article><h2>选型集 · 30 组配置 <em>多图 mIoU / %</em></h2><p>横轴为区域簇数，纵轴为外观簇数。点击色块查看分项。</p><div id="heat"></div><p id="focus"></p></article>
+<article><h2>第 512 步预测回测 <em>重建损失</em></h2><div id="forecast"></div><p>只用前 3 个窗口的首尾斜率，从第 384 步外推一个窗口。与沿用上次观测值对比，平均绝对误差越低越好。小样本回测不能预测分割精度。</p></article></div>
+</section>
+<section hidden id="live"><article><div class="row"><h2>浏览器训练 <em>RGB K-means</em></h2><label>颜色簇数 <select id="k"><option>4</option><option selected>6</option><option>8</option><option>12</option></select></label><button id="run" class="primary" disabled>开始训练</button><button id="pause" disabled>暂停</button></div>
+<p>浏览器在示例图上逐轮聚类。左侧为输入，右侧为当前聚类结果。此处没有像素真值，只评估颜色重建误差。</p>
+<div class="cols"><canvas id="source" width="300" height="200"></canvas><canvas id="result" width="300" height="200"></canvas></div>
+<progress id="bar" max="36" value="0"></progress><div id="status">准备图像中</div><div id="curve"></div><div id="advice"></div></article>
+<article><div class="row"><h2>Epoch 训练监控</h2><select hidden id="runs" aria-label="外部任务"></select></div><p id="external">示例记录 · 本地实训的图像块自编码器，每 5 个 epoch 采样一次。打开上方 Colab 示例即可监控云端训练。</p><div id="feed"></div></article></section>
+<section hidden id="audit"><article><h2>数据来源与质量</h2><p>面向检查训练状态的算法工程师、复核假设的研究者，以及决定是否接受新配置的产品负责人。下载 CSV 可复核各行数据。</p><div id="tables"></div>
+<p>清洗保留原文件。去除两端空白，统一数值类型，检查有限值、取值范围和预期主键。剔除无效行、合并完全重复行。主键冲突、缺组或配对初始化不一致时停止生成。逐行复核四类均值，容差 0.000001。</p><a href="https://github.com/NormanNeumann/single-image-segmentation-showcase/tree/44b976c68dbad504c02f9370a6618092a13ca75d/experiments">实验来源与版本 ↗</a></article>
+<article><h2>字段字典与指标口径</h2><div id="fields"></div>
+<p>先在同一评测集累积像素混淆矩阵，按类计算 TP / (TP + FP + FN)，再对四类取等权平均得到 mIoU。全部种子视图对 0、1、42 等权平均。变化量按未舍入比率之差乘 100，单位为百分点。</p>
+<p>选型集 56 张仅用于多图配置搜索。确认集 56 张独立验证，历史复核集 59 张曾用于早期实验。训练使用无标签图像，语义映射另用 32 张有标注参考图。两组配置同时改变簇数和映射自由度，无法单独归因。</p>
+<p>决策条件为 mIoU 提高且天空降幅不超过设置值。默认 5 个百分点是演示假设，需研究者确认。暗部、亮部按每张图真实建筑像素亮度的最低、最高四分位分组，组内正确识别的建筑像素数除以组内真实建筑像素数。</p></article>
+<article><h2>实时训练记录</h2><p>run 为实验标识，unit 区分 epoch 与 batch，step / total 是已上报进度与计划总数。loss 存放训练损失，val_loss 为同口径验证损失，val_miou 为可选的验证集平均交并比，ts 为采样时间。缺失验证值在曲线上留空。最低验证损失按实际采样点判断。</p><p>试用数据另取建筑图灰度图像块，按空间位置分成 1,920 个训练块和 480 个验证块。16 → 5 → 16 自编码器以像素均方误差衡量重建质量。记录 50 轮中的 10 个采样点，与上方 138 条历史记录独立。</p></article></section>
+<article id="ai"><div class="row"><h2>AI 实验解读 <em id="mode">本地版可连接 OpenAI</em></h2><button class="primary" id="analyze">接入分析模型</button></div><div id="interpret"></div><div id="answer" aria-live="polite"></div></article>
+<footer class="row"><span>VisionLab　/　训练监控与评估　v0.1</span><a href="https://normanneumann.github.io/projects/visionlab/visionlab-monitor.zip">下载本地版 · 源码、数据与测试 ↓</a></footer></main>
+<dialog id="setup"><h2>启用本地分析</h2><p>下载并解压本地版，在目录中运行 python3 server.py。启动前通过环境变量 OPENAI_API_KEY 配置密钥，详见 README.md。密钥只保存在本地服务端。</p><p>点击生成时会将本轮指标摘要发送给所选模型，可能产生 API 费用。不会发送原始图片。网页版保留离线解读和规则判断。</p><a href="https://normanneumann.github.io/projects/visionlab/visionlab-monitor.zip">下载本地版 ↓</a>　<button onclick="this.closest('dialog').close()">关闭</button></dialog>
+<script src="data/clean.js"></script><script src="data/epochs.js"></script><script src="app.js"></script><script src="live.js"></script></html>
