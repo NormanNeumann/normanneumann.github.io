@@ -1,0 +1,63 @@
+{
+  "controller_fields": [
+    "adopt_pending_disruption_resolution",
+    "adopt_pending_player_id",
+    "allowed_actions",
+    "gameOver",
+    "next_player_id",
+    "phase",
+    "recommended_action",
+    "round",
+    "traverse_stage"
+  ],
+  "events": [
+    {
+      "actor": 1,
+      "before": 0,
+      "after": 0,
+      "phase": "ENVISION",
+      "notified": 0,
+      "round": 1
+    },
+    {
+      "actor": 0,
+      "before": 0,
+      "after": 1,
+      "phase": "ENVISION",
+      "notified": 4,
+      "round": 1
+    },
+    {
+      "actor": 1,
+      "before": 1,
+      "after": 2,
+      "phase": "ENVISION",
+      "notified": 4,
+      "round": 1
+    },
+    {
+      "actor": 2,
+      "before": 2,
+      "after": 3,
+      "phase": "ENVISION",
+      "notified": 4,
+      "round": 1
+    },
+    {
+      "actor": 3,
+      "before": 3,
+      "after": 4,
+      "phase": "ENVISION",
+      "notified": 4,
+      "round": 1
+    },
+    {
+      "actor": 4,
+      "before": 4,
+      "after": 0,
+      "phase": "TRAVERSE",
+      "notified": 4,
+      "round": 1
+    }
+  ]
+}

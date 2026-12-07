@@ -1,7 +1,106 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cyber Nations · Colin Wen</title><link rel="stylesheet" href="../../portfolio-v2.css"><link rel="stylesheet" href="../../topics.css"></head>
-<body id="top"><header><a href="../../" class="brand"><svg class="logo" viewBox="0 0 36 36" fill="#234ce8" aria-hidden="true"><path d="M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z"/></svg>Colin Wen</a><nav><a href="../../#work">作品集</a><a href="https://github.com/NormanNeumann">GitHub ↗</a></nav></header><main><article><a class="back" href="../../#work">← 返回作品集</a><div class="label">团队项目</div><h1>Cyber Nations</h1><div class="topics"><span>前后端</span></div><p>把实体桌游搬到线上。玩家点击跳过后，所有人的界面如何切换到同一个回合？</p><h2>六人团队中的客户端工作</h2><p>这是澳大利亚国立大学的多人桌游数字化项目。我用 Godot 和 C# 实现客户端事件、规则交互与界面，整合 2D 资源，并与负责 C++ 服务端的队友联调。团队交付了可运行的多人策略原型。</p>
-<h2>谁决定下一位玩家？</h2><p>假如玩家点击「跳过」时客户端就自行切换回合，服务端拒绝操作或切换阶段后，两边的状态就可能不同。我把「玩家发出意图」与「界面确认结果」拆开。</p>
-<ol><li><b>提交操作</b>　客户端把玩家选择编码成 JSON，发送给服务端。</li><li><b>确认回合</b>　服务端检查操作，返回当前行动者和所处阶段。</li><li><b>刷新界面</b>　客户端解析状态，更新可用操作和回合提示，避免再维护一份独立的跳过标记。</li></ol>
-<h2>断开后端也能检查界面</h2><p>我用模拟状态响应检查阶段切换和界面更新，再接入真实服务端核对结果。对于需要分配多个标记的操作，界面会在提交前检查组合是否合法，防止把无效选择发给服务端。</p></article></main><footer><span>© 2026 Colin Wen</span><a href="#top">回到顶部 ↑</a></footer></body></html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CyberNations · 多人桌游数字化｜Colin Wen</title>
+<meta name="description" content="ANU TechLauncher 团队项目。Godot 与 C# 客户端如何呈现六边形棋盘、对接 C++ 房间服务器，并用五个本地会话验证回合切换。">
+<link rel="stylesheet" href="../../portfolio-v2.css"><link rel="stylesheet" href="case.css">
+</head>
+<body id="top">
+<header><a href="../../" class="brand"><svg class="logo" viewBox="0 0 36 36" fill="#234ce8" aria-hidden="true"><path d="M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z"/></svg>Colin Wen</a>
+<nav><a href="../../#work">← 作品集</a><a href="#docs">项目原文 ↓</a></nav></header>
+<main>
+<div class="intro">
+<div><div class="label">ANU TECHLAUNCHER　/　2026 S1</div>
+<h1>CyberNations</h1><h2>把实体桌游带到多人客户端</h2>
+<p>一条路线跨过几块六边形地块，玩家想知道沿途能获得哪些资源。有人选择跳过，其他人需要知道接下来轮到谁。我负责把这些桌面上看得见的变化，转成 Godot 里的交互和状态更新。</p>
+<div class="tags"><span>Godot 4.6.1</span><span>C#</span><span>HTTP / JSON</span><span>C++17 联调</span></div>
+<div class="actions"><a class="primary" href="https://sites.google.com/view/cybernations2025/home">团队主页 · Landing Page ↗</a><a href="#trace">查看接口实测 ↓</a></div></div>
+<figure><a href="godot.png" aria-label="查看 Godot 原型全尺寸截图"><img src="godot.png" width="3024" height="1898" alt="Godot 原型界面，左侧为五位玩家，中间是六边形棋盘和路径，右侧为状态摘要，下方为资源轨道"></a>
+<figcaption>Godot 开发模式下的模拟棋盘　·　<a href="https://github.com/CyberNations01/Cybernations_Godot_Engine#readme">客户端仓库原图 ↗</a></figcaption></figure>
+</div>
+<div class="strip"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine"><small>01 / GODOT · C#</small>客户端仓库 ↗</a><a href="https://github.com/CyberNations01/Cybernation_Server"><small>02 / C++17</small>房间服务器仓库 ↗</a><a href="https://sites.google.com/view/cybernations2025/repo-docs"><small>03 / ANU TECHLAUNCHER</small>团队交付资料索引 ↗</a></div>
+<div class="layout">
+<aside><a href="#brief">01　项目与分工</a><a href="#board">02　棋盘与交互</a><a href="#protocol">03　客户端与服务器</a><a href="#trace">04　五会话实测</a><a href="#delivery">05　交付边界</a><a href="#docs">06　项目原文</a></aside>
+<div class="body">
+<section id="brief"><div class="label">01　/　项目与分工</div>
+<h2>实体桌游里，玩家共同维护一张棋盘</h2>
+<p>CyberNations 由澳大利亚国立大学控制论学院（ANU School of Cybernetics）设计。玩家共同应对资源变化与突发事件，观察当下的选择怎样影响后续世代。团队的任务是把这套协作体验做成能演示、能测试、能由下一届继续开发的数字原型。</p>
+<div class="split"><div><h3>我的工作　/　Godot 客户端</h3><p>用 C# 组织界面事件、棋盘与资源提示，整合 2D 素材，接入房间服务，将后端返回的数据转换成玩家面板、阶段提示和可用操作。</p></div>
+<div><h3>团队交付　/　四个部分</h3><p>C++ 房间服务负责规则与状态。Godot 客户端验证交互设计，Web 客户端承担最终试玩，独立的 Java / Python 仿真工具用于规则分析。</p></div></div>
+<p>项目早期比较了本地单人、本地多人和网络联机方案。我们保留独立服务器，缩小首版规则范围。这样，Godot 和 Web 可以共用同一套回合逻辑，团队也能在 Godot 对接尚未完成时演示核心流程。</p>
+</section>
+<section id="board"><div class="label">02　/　个人实现</div>
+<h2>鼠标指向一条边，怎样找到整条路线？</h2>
+<p>棋盘有 11 个六边形位置。玩家看到的是一条连续路径，程序拿到的却是各块地形上的边和资源。只读取鼠标下方的地块，会漏掉相邻地块上连通的资源。</p>
+<figure class="diagram">
+<div class="path"><div><small>01 / 标识</small><b>地块编号 + 边编号</b><span>EdgeKey</span></div><i>→</i><div><small>02 / 连通</small><b>合并相连的边</b><span>Union / Find</span></div><i>→</i><div><small>03 / 悬停</small><b>读取整条路径的资源</b><span>PathHovered</span></div></div>
+<figcaption>棋盘更新时建立连通关系，鼠标移动时复用汇总结果。</figcaption></figure>
+<p>我在 <code>HiveBoardView</code> 中用并查集合并两种连接，一种是同一块地形内相通的两条边，另一种是相邻地块接壤的边。按连通分量汇总资源后，每条边都可以查到对应的总量。鼠标仍停在同一条边时，不再重复发送悬停事件。</p>
+<div class="refs"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/main/components/HiveBoardView.cs#L365-L459">查看连通计算 ↗</a><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/commit/aa6f294c1740035433bfe4e4bb7d15a659b84aac">个人提交 · aa6f294 ↗</a></div>
+<h3>让无效分配在提交前就能被发现</h3>
+<p>反馈标记弹窗里，玩家需要把标记分配到轨道、袋子和储备区。界面检查是否选中了轨道位置、三个去向是否都有标记，以及同一枚标记有没有被重复使用。组合无效时，确认按钮保持禁用并显示提示。交接时，这项交互已能在客户端验证，REST 端的对应动作仍待接通。</p>
+<div class="refs"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/Envision%20Phase/FeedbackTrackManipulationPopup.cs#L228-L287">弹窗校验 ↗</a><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/application/gateway/CybernationRestGameGateway.cs#L1370-L1403">接口映射范围 ↗</a></div>
+</section>
+<section id="protocol"><div class="label">03　/　系统协作</div>
+<h2>点击 Pass 后，谁决定下一位玩家？</h2>
+<p>如果客户端直接把行动者编号加一，它就可能选中已经跳过的玩家，或漏掉最后一人跳过时的阶段切换。我把操作提交与界面刷新分开，让客户端依据房间返回的状态更新。</p>
+<figure class="flow">
+<div><small>GODOT / C#</small><b>界面与 Presenter</b><span>接收 Envision 操作，组装命令。界面可以切换到 Loopback 模式，用模拟数据单独检查显示。</span></div>
+<em>↓　提交操作　 ·　 ↑　更新视图模型</em>
+<div><small>HTTP / JSON</small><b>REST Gateway</b><span>加入房间后保存会话标识。通过 POST /action 发送操作，其他客户端通过 GET /messages 取回更新。</span></div>
+<em>↓　会话与动作　 ·　 ↑　消息与快照</em>
+<div><small>C++17</small><b>Room → GameRoom → RoundController</b><span>房间按连接确定玩家身份，回合控制器核对行动顺序与阶段。操作成功后，服务器把最新快照放入各连接的消息队列。</span></div>
+<figcaption>当前联调使用 HTTP 轮询。WebSocket 网关是预留路径。</figcaption></figure>
+<h3>避免上一轮请求没结束，下一轮又发出</h3>
+<p>我在 REST 网关里加了轮询条件。会话有效、没有请求在途、到达下次轮询时间时才请求消息。正常情况下间隔至少 750 毫秒，发生请求异常后等待 3 秒再试。这个间隔是调度参数，实际同步耗时还取决于服务端处理与网络。</p>
+<div class="refs"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/commit/028a3b99c5dfb6faac5bb8c2b3de758ab6c1828c">个人提交 · 房间联调 ↗</a><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/application/gateway/CybernationRestGameGateway.cs#L127-L173">轮询逻辑 ↗</a><a href="https://github.com/CyberNations01/Cybernation_Server/blob/78480b71c93bbd19b4c861b1cf83df20c85b63ce/src/net/Room.cpp#L19-L36">房间分发 ↗</a><a href="https://github.com/CyberNations01/Cybernation_Server/blob/78480b71c93bbd19b4c861b1cf83df20c85b63ce/src/game/RoundController.cpp#L28-L56">回合判定 ↗</a></div>
+</section>
+<section id="trace"><div class="label">04　/　交付后复测　·　2026.12.08</div>
+<h2>五个会话，六次请求，一次阶段切换</h2>
+<p>本次复测使用独立 C++ 房间服务器。脚本先让未轮到的 P2 提交一次跳过，再让五个会话依次提交。每次请求后，其余四个会话分别轮询，核对控制器快照以及消息队列里是否出现新快照。</p>
+<figure class="replay"><div class="cap"><small>HTTP TRACE　/　ROUND 01</small><span>本地实测记录</span></div>
+<div id="choices" role="group" aria-label="选择请求记录"><button aria-pressed="true">P2 提前</button><button aria-pressed="false">P1 跳过</button><button aria-pressed="false">P2 跳过</button><button aria-pressed="false">P3 跳过</button><button aria-pressed="false">P4 跳过</button><button aria-pressed="false">P5 跳过</button></div>
+<div aria-live="polite" id="result">
+<div class="readout"><div><small>当前行动者</small><b id="turn">P1 → P1</b></div><div><small>请求后阶段</small><b id="phase">ENVISION</b></div><div><small>收到新快照的其他会话</small><b id="count">0 / 4</b></div></div>
+<p id="explain">P2 提前提交，服务端保持 P1 行动。其余会话没有收到新的广播快照。</p></div>
+<figcaption>点击上方请求查看记录。界面编号从 P1 开始，原始数据中的玩家编号从 0 开始。本页只回放数据，不连接游戏服务器。</figcaption></figure>
+<p>五次有效操作中，其余四个会话每次都收到了与发起方一致的控制器快照。最后一次操作后，阶段从 Envision 进入 Traverse。这个测试覆盖顺序请求与轮询，尚未覆盖五台设备上的 Godot 客户端、并发操作或断线恢复。</p>
+<div class="refs"><a href="room-trace.json">精简记录 JSON ↗</a><a href="https://github.com/NormanNeumann/normanneumann.github.io/blob/main/projects/cybernations/verify_room.py">复测脚本 ↗</a><a href="https://github.com/CyberNations01/Cybernation_Server/tree/78480b71c93bbd19b4c861b1cf83df20c85b63ce">服务端版本 · 78480b7 ↗</a></div>
+<details><summary>如何复核这组数据</summary><p>在独立环境检出上方服务器版本，将 <code>src/net/room-http-server.cpp</code> 中的监听地址和端口由 <code>0.0.0.0:8081</code> 改为 <code>127.0.0.1:18871</code>，同步修改启动提示。将脚本放在仓库根目录。复测没有改动游戏逻辑。在仓库根目录编译，使用 Python 3 运行下载的脚本。</p>
+<pre>make room-server
+python3 verify_room.py ./out/room-server 18871</pre>
+<p>脚本启动临时服务，依次检查加入房间、开始、越序操作、正常轮转和阶段切换，最后关闭进程。输出中省略会话标识与完整棋盘。</p></details>
+</section>
+<section id="delivery"><div class="label">05　/　交付边界</div>
+<h2>同一个界面，为什么换了服务器会少一个标记？</h2>
+<p>客户端仓库随附的 <code>ServerForTest</code> 会在快照中列出 <code>passedPlayers</code>。独立服务器的这次复测能读到行动者与阶段，却没有返回已跳过的玩家列表。Godot 网关在字段缺失时返回空集合。因此，回合切换正确，并不能证明每位玩家旁的 PASS 标记也能正确显示。</p>
+<div class="refs"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/ServerForTest/src/game/RoundController.cpp#L338-L341">内置测试服务 ↗</a><a href="https://github.com/CyberNations01/Cybernation_Server/blob/78480b71c93bbd19b4c861b1cf83df20c85b63ce/src/game/RoundController.cpp#L348-L360">独立服务 ↗</a><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/application/gateway/CybernationRestGameGateway.cs#L2032-L2055">客户端读取逻辑 ↗</a></div>
+<h3>团队最终交付了什么？</h3>
+<p>交付时，Godot 原型已有棋盘、玩家与资源面板、阶段弹窗和房间通信，部分动作仍待完整映射。团队用 Web 端完成本地试玩，由一位真人控制 P1，四个机器人控制 P2 至 P5。接手团队可以先统一两套服务的快照字段，再补齐动作映射与多人断线恢复。</p>
+</section>
+<section id="docs"><div class="label">06　/　团队公开原文</div><h2>从最初计划到最终交接</h2>
+<div class="docs">
+<a href="https://sites.google.com/view/cybernations2025/home"><b>Landing Page ↗</b><span>团队主页、项目介绍视频与教育目标</span></a>
+<a href="https://docs.google.com/document/d/1XSGggPSf9VKBMwe39Z9Qy_lyzrYnLmL734lxMjlBh3M/edit?tab=t.0#heading=h.nozqtn8svdwk"><b>Statement of Work ↗</b><span>查看 §7–8 的原型目标、迭代计划与交付范围</span></a>
+<a href="https://docs.google.com/document/d/1iXlCZOjghiu7QTCoB87aH5fheWYysRNM8v6egD77RyM/edit?tab=t.0#heading=h.9szeoxpgwrhw"><b>Handover Document ↗</b><span>查看 §4 的实现边界、§5 的运行说明和 §6 的测试记录</span></a>
+<a href="https://sites.google.com/view/cybernations2025/whats-new"><b>What’s New ↗</b><span>对照 Web 演示、Godot 原型与后端的阶段成果</span></a>
+</div></section>
+</div></div></main>
+<footer><span>© 2026 Colin Wen</span><a href="#top">回到顶部 ↑</a></footer>
+<script>
+const requests = [{"actor": 1, "before": 0, "after": 0, "phase": "ENVISION", "notified": 0, "round": 1}, {"actor": 0, "before": 0, "after": 1, "phase": "ENVISION", "notified": 4, "round": 1}, {"actor": 1, "before": 1, "after": 2, "phase": "ENVISION", "notified": 4, "round": 1}, {"actor": 2, "before": 2, "after": 3, "phase": "ENVISION", "notified": 4, "round": 1}, {"actor": 3, "before": 3, "after": 4, "phase": "ENVISION", "notified": 4, "round": 1}, {"actor": 4, "before": 4, "after": 0, "phase": "TRAVERSE", "notified": 4, "round": 1}];
+const buttons = [...document.querySelectorAll('#choices button')];
+function render(index) {
+  const r = requests[index];
+  buttons.forEach((btn,i)=>btn.setAttribute('aria-pressed', String(i===index)));
+  const show = (id,value)=>document.getElementById(id).textContent=value;
+  show('turn','P'+(r.before+1)+' → P'+(r.after+1));
+  show('phase',r.phase);
+  show('count',r.notified+' / 4');
+  if(index===0) show('explain','P2 提前提交，服务端保持 P1 行动。其余会话没有收到新的广播快照。');
+  else if(r.phase==='TRAVERSE') show('explain','五人均已跳过，进入 Traverse 阶段。回合编号仍为 1，下一位行动者是 P1。');
+  else show('explain','P'+(r.actor+1)+' 按顺序跳过，轮到 P'+(r.after+1)+'。其余四个会话通过轮询收到相同的控制器快照。');
+}
+buttons.forEach((b,i)=>b.addEventListener('click',()=>render(i)));
+</script></body></html>
