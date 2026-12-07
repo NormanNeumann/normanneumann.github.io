@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cyber Nations · Colin Wen</title><link rel="stylesheet" href="../../style.css"></head>
+<title>Cyber Nations · Colin Wen</title><link rel="stylesheet" href="../../portfolio-v2.css"></head>
 <body id="top"><header><a href="../../" class="brand"><svg class="logo" viewBox="0 0 36 36" fill="#234ce8" aria-hidden="true"><path d="M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z"/></svg>Colin Wen</a><nav><a href="../../#work">作品集</a><a href="https://github.com/NormanNeumann">GitHub ↗</a></nav></header><main><article><a class="back" href="../../#work">← 返回作品集</a><div class="label">01　/　前后端</div><h1>Cyber Nations</h1><p>把实体桌游搬到线上。玩家点击跳过后，所有人的界面如何切换到同一个回合？</p><h2>六人团队中的客户端工作</h2><p>这是澳大利亚国立大学的多人桌游数字化项目。我用 Godot 和 C# 实现客户端事件、规则交互与界面，整合 2D 资源，并与负责 C++ 服务端的队友联调。团队交付了可运行的多人策略原型。</p>
 <h2>谁决定下一位玩家？</h2><p>假如玩家点击「跳过」时客户端就自行切换回合，服务端拒绝操作或切换阶段后，两边的状态就可能不同。我把「玩家发出意图」与「界面确认结果」拆开。</p>
 <ol><li><b>提交操作</b>　客户端把玩家选择编码成 JSON，发送给服务端。</li><li><b>确认回合</b>　服务端检查操作，返回当前行动者和所处阶段。</li><li><b>刷新界面</b>　客户端解析状态，更新可用操作和回合提示，避免再维护一份独立的跳过标记。</li></ol>
