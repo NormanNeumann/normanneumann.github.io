@@ -1,67 +1,170 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VisionLab Agent · 开题报告 · Colin Wen</title><link rel="stylesheet" href="../../portfolio-v2.css"><link rel="stylesheet" href="../../topics.css"><link rel="stylesheet" href="report.css"><meta name="description" content="从建筑图像分割的真实实验出发，研究如何将业务目标转为验收规则，并通过对照实验诊断模型退化。"></head>
-<body id="top"><header><a href="../../" class="brand"><svg class="logo" viewBox="0 0 36 36" fill="#234ce8" aria-hidden="true"><path d="M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z"/></svg>Colin Wen</a><nav><a href="../../#work">作品集</a><a href="https://github.com/NormanNeumann">GitHub ↗</a></nav></header><main><article class="report">
-<a class="back" href="../../#work">← 返回作品集</a>
-<div class="label">研究计划　/　2026.12.07</div>
-<h1>VisionLab Agent</h1>
-<p class="lead">面向语义分割的多模态评测与故障诊断</p>
-<div class="topics"><span>产品</span><span>计算机视觉</span><span>Agent &amp; Harness</span></div>
-<p>我在建筑图像分割实验中遇到一个问题。新配置让建筑轮廓更容易被识别，四类 mIoU 提高了 <strong>9.90 个百分点</strong>，天空和楼梯的 IoU 却在三个随机种子下全部下降。如果使用者最在意的是楼梯，该选哪一版？</p>
-<p>我计划为视觉算法工程师开发一个评测助手，把使用者关心的对象写成可执行的验收规则。遇到性能退化时，它将定位失败样本，提出可以被实验推翻的解释，并按计算预算安排验证顺序。</p>
-<div class="byline">Colin Wen　·　开题报告　/　v0.1 <button onclick="window.print()">打印 / 保存 PDF</button></div>
-<div class="toc"><a href="#case">01　实验案例</a><a href="#problem">02　研究问题</a><a href="#system">03　系统设计</a><a href="#test">04　验证计划</a></div>
-<section id="case"><div class="label">01　/　已有实验</div>
-<h2>同一组数据，三种选择</h2>
-<p>在 56 张独立确认图上，我固定多图训练的编码器，将外观簇和区域簇从 4/4 改为 8/8，同时放宽簇到类别的映射限制。下表取三个随机种子的均值，差值用未舍入数据计算。</p>
-<div class="lab">
-<table><caption>分割结果对照 · 差值单位为百分点</caption><thead><tr><th>指标</th><th>原配置</th><th>新配置</th><th>变化</th></tr></thead>
-<tbody><tr><th scope="row">四类 mIoU</th><td>22.16%</td><td>32.06%</td><td class="up">+9.90</td></tr><tr><th scope="row">建筑</th><td>26.79%</td><td>76.55%</td><td class="up">+49.76</td></tr><tr><th scope="row">天空</th><td>61.15%</td><td>51.19%</td><td class="down">-9.96</td></tr><tr><th scope="row">窗玻璃</th><td>0.05%</td><td>0.20%</td><td class="up">+0.16</td></tr><tr><th scope="row">楼梯</th><td>0.66%</td><td>0.31%</td><td class="down">-0.35</td></tr></tbody></table>
-<div class="switch" role="group" aria-label="选择验收目标"><button aria-pressed="true">建筑优先</button><button aria-pressed="false">天空优先</button><button aria-pressed="false">楼梯达标</button></div>
-<div class="out" aria-live="polite"><strong id="verdict">优先试用新配置</strong><p id="why">只比较建筑 IoU，新配置高出 49.76 个百分点。若还要求天空质量不下降，则需要重新评估。</p></div>
-<p class="fine">交互演示采用固定规则。前两项按目标类别 IoU 择优，第三项设定示例下限。页面没有调用在线模型。</p></div>
-<p>四类 mIoU 对每类等权平均。建筑一项的增幅足以抵消其他类的退化。由于簇数和映射方式同时改变，这组数据无法单独解释哪项改动带来了收益。</p>
-<div class="links"><a href="../vision/">原实验介绍 ↗</a><a href="confirmation.csv" download>下载本页 6 条记录 ↓</a><a href="https://github.com/NormanNeumann/single-image-segmentation-showcase/blob/44b976c68dbad504c02f9370a6618092a13ca75d/experiments/k_results/confirmation.csv">原始数据 ↗</a></div>
-</section>
-<section id="problem"><div class="label">02　/　研究问题</div>
-<h2>如何决定下一次实验做什么？</h2>
-<p>现有工具已能解决一部分问题。<a href="https://docs.voxel51.com/user_guide/evaluation/segmentations.html">FiftyOne</a> 支持按样本检查分割预测，<a href="https://docs.voxel51.com/enterprise/agent.html">FiftyOne Agent</a> 支持自然语言评测。<a href="https://github.com/karpathy/autoresearch">autoresearch</a> 展示了固定预算下的自主实验循环。VisionLab 关注这几步之间的决策。</p>
-<h3>目标能否被准确表达？</h3><p>用户说“尽量别漏掉楼梯”时，系统应优先追问漏检容忍度，结合楼梯召回率和误报上限判断。若缺少真值或该类样本不足，报告应标出证据缺口，交给人复核。</p>
-<h3>哪些原因可以用最低成本排除？</h3><p>对于楼梯退化，先复用缓存特征，固定簇数比较映射规则，再固定规则改变簇数。逐图检查有多少楼梯像素被归入建筑或天空。若改变映射后仍无改善，再检查特征分辨率和小区域保留情况。每一步都要说明观察结果如何改变下一步选择。</p>
-</section>
-<section id="system"><div class="label">03　/　拟建系统</div>
-<h2>让每个诊断结论都有对应的证据</h2>
-<p>首版接收两组预测掩码、原图、像素标注、类别表和实验配置。用户确认验收规则后，三个角色通过结构化记录交接任务。程序计算指标，模型解释异常并选择验证工具。</p>
-<div class="steps">
-<div><b>评测与规划</b><p>把自然语言需求转为关键类别、评价指标、最低要求和预算。先核对标签映射、忽略值与样本配对，再生成差异表。</p><small>Python　·　Pydantic　·　NumPy</small></div>
-<div><b>多模态诊断</b><p>按退化幅度和场景抽样，对照原图、真值和错误叠图。视觉语言模型给出候选解释，附上样本编号、反例与可验证的预测。</p><small>OpenCV　·　VLM　·　工具调用</small></div>
-<div><b>实验与复核</b><p>仅执行允许的配置变更。记录数据版本、随机种子、命令和输出，再由独立评测脚本复算指标，检查关键类别是否退化。</p><small>PyTorch　·　Docker　·　pytest</small></div></div>
-<h3>执行约束与恢复机制</h3><p>计划用 FastAPI 提交任务，用 LangGraph 管理执行状态，SQLite 持久化实验记录。相同配置与数据版本复用结果。中断后从最近成功步骤继续，超过预算或证据不足时停止，并列出未验证假设。最终测试集仅供独立验收使用。</p>
-<h3>第二个场景 · 训练停滞</h3><p>在轻量级有监督分割任务中，构造少数类样本不足、掩码插值错误等已知故障。若少数类召回率低，先检查标签完整性，再分别改变采样策略和损失权重。比较多次运行的召回与误报变化，区分“干预有效”和“已找到唯一原因”。</p>
-</section>
-<section id="test"><div class="label">04　/　验证计划</div>
-<h2>专用工具和多智能体分别带来多少收益？</h2>
-<p>第一轮拟准备 30 个诊断任务，包含已知故障、无故障对照和证据不足的案例。保留未参与调试的故障组合，向各组隐藏标准答案。使用同一基础模型，统一数据访问范围、时间、计算资源与调用预算。</p>
-<table><thead><tr><th>对照组</th><th>观察重点</th></tr></thead><tbody>
-<tr><td>直接使用 Codex</td><td>给出目标和项目材料，记录人工干预与诊断结果。</td></tr>
-<tr><td>加入诊断手册</td><td>测量标准化检查步骤本身的贡献。</td></tr>
-<tr><td>再加入评测工具</td><td>允许单个 Agent 调用与完整系统相同的工具。</td></tr>
-<tr><td>完整系统</td><td>比较拆分角色和独立复核带来的收益与额外成本。</td></tr></tbody></table>
-<p><strong>主要指标</strong>　对有故障任务，检查正确原因是否进入前三个候选且附有可复核证据。对正常任务统计误报率。对证据不足的任务检查是否正确保留判断。</p>
-<p><strong>效率与取舍</strong>　逐任务记录耗时、人工操作次数、调用成本和修复后新增的退化。若多智能体在同等预算下无法稳定优于单 Agent 加工具，则保留更轻量的实现，单独发布评测工具与测试集。</p>
-<h3>阶段性交付</h3><ol><li>复现已有分割结果，验证目标切换和指标计算。当前页面提供规则演示与数据下载。</li><li>构建可复现的故障样本、诊断工具和受控实验环境，记录成功与失败轨迹。</li><li>完成四组对照，在独立任务上复核结果，公开可分发的数据、代码和复现实验说明。</li></ol>
-<p class="fine">当前进度为立项与案例验证。自动诊断、实验调度及对照评测尚待实现，文中的分割成绩来自前期视觉实验。</p>
-</section>
-<script>
-const scenarios=[
- ['优先试用新配置','只比较建筑 IoU，新配置高出 49.76 个百分点。若还要求天空质量不下降，则需要重新评估。'],
- ['保留原配置','天空 IoU 从 61.15% 降至 51.19%，三个随机种子下均下降。按天空优先的规则，原配置更合适。'],
- ['两种配置均未达标','假设楼梯 IoU 最低要求为 10%，两个配置都低于 1%。应优先检查失败样本，再决定下一次实验。']
-];
-const choices=[...document.querySelectorAll('.switch button')];
-choices.forEach((b,i)=>b.onclick=()=>{
- choices.forEach(x=>x.setAttribute('aria-pressed',x===b));
- document.getElementById('verdict').textContent=scenarios[i][0];
- document.getElementById('why').textContent=scenarios[i][1];
-});
-</script></article></main><footer><span>© 2026 Colin Wen</span><a href="#top">回到顶部 ↑</a></footer></body></html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VisionLab Agent · 面向计算机视觉的自主科研 Agent｜Colin Wen</title>
+<meta name="description" content="从建筑分割的 30 组配置出发，研究怎样让 Agent 在给定预算内提出假设、设计实验、独立复核并交付可复现的成果。含交互图表、研究流程和系统架构。">
+<link rel="stylesheet" href="report.css">
+<script src="report.js" defer></script>
+</head>
+<body id="top">
+<header><a href="../../#work">← 作品集</a><span>Colin Wen　/　VisionLab</span><nav><a href="#case">实验数据</a><a href="#workflow">研究流程</a><button id="print">打印 / 保存 PDF</button></nav></header>
+<div class="hero"><div class="cover">
+<div><div class="kicker">产品研究　/　开题报告　　V0.2　·　2026.12.08</div>
+<h1>VisionLab Agent</h1><div class="subtitle">面向计算机视觉的自主科研助手</div>
+<p>建筑分割的平均得分提高了，天空却分得更差。该接受新配置，还是再做一次实验？VisionLab 将从研究者给定的目标、代码、数据和预算出发，寻找能改变决策的证据。</p>
+<div class="actions"><a href="#problem">阅读立项方案 ↓</a><a href="#case">探索实验数据</a></div></div>
+<figure class="coverplot">
+<div class="kicker">图 01　/　前期分割实验　·　8/8 相对 4/4</div>
+<h3>平均分都在提高，天空得分却反向变化</h3>
+<div class="legend"><span>选型集</span><span>确认集</span></div>
+<svg viewBox="0 0 510 188" role="img" aria-label="选型集和确认集的四类 mIoU 分别提高 11.10 和 9.90 个百分点。天空 IoU 在选型集提高 1.50 个百分点，在确认集下降 9.96 个百分点。">
+<g stroke="#d4dfd8" stroke-dasharray="3 4"><path d="M106 5V152M198 5V152M382 5V152M474 5V152"/></g>
+<path stroke="#8a9f99" d="M290 5V152"/><path stroke="#e3ebe5" d="M0 78H495"/>
+<g fill="#197466"><rect x="290" y="14" width="170.2" height="24" rx="2"/><rect x="290" y="94" width="23" height="24" rx="2"/></g>
+<g fill="#b65330"><rect x="290" y="42" width="151.8" height="24" rx="2"/><rect x="137.28" y="122" width="152.72" height="24" rx="2"/></g>
+<g font-size="16" font-weight="600" fill="#153e39"><text x="0" y="45">四类 mIoU</text><text x="0" y="125">天空 IoU</text><text x="321" y="112">+1.50</text></g>
+<g font-size="16" font-weight="600" fill="white"><text x="395" y="32">+11.10</text><text x="384" y="60">+9.90</text><text x="145" y="140">−9.96</text></g>
+<g text-anchor="middle" font-size="14" fill="#526a65"><text x="106" y="175">−12</text><text x="198" y="175">−6</text><text x="290" y="175">0</text><text x="382" y="175">+6</text><text x="474" y="175">+12</text></g></svg>
+<figcaption>单位为百分点。两组各 56 张图，取三个随机种子的均值。</figcaption>
+</figure></div></div>
+<div class="layout">
+<aside><div class="kicker">CONTENTS　/　目录</div>
+<nav aria-label="报告目录">
+<a href="#problem">01　服务对象与问题</a>
+<a href="#case">02　分割实验与决策</a>
+<a href="#solution">03　产品方案与假设</a>
+<a href="#workflow">04　自主研究流程</a>
+<a href="#system">05　系统架构</a>
+<a href="#test">06　对照与验收</a>
+<a href="#roadmap">07　交付与迁移</a>
+<a href="#sources">08　数据与参考</a>
+</nav>
+<div class="sidefoot">Colin Wen　·　产品研究<br>计算机视觉 / Agent &amp; Harness<br><a href="#top">返回封面 ↑</a></div></aside>
+<main>
+<section id="problem"><div class="kicker">01　/　研究动机</div>
+<h2>谁需要决定下一次实验做什么？</h2>
+<p class="lead">首版面向已有可运行代码和标注评测集、算力有限的视觉算法团队。研究者确定优化目标与边界，VisionLab 负责在预算内设计对照、执行实验、检验解释，并交付可复现的报告。</p>
+<div class="note"><b>项目进度　·　开题阶段</b>本页可交互查看已有分割数据，模拟目标变化如何影响选型。自主实验、独立复核和跨领域迁移均为待验证方案。分割成绩来自前期项目。</div>
+<table><thead><tr><th>服务对象</th><th>工作中遇到的决策</th><th>期望拿到的结果</th></tr></thead><tbody>
+<tr><td>视觉算法工程师</td><td>新配置平均分更高，关键类别却退化，能否替换基线？</td><td>逐类差异、失败样本、验收判定及可回退的配置。</td></tr>
+<tr><td>高校与企业研究人员</td><td>训练停滞，多个解释都说得通，有限算力先花在哪？</td><td>竞争假设、最小对照实验、支持证据和反例。</td></tr>
+<tr><td>研发负责人及复核者</td><td>换一台机器、换一批数据，团队能否重复得到结论？</td><td>环境、版本、命令、成本记录和独立复跑结果。</td></tr>
+</tbody></table>
+<h3>为什么已有指标和通用助手仍值得做一次对照？</h3>
+<p>熟悉任务的人可以明确指定关键类别，也可以直接让 Codex 编写分析脚本。难点出现在下一轮。一次改动同时影响几个环节，怎样区分原因？前一轮已经排除的假设，如何避免重复验证？换人接手后，如何确认结论使用了哪批样本？</p>
+<p>本项目要检验，在同样的模型与算力条件下，持续保存实验状态、按证据选择下一步并独立复核，能否减少人工干预和错误归因。</p></section>
+<section id="case"><div class="kicker">02　/　已有数据　·　交互案例</div>
+<h2>建筑分得更准，是否值得换掉原配置？</h2>
+<p>在 ADE20K 室外图像上固定多图训练的编码器，先在选型集比较 30 组配置，再把选出的 8/8 和原有 4/4 放到另一批图上确认。斜线前后分别表示外观簇数和区域簇数。簇与语义类别的对应关系由独立参考集确定。</p>
+<figure><div class="kicker">图 02　/　选型集　·　30 组配置</div><h3>改变哪一级聚类数，平均分变化更大？</h3>
+<p class="small">横轴为区域簇数，纵轴为外观簇数。颜色越深，四类 mIoU 越高。点选格子查看该配置的逐类得分。</p>
+<div id="heat" aria-label="选型集平均 mIoU 百分比"></div><div id="detail" aria-live="polite"></div>
+<figcaption>每格为三个种子的平均 mIoU（%）。选型集上，4/4 → 4/8 提高约 10.07 个百分点，4/4 → 8/4 提高约 2.28 个百分点。增加区域簇数也给了类别映射更多自由度，尚不能拆分两者的贡献。</figcaption></figure>
+<h3>换一批图，天空得分的变化方向反转</h3>
+<p>8/8 的天空 IoU 从选型集的 50.84% 变为确认集的 51.19%，只相差 0.35 个百分点。两批图上，4/4 基线却从 49.34% 变为 61.15%。因此，先检查基线的评估路径和样本构成，比直接把差异归因于过拟合更有依据。</p>
+<figure class="lab"><div class="kicker">图 03　/　验收模拟　·　两组数据</div><h3>给同一次改动换一个验收目标</h3>
+<div class="switch" id="split" role="group" aria-label="查看数据集"><button aria-pressed="false">选型集</button><button aria-pressed="true">确认集</button></div>
+<table class="metrics"><thead><tr><th>指标</th><th>4/4</th><th>8/8</th><th>变化（百分点）</th></tr></thead><tbody id="numbers"></tbody></table>
+<div class="switch" id="goal" role="group" aria-label="示例验收目标"><button aria-pressed="true">建筑提升，天空限降</button><button aria-pressed="false">建筑优先</button><button aria-pressed="false">天空优先</button><button aria-pressed="false">楼梯达标</button></div>
+<div id="limit"><label for="tol">天空 IoU 最多可下降 <output id="value" for="tol">2</output> 个百分点</label><input id="tol" type="range" min="0" max="12" value="2" step="0.5"></div>
+<div class="note" aria-live="polite"><b id="verdict"></b><span id="why"></span></div>
+<figcaption>示例按组均值判定，差值用未舍入数据计算。示例阈值可调整，未调用在线模型。选型结果仅供探索，确认结果用于复核。</figcaption></figure>
+<details><summary>逐种子核对天空 IoU 的变化</summary>
+<table><thead><tr><th>随机种子</th><th>选型集（百分点）</th><th>确认集（百分点）</th></tr></thead>
+<tbody id="seeds"></tbody></table>
+<p>三个种子均有方向反转，种子 1 的降幅尤其大。同一数据集上的多次运行不能替代独立抽样。要估计图像差异带来的不确定性，需保留逐图混淆矩阵，在各组内对两种配置配对重采样，再重算汇总 IoU。</p></details>
+<noscript>启用 JavaScript 可切换验收规则、查看每组配置。原始记录可在第八节下载。</noscript>
+<div class="links"><a href="../vision/">阅读分割项目 ↗</a><a href="selection_by_seed.csv" download>选型记录 ↓</a><a href="confirmation.csv" download>确认记录 ↓</a></div></section>
+<section id="solution"><div class="kicker">03　/　产品方案</div>
+<h2>把目标写成可以被实验推翻的判断</h2>
+<blockquote>“在不重新训练编码器的条件下，提高建筑 IoU，天空 IoU 最多下降两个百分点。请解释两个数据集上的差异，并交付可复跑的实验。”<small>示例任务　/　约束由研究者设定</small></blockquote>
+<p>目标清楚时直接生成实验计划。若研究者只说“别漏掉小目标”，系统先询问漏检和误报哪个代价更高，再选择召回率、误报上限与样本范围。缺少标注时，先列出可做的检查及需要补充的证据。</p>
+<h3>先做能区分不同原因的低成本检查</h3>
+<table><thead><tr><th>待检验假设</th><th>最小验证实验</th><th>结果怎样影响下一步</th></tr></thead><tbody>
+<tr><td>① 评估路径差异</td><td>每个种子固定一份 4/4 聚类中心与映射，用两套评估代码处理同一批图，逐图核对预测与计分。</td><td>若结果不一致，先修复并复算。若一致，转查样本构成。</td></tr>
+<tr><td>② 场景构成差异</td><td>按场景与天空占比分层，比较层内差值，逐图检查极端样本。</td><td>若差异集中在特定场景，补足该层样本后验证，保留反例。</td></tr>
+<tr><td>③ 类别映射冲突</td><td>固定 8 个区域簇，在参考集上改变映射约束，检查天空误分为建筑的像素。</td><td>若误分减少，检查建筑收益能否保留。若未改善，降低该假设优先级。</td></tr>
+</tbody></table>
+<p>这三项均为待做实验。已有确认集的结果已经公开，后续用它做过诊断或调参的方案，须在新的未使用样本上验收。证据不足时，交付未解问题和最小补充实验。</p></section>
+<section id="workflow"><div class="kicker">04　/　拟建流程</div>
+<h2>一次研究如何推进，又在何时停止？</h2>
+<p>用户提供研究主命题、仓库版本、数据使用范围、可修改项和资源上限。每轮开始前写明预测、对照和停止条件。每轮结束后记录哪条证据改变了下一步选择。</p>
+<figure><div class="kicker">图 04　/　研究决策流程</div>
+<div class="flow">
+<div class="node dark">01　确定目标与验收条件<small>研究者确认关键指标、成本和权限</small></div>
+<div class="arrow">↓</div>
+<div class="node">02　查阅资料，复现基线<small>核对代码、数据切分与评估口径</small></div>
+<div class="arrow">↓</div>
+<div class="loop">
+<div class="node">03　拆分子问题，提出假设<small>记录支持证据、反例及可证伪的预测</small></div>
+<div class="arrow">↓</div>
+<div class="node">04　选择并执行对照实验<small>优先复用已有结果，只改变待检验因素</small></div>
+<div class="arrow">↓</div>
+<div class="node">05　检查指标和失败样本<small>更新研究记录，检查预算与证据</small></div>
+<div class="return">↑　仍有可检验假设且预算充足，返回 03</div>
+</div>
+<div class="fork"><div><small>↓　证据支持候选方案</small><div class="node">独立复跑与留出集验收</div></div><div><small>↓　预算耗尽或证据不足</small><div class="node warn">停止探索，记录未知项</div></div></div>
+<div class="arrow">↓</div><div class="node dark">06　交付报告与复现实验包<small>结论、限制、失败路径、命令及原始证据</small></div>
+</div>
+<figcaption>独立复跑失败时，保留冲突记录，撤回未复现的结论。继续实验须使用剩余预算，超出授权范围时暂停，交由研究者决定。</figcaption></figure>
+<h3>每一项结论都能从报告查回实验</h3>
+<p>以“8/8 不满足天空限降要求”为例。读者可从结论回查两个配置的分数，再查看三个种子的记录、样本清单和计算命令。后续系统还将保存代码提交、数据摘要、环境锁定文件、关键样本的原图与错误叠图，以及复跑脚本。</p></section>
+<section id="system"><div class="kicker">05　/　工程设计</div>
+<h2>一个主 Agent 协调，程序执行与复核</h2>
+<p>主 Agent 负责选题、提出假设和选择验证路径。Skill 封装可复用的分析步骤。实验控制层（Harness）检查权限与预算、调度任务、记录状态，评测程序按固定口径计算得分。</p>
+<figure><div class="kicker">图 05　/　系统架构　·　首版候选技术</div>
+<div class="arch">
+<div class="tier dark"><b>研究工作台</b><small>目标与约束　·　实验树　·　证据与报告</small></div>
+<div class="wire">↕　任务提交与进度回传　·　FastAPI</div>
+<div class="modules"><div class="tier"><b>主 Agent</b><small>分解、规划、解释<br>LLM / VLM</small></div><div class="tier"><b>领域 Skills</b><small>基线复现、分割诊断<br>对照与消融</small></div><div class="tier"><b>研究记忆</b><small>假设、反例、检查点<br>SQLite</small></div></div>
+<div class="wire">↕　结构化工具调用　·　Pydantic 校验</div>
+<div class="tier control"><b>Experiment Harness</b><small>权限与预算　·　队列与超时　·　缓存与恢复　·　独立验收</small></div>
+<div class="wire">↕　下发配置 / 回收指标与证据</div>
+<div class="modules"><div class="tier"><b>隔离执行</b><small>Docker<br>PyTorch</small></div><div class="tier"><b>视觉评测</b><small>NumPy / OpenCV<br>逐图混淆矩阵</small></div><div class="tier"><b>实验归档</b><small>MLflow / 文件存储<br>配置、日志与产物</small></div></div>
+</div><figcaption>首版采用单 Agent 和可恢复的状态机。只有验证独立性或并行探索确有收益时，才启用隔离上下文的子 Agent。批量计算由任务队列完成。</figcaption></figure>
+<h3>长任务如何恢复？</h3>
+<p>每轮写入精简的研究记录，保留当前问题、已排除的假设、未解决的冲突、原始证据链接和剩余预算。以代码、环境、数据、参数和随机种子识别重复任务。中断后先检查产物是否齐全，再从最近的有效检查点继续。</p>
+<h3>如何约束自主执行？</h3>
+<p>实验进程只读挂载输入，在隔离目录写入结果。控制层限制命令、网络、运行时间和计算费用，禁止规划器读取最终验收标签。改动任务目标、引入外部数据或申请更多算力均需用户确认。</p></section>
+<section id="test"><div class="kicker">06　/　评测设计　·　待验证</div>
+<h2>与直接使用 Codex 相比，哪一步有增益？</h2>
+<p>首轮计划准备 30 个盲测任务，覆盖已知故障、正常对照和证据不足三类情形。示例包括掩码缩放方式错误、少数类样本不足及标注缺失。隐藏答案和泄露结论的文档，预留未参与开发的故障组合。前文公开的建筑案例只用于演示。</p>
+<table><thead><tr><th>对照组</th><th>本组新增能力</th><th>要回答的问题</th></tr></thead><tbody>
+<tr><td>A　Codex</td><td>专业提示词、完整项目材料及基础执行环境</td><td>目标明确时，通用工具能做到什么程度？</td></tr>
+<tr><td>B　+ Skills</td><td>标准化的视觉研究与诊断步骤</td><td>清单能否减少遗漏？</td></tr>
+<tr><td>C　+ 评测工具</td><td>统一的指标、切片和错误叠图工具</td><td>确定性计算能否减少误判？</td></tr>
+<tr><td>D　+ Harness</td><td>研究记忆、预算调度、断点恢复与独立复验</td><td>同等资源下，人工介入能否减少？</td></tr>
+<tr><td>E　+ 子 Agent</td><td>按需独立复核或并行研究</td><td>节约的时间和增加的正确判断能否抵偿开销？</td></tr></tbody></table>
+<p>各组使用相同任务、算力上限与总调用预算，尽量固定底层模型和版本。若 Codex 的运行环境或模型无法对齐，单列产品间比较，在相同运行环境内另做模块消融。并行分支按总消耗计费。</p>
+<h3>三项研究问题与验收依据</h3>
+<ol class="rq"><li><b>RQ1　能否得到可靠结论？</b>记录满足全部目标的任务比例。对已知故障核对前三项诊断与证据，对正常任务统计误报，对信息不足的任务检查是否保留判断。</li>
+<li><b>RQ2　能否降低复现和接手成本？</b>比较独立复跑成功率、人工干预次数、重复实验数、耗时、GPU 用量与调用费用。用中断测试核对恢复后是否遗漏或重复任务。</li>
+<li><b>RQ3　哪些任务需要多 Agent？</b>在可并行与强依赖任务上分别比较 D、E 两组。若同等预算下正确率和耗时都无稳定改善，保留单 Agent 默认路径。</li></ol>
+<div class="note"><b>判定原则</b>事先锁定每个任务的指标、容差和预算。按任务配对报告差异与不确定性，列出失败案例。数据不足时不宣称整体优于通用助手。</div></section>
+<section id="roadmap"><div class="kicker">07　/　交付路线与边界</div>
+<h2>先验证一个视觉任务，再检验迁移能力</h2>
+<ol class="road">
+<li><b>已有基础　·　建筑分割</b>公开选型和确认记录，展示多指标取舍与待检验的假设。当前交互由浏览器本地规则驱动。</li>
+<li><b>第一阶段　·　完成一次自主研究</b>从一条研究目标开始，复现基线，执行至少一组能区分假设的对照，交付代码、数据清单、实验记录和复跑命令。保留阴性结果。</li>
+<li><b>第二阶段　·　工程验证</b>加入任务恢复、预算控制和独立验收，完成五组盲测，发布可分发的任务、失败分析及成本对照。</li>
+<li><b>第三阶段　·　迁移到图像分类</b>以 PathMNIST 少样本分类为候选任务。替换数据适配器、评测工具和领域 Skill，保留实验调度与证据记录，统计需要改动的模块和人力。</li>
+</ol>
+<h3>进阶设想　/　哪些部分能跨行业复用？</h3>
+<p>若任务同样具有明确目标、可执行的验证工具和可复核的数据，可先迁移研究记录、实验编排和报告机制，再通过提示词优化、领域工具适配与必要的模型微调，检验不同领域的适用性。</p>
+<table><thead><tr><th>远期方向</th><th>可能复用的工作</th><th>必须重新验证的边界</th></tr></thead><tbody>
+<tr><td>自动驾驶感知</td><td>离线数据分场景评测、关键类别退化追踪、版本对照。</td><td>场景覆盖、风险要求和独立安全验证。离线得分不能直接作为上路依据。</td></tr>
+<tr><td>化学与药学研究</td><td>面向有机合成与新药研发团队的文献证据整理、记录管理和结果追溯。</td><td>领域数据质量、专业人员审查与机构合规要求。首版不执行化学或药学实验。</td></tr></tbody></table>
+<p class="small">以上为迁移设想，尚未进行领域微调或跨行业验证。</p></section>
+<section id="sources"><div class="kicker">08　/　资料索引</div>
+<h2>数据、方法与参考项目</h2>
+<p>分割数据固定于 <a href="https://github.com/NormanNeumann/single-image-segmentation-showcase/tree/44b976c68dbad504c02f9370a6618092a13ca75d">single-image-segmentation-showcase · 44b976c</a>。选型集包含 30 组配置 × 3 个种子，确认集仅摘录多图编码器的两组配置 × 3 个种子。先按每次运行汇总像素计算 IoU，再取种子均值。</p>
+<div class="links"><a href="selection_by_seed.csv" download>选型集 · 90 条 CSV ↓</a><a href="confirmation.csv" download>确认集 · 6 条 CSV ↓</a><a href="https://github.com/NormanNeumann/single-image-segmentation-showcase/blob/44b976c68dbad504c02f9370a6618092a13ca75d/experiments/rerank_k.py">评估代码 ↗</a><a href="https://github.com/NormanNeumann/single-image-segmentation-showcase/blob/44b976c68dbad504c02f9370a6618092a13ca75d/experiments/k_results/confirmation.csv">原始确认表 ↗</a></div>
+<ul class="refs">
+<li><a href="https://www.anthropic.com/research/claude-black-hole-physics">Anthropic · Claude Fable 5.2 物理研究案例 ↗</a>　借鉴以已知结果检查方法、再独立复核关键结论的做法。</li>
+<li><a href="https://github.com/QwenLM/Qwen-Agent">Qwen-Agent ↗</a>　参考自定义工具接口和模型调用方式。</li>
+<li><a href="https://github.com/Alibaba-NLP/DeepResearch/blob/main/WebAgent/WebResearcher/README.md">通义 · WebResearcher ↗</a>　借鉴滚动更新的研究报告，原始证据另外保存。</li>
+<li><a href="https://github.com/SakanaAI/AI-Scientist-v2">Sakana AI · The AI Scientist-v2 ↗</a>　参考分阶段实验搜索、消融与重复验证。<a href="https://pub.sakana.ai/ai-scientist-v2/paper/paper.pdf">论文 PDF ↗</a></li>
+</ul><p class="small">以上为方案参考。实际采用的依赖、版本和许可证将在实现仓库中单列。</p></section>
+<footer><a href="../../#work">← 返回作品集</a><a href="#top">回到顶部 ↑</a></footer></main></div></body></html>
