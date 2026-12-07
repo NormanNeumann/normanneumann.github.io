@@ -1,14 +1,16 @@
-# Colin Wen · 个人作品集
+# Colin Wen · [个人作品集](https://normanneumann.github.io/)
 
-[在线浏览](https://normanneumann.github.io/)
+[产品](https://normanneumann.github.io/#product) · [计算机视觉](https://normanneumann.github.io/#cv) · [Agent & Harness](https://normanneumann.github.io/#agent) · [前后端](https://normanneumann.github.io/#engineering) · [NLP](https://normanneumann.github.io/#nlp)
 
-| 方向 | 项目 |
+| 项目 | 标签 |
 | --- | --- |
-| 前后端 | [Cyber Nations](projects/cybernations/) |
-| 2D Computer Vision | [无监督建筑图像分割](projects/vision/) · [AI 辅助病灶定位](projects/pathmnist/) |
-| NLP | [五句故事生成器](projects/nanogpt/) |
-| 产品 | [中国设计院 AutoCAD 绘改助手](projects/cad/) |
+| [VisionLab Agent · 开题报告](https://normanneumann.github.io/projects/visionlab/) | 产品、计算机视觉、Agent & Harness |
+| [Cyber Nations](projects/cybernations/) | 前后端 |
+| [无监督建筑图像分割](projects/vision/) | 计算机视觉 |
+| [AI 辅助病灶定位](projects/pathmnist/) | 计算机视觉 |
+| [五句故事生成器](projects/nanogpt/) | NLP |
+| [中国设计院 AutoCAD 绘改助手](projects/cad/) | 产品 |
 
-从 main 根目录发布。运行 `python3 -m http.server 8080` 后访问 http://localhost:8080/ 。每个项目在 projects 下有独立目录，可在同目录放置演示页、PDF 及幻灯片并在详情页加入链接。
+使用 `python3 -m http.server 8080` 后访问 http://localhost:8080/ 。多选标签取交集，可通过 [组合链接](https://normanneumann.github.io/#product+cv+agent) 分享筛选结果。
 
-comparison.jpg 来自 [建筑分割实验](https://github.com/NormanNeumann/single-image-segmentation-showcase/blob/main/experiments/multi_image_results/original.jpg)。[产品研究报告](https://github.com/NormanNeumann/autocad-agent-plugin-market-research) 由独立仓库发布。
+建筑照片和实验数据取自[无监督分割项目](https://github.com/NormanNeumann/single-image-segmentation-showcase)。VisionLab 页面中的筛选规则在浏览器本地运行，报告介绍拟验证的方案。[产品研究报告](https://github.com/NormanNeumann/autocad-agent-plugin-market-research) 由独立仓库发布。

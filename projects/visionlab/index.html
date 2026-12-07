@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VisionLab Agent · 开题报告 · Colin Wen</title><link rel="stylesheet" href="../../portfolio-v2.css"><link rel="stylesheet" href="../../topics.css"><link rel="stylesheet" href="report.css"><meta name="description" content="从建筑图像分割的真实实验出发，研究如何将业务目标转为验收规则，并通过对照实验诊断模型退化。"></head>
+<body id="top"><header><a href="../../" class="brand"><svg class="logo" viewBox="0 0 36 36" fill="#234ce8" aria-hidden="true"><path d="M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z"/></svg>Colin Wen</a><nav><a href="../../#work">作品集</a><a href="https://github.com/NormanNeumann">GitHub ↗</a></nav></header><main><article class="report">
+<a class="back" href="../../#work">← 返回作品集</a>
+<div class="label">研究计划　/　2026.12.07</div>
+<h1>VisionLab Agent</h1>
+<p class="lead">面向语义分割的多模态评测与故障诊断</p>
+<div class="topics"><span>产品</span><span>计算机视觉</span><span>Agent &amp; Harness</span></div>
+<p>我在建筑图像分割实验中遇到一个问题。新配置让建筑轮廓更容易被识别，四类 mIoU 提高了 <strong>9.90 个百分点</strong>，天空和楼梯的 IoU 却在三个随机种子下全部下降。如果使用者最在意的是楼梯，该选哪一版？</p>
+<p>我计划为视觉算法工程师开发一个评测助手，把使用者关心的对象写成可执行的验收规则。遇到性能退化时，它将定位失败样本，提出可以被实验推翻的解释，并按计算预算安排验证顺序。</p>
+<div class="byline">Colin Wen　·　开题报告　/　v0.1 <button onclick="window.print()">打印 / 保存 PDF</button></div>
+<div class="toc"><a href="#case">01　实验案例</a><a href="#problem">02　研究问题</a><a href="#system">03　系统设计</a><a href="#test">04　验证计划</a></div>
+<section id="case"><div class="label">01　/　已有实验</div>
+<h2>同一组数据，三种选择</h2>
+<p>在 56 张独立确认图上，我固定多图训练的编码器，将外观簇和区域簇从 4/4 改为 8/8，同时放宽簇到类别的映射限制。下表取三个随机种子的均值，差值用未舍入数据计算。</p>
+<div class="lab">
+<table><caption>分割结果对照 · 差值单位为百分点</caption><thead><tr><th>指标</th><th>原配置</th><th>新配置</th><th>变化</th></tr></thead>
+<tbody><tr><th scope="row">四类 mIoU</th><td>22.16%</td><td>32.06%</td><td class="up">+9.90</td></tr><tr><th scope="row">建筑</th><td>26.79%</td><td>76.55%</td><td class="up">+49.76</td></tr><tr><th scope="row">天空</th><td>61.15%</td><td>51.19%</td><td class="down">-9.96</td></tr><tr><th scope="row">窗玻璃</th><td>0.05%</td><td>0.20%</td><td class="up">+0.16</td></tr><tr><th scope="row">楼梯</th><td>0.66%</td><td>0.31%</td><td class="down">-0.35</td></tr></tbody></table>
+<div class="switch" role="group" aria-label="选择验收目标"><button aria-pressed="true">建筑优先</button><button aria-pressed="false">天空优先</button><button aria-pressed="false">楼梯达标</button></div>
+<div class="out" aria-live="polite"><strong id="verdict">优先试用新配置</strong><p id="why">只比较建筑 IoU，新配置高出 49.76 个百分点。若还要求天空质量不下降，则需要重新评估。</p></div>
+<p class="fine">交互演示采用固定规则。前两项按目标类别 IoU 择优，第三项设定示例下限。页面没有调用在线模型。</p></div>
+<p>四类 mIoU 对每类等权平均。建筑一项的增幅足以抵消其他类的退化。由于簇数和映射方式同时改变，这组数据无法单独解释哪项改动带来了收益。</p>
+<div class="links"><a href="../vision/">原实验介绍 ↗</a><a href="confirmation.csv" download>下载本页 6 条记录 ↓</a><a href="https://github.com/NormanNeumann/single-image-segmentation-showcase/blob/44b976c68dbad504c02f9370a6618092a13ca75d/experiments/k_results/confirmation.csv">原始数据 ↗</a></div>
+</section>
+<section id="problem"><div class="label">02　/　研究问题</div>
+<h2>如何决定下一次实验做什么？</h2>
+<p>现有工具已能解决一部分问题。<a href="https://docs.voxel51.com/user_guide/evaluation/segmentations.html">FiftyOne</a> 支持按样本检查分割预测，<a href="https://docs.voxel51.com/enterprise/agent.html">FiftyOne Agent</a> 支持自然语言评测。<a href="https://github.com/karpathy/autoresearch">autoresearch</a> 展示了固定预算下的自主实验循环。VisionLab 关注这几步之间的决策。</p>
+<h3>目标能否被准确表达？</h3><p>用户说“尽量别漏掉楼梯”时，系统应优先追问漏检容忍度，结合楼梯召回率和误报上限判断。若缺少真值或该类样本不足，报告应标出证据缺口，交给人复核。</p>
+<h3>哪些原因可以用最低成本排除？</h3><p>对于楼梯退化，先复用缓存特征，固定簇数比较映射规则，再固定规则改变簇数。逐图检查有多少楼梯像素被归入建筑或天空。若改变映射后仍无改善，再检查特征分辨率和小区域保留情况。每一步都要说明观察结果如何改变下一步选择。</p>
+</section>
+<section id="system"><div class="label">03　/　拟建系统</div>
+<h2>让每个诊断结论都有对应的证据</h2>
+<p>首版接收两组预测掩码、原图、像素标注、类别表和实验配置。用户确认验收规则后，三个角色通过结构化记录交接任务。程序计算指标，模型解释异常并选择验证工具。</p>
+<div class="steps">
+<div><b>评测与规划</b><p>把自然语言需求转为关键类别、评价指标、最低要求和预算。先核对标签映射、忽略值与样本配对，再生成差异表。</p><small>Python　·　Pydantic　·　NumPy</small></div>
+<div><b>多模态诊断</b><p>按退化幅度和场景抽样，对照原图、真值和错误叠图。视觉语言模型给出候选解释，附上样本编号、反例与可验证的预测。</p><small>OpenCV　·　VLM　·　工具调用</small></div>
+<div><b>实验与复核</b><p>仅执行允许的配置变更。记录数据版本、随机种子、命令和输出，再由独立评测脚本复算指标，检查关键类别是否退化。</p><small>PyTorch　·　Docker　·　pytest</small></div></div>
+<h3>执行约束与恢复机制</h3><p>计划用 FastAPI 提交任务，用 LangGraph 管理执行状态，SQLite 持久化实验记录。相同配置与数据版本复用结果。中断后从最近成功步骤继续，超过预算或证据不足时停止，并列出未验证假设。最终测试集仅供独立验收使用。</p>
+<h3>第二个场景 · 训练停滞</h3><p>在轻量级有监督分割任务中，构造少数类样本不足、掩码插值错误等已知故障。若少数类召回率低，先检查标签完整性，再分别改变采样策略和损失权重。比较多次运行的召回与误报变化，区分“干预有效”和“已找到唯一原因”。</p>
+</section>
+<section id="test"><div class="label">04　/　验证计划</div>
+<h2>专用工具和多智能体分别带来多少收益？</h2>
+<p>第一轮拟准备 30 个诊断任务，包含已知故障、无故障对照和证据不足的案例。保留未参与调试的故障组合，向各组隐藏标准答案。使用同一基础模型，统一数据访问范围、时间、计算资源与调用预算。</p>
+<table><thead><tr><th>对照组</th><th>观察重点</th></tr></thead><tbody>
+<tr><td>直接使用 Codex</td><td>给出目标和项目材料，记录人工干预与诊断结果。</td></tr>
+<tr><td>加入诊断手册</td><td>测量标准化检查步骤本身的贡献。</td></tr>
+<tr><td>再加入评测工具</td><td>允许单个 Agent 调用与完整系统相同的工具。</td></tr>
+<tr><td>完整系统</td><td>比较拆分角色和独立复核带来的收益与额外成本。</td></tr></tbody></table>
+<p><strong>主要指标</strong>　对有故障任务，检查正确原因是否进入前三个候选且附有可复核证据。对正常任务统计误报率。对证据不足的任务检查是否正确保留判断。</p>
+<p><strong>效率与取舍</strong>　逐任务记录耗时、人工操作次数、调用成本和修复后新增的退化。若多智能体在同等预算下无法稳定优于单 Agent 加工具，则保留更轻量的实现，单独发布评测工具与测试集。</p>
+<h3>阶段性交付</h3><ol><li>复现已有分割结果，验证目标切换和指标计算。当前页面提供规则演示与数据下载。</li><li>构建可复现的故障样本、诊断工具和受控实验环境，记录成功与失败轨迹。</li><li>完成四组对照，在独立任务上复核结果，公开可分发的数据、代码和复现实验说明。</li></ol>
+<p class="fine">当前进度为立项与案例验证。自动诊断、实验调度及对照评测尚待实现，文中的分割成绩来自前期视觉实验。</p>
+</section>
+<script>
+const scenarios=[
+ ['优先试用新配置','只比较建筑 IoU，新配置高出 49.76 个百分点。若还要求天空质量不下降，则需要重新评估。'],
+ ['保留原配置','天空 IoU 从 61.15% 降至 51.19%，三个随机种子下均下降。按天空优先的规则，原配置更合适。'],
+ ['两种配置均未达标','假设楼梯 IoU 最低要求为 10%，两个配置都低于 1%。应优先检查失败样本，再决定下一次实验。']
+];
+const choices=[...document.querySelectorAll('.switch button')];
+choices.forEach((b,i)=>b.onclick=()=>{
+ choices.forEach(x=>x.setAttribute('aria-pressed',x===b));
+ document.getElementById('verdict').textContent=scenarios[i][0];
+ document.getElementById('why').textContent=scenarios[i][1];
+});
+</script></article></main><footer><span>© 2026 Colin Wen</span><a href="#top">回到顶部 ↑</a></footer></body></html>
