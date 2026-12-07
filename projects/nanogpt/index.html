@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>五句故事生成器 · Colin Wen</title><link rel="stylesheet" href="../../style.css"></head>
+<body id="top"><header><a href="../../" class="brand"><svg class="logo" viewBox="0 0 36 36" fill="#234ce8" aria-hidden="true"><path d="M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z"/></svg>Colin Wen</a><nav><a href="../../#work">作品集</a><a href="https://github.com/NormanNeumann">GitHub ↗</a></nav></header><main><article><a class="back" href="../../#work">← 返回作品集</a><div class="label">03　/　NLP</div><h1>五句故事生成器</h1><p>让模型写满五句之后，主角还是同一个人吗？对照结构化训练前后的困惑度与生成样例。</p><h2>把句子位置写进训练数据</h2><p>我用 ROCStories 构建纯文本和结构化两套语料，在每句之前加入 &lt;S1&gt; 到 &lt;S5&gt; 的位置标记。基于 nanoGPT 从随机权重训练自回归模型，再比较温度采样、Top-K、Top-P 和十候选重排。</p>
+<h2>结构化训练的代价</h2><p>下面三个阶段使用同一个 31.65M 参数模型，包含 6 层 Transformer、8 个注意力头和 400 维嵌入。表内各列分别使用固定的评测文本，困惑度越低，模型越能预测该类文本中的下一个词元。</p>
+<table><thead><tr><th>阶段</th><th>纯文本 PPL</th><th>结构化 PPL</th></tr></thead><tbody><tr><td>低学习率微调</td><td>25.25</td><td>未列出</td></tr><tr><td>短程结构化训练</td><td>57.23</td><td>8.51</td></tr><tr><td>恢复纯文本训练</td><td>25.40</td><td>20.28</td></tr></tbody></table>
+<p>结构化训练后，纯文本 PPL 从 25.25 升至 57.23。切回纯文本训练后，这个指标接近此前最佳值，但预测结构化文本的能力有所回落。</p>
+<h2>五句话，两个主角</h2><blockquote lang="en"><b>Jimmy</b> had never played football before. One day his friend told him to keep playing. <b>Jon’s</b> friend agreed to play. To his surprise his friend fell asleep. <b>Jon</b> tried to play faster.</blockquote><p>这段实验输出满足五句要求，却在第三句把 Jimmy 换成了 Jon。因此我会把句数、人物一致性和事件衔接拆开检查。仅凭困惑度无法判断故事是否连贯。</p></article></main><footer><span>© 2026 Colin Wen</span><a href="#top">回到顶部 ↑</a></footer></body></html>
