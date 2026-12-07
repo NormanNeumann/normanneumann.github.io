@@ -1,0 +1,62 @@
+[
+  {
+    "case": "same_key",
+    "outcomes": {
+      "applied": 1,
+      "replayed": 15
+    },
+    "version": 42,
+    "receipts": 1,
+    "outbox": 1
+  },
+  {
+    "case": "different_keys",
+    "outcomes": {
+      "applied": 1,
+      "stale": 15
+    },
+    "version": 42,
+    "receipts": 1,
+    "outbox": 1
+  },
+  {
+    "case": "lost_reply",
+    "outcomes": {
+      "lost_reply": 1,
+      "replayed": 1
+    },
+    "version": 42,
+    "receipts": 1,
+    "outbox": 1
+  },
+  {
+    "case": "before_commit",
+    "outcomes": {
+      "applied": 1,
+      "before_commit": 1
+    },
+    "version": 42,
+    "receipts": 1,
+    "outbox": 1
+  },
+  {
+    "case": "changed_body",
+    "outcomes": {
+      "applied": 1,
+      "key_conflict": 1
+    },
+    "version": 42,
+    "receipts": 1,
+    "outbox": 1
+  },
+  {
+    "case": "late_retry",
+    "outcomes": {
+      "applied": 2,
+      "replayed": 1
+    },
+    "version": 43,
+    "receipts": 2,
+    "outbox": 2
+  }
+]

@@ -15,13 +15,13 @@
 <h1>CyberNations</h1><h2>从实体桌游到可试玩的数字原型</h2>
 <p>我负责 Godot 客户端的棋盘交互和房间联调。玩家悬停即可预览整条路线的收益，展开团队目标即可查看未满足的条件。团队还交付了连接同一套 C++ 服务的 Web 试玩版。</p>
 <div class="tags"><span>Godot 4.6.1</span><span>C#</span><span>HTTP / JSON</span><span>C++17 联调</span></div>
-<div class="actions"><a class="primary" href="https://sites.google.com/view/cybernations2025/home">团队主页 · Landing Page ↗</a><a href="#trace">查看接口实测 ↓</a></div></div>
+<div class="actions"><a class="primary" href="https://sites.google.com/view/cybernations2025/home">团队主页 · Landing Page ↗</a><a href="#retries">重复请求与幂等设计 ↓</a></div></div>
 <figure><a href="godot.png" aria-label="查看 Godot 原型全尺寸截图"><img src="godot.png" width="3024" height="1898" alt="Godot 原型界面，左侧为五位玩家，中间是六边形棋盘和路径，右侧为状态摘要，下方为资源轨道"></a>
 <figcaption>Godot 开发模式下的模拟棋盘　·　<a href="https://github.com/CyberNations01/Cybernations_Godot_Engine#readme">客户端仓库原图 ↗</a></figcaption></figure>
 </div>
 <div class="strip"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine"><small>01 / GODOT · C#</small>客户端仓库 ↗</a><a href="https://github.com/CyberNations01/Cybernation_Server"><small>02 / C++17</small>房间服务器仓库 ↗</a><a href="https://sites.google.com/view/cybernations2025/repo-docs"><small>03 / ANU TECHLAUNCHER</small>团队交付资料索引 ↗</a></div>
 <div class="layout">
-<aside><a href="#brief">01　个人成果</a><a href="#board">02　棋盘与交互</a><a href="#protocol">03　客户端与服务器</a><a href="#trace">04　五会话实测</a><a href="#delivery">05　团队交付</a><a href="#docs">06　项目原文</a></aside>
+<aside><a href="#brief">01　个人成果</a><a href="#board">02　棋盘与交互</a><a href="#protocol">03A　房间与轮询</a><a href="#retries">03B　重复请求与幂等</a><a href="#trace">04　五会话实测</a><a href="#delivery">05　团队交付</a><a href="#docs">06　项目原文</a></aside>
 <div class="body">
 <section id="brief"><div class="label">01　/　个人成果</div>
 <h2>玩家在一个界面里就能看清局势、比较路线、核对目标</h2>
@@ -47,7 +47,7 @@
 <p>反馈标记弹窗里，玩家需要把标记分配到轨道、袋子和储备区。界面检查是否选中了轨道位置、三个去向是否都有标记，以及同一枚标记有没有被重复使用。组合无效时，确认按钮保持禁用并显示提示。</p>
 <div class="refs"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/Envision%20Phase/FeedbackTrackManipulationPopup.cs#L228-L287">弹窗校验 ↗</a></div>
 </section>
-<section id="protocol"><div class="label">03　/　系统协作</div>
+<section id="protocol"><div class="label">03A　/　系统协作</div>
 <h2>点击 Pass 后，谁决定下一位玩家？</h2>
 <p>如果客户端直接把行动者编号加一，它就可能选中已经跳过的玩家，或漏掉最后一人跳过时的阶段切换。我把操作提交与界面刷新分开，让客户端依据房间返回的状态更新。</p>
 <figure class="flow">
@@ -57,9 +57,66 @@
 <em>↓　会话与动作　 ·　 ↑　消息与快照</em>
 <div><small>C++17</small><b>Room → GameRoom → RoundController</b><span>房间按连接确定玩家身份，回合控制器核对行动顺序与阶段。操作成功后，服务器把最新快照放入各连接的消息队列。</span></div>
 <figcaption>当前联调使用 HTTP 轮询。WebSocket 网关是预留路径。</figcaption></figure>
-<h3>避免上一轮请求没结束，下一轮又发出</h3>
-<p>我在 REST 网关里加了轮询条件。会话有效、没有请求在途、到达下次轮询时间时才请求消息。正常情况下间隔至少 750 毫秒，发生请求异常后等待 3 秒再试。这个间隔是调度参数，实际同步耗时还取决于服务端处理与网络。</p>
+<h3>交付方案　/　同一时间只允许一次消息轮询</h3>
+<p>Godot 的主循环会反复调用 <code>Poll()</code>。假设一次查询要 1.2 秒，按固定间隔每 750 毫秒发一次请求，第二次查询就会与第一次重叠。我在 REST 网关把“多久能再发”和“上一次是否已结束”分开判断。</p>
+<figure class="timeline">
+<div><b>0 ms</b><b>750 ms</b><b>1,200 ms</b></div>
+<div class="rule"><span></span></div>
+<div><span>发出查询 A</span><span>A 仍在途，跳过</span><span>A 完成，可再发</span></div>
+<figcaption>调度示例 · 750 毫秒从发起时算起。两个条件都满足后，在下一次轮询检查时发出请求。</figcaption>
+</figure>
+<p>只有初始化完成、会话有效、到达下次发送时间且没有请求在途时，网关才发起查询。发出前设置 <code>_messagePollInFlight</code>，在 <code>finally</code> 释放。请求抛出异常时，将下一次尝试推迟 3 秒。这样既限制正常频率，也避免慢请求堆积。</p>
 <div class="refs"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/commit/028a3b99c5dfb6faac5bb8c2b3de758ab6c1828c">个人提交 · 房间联调 ↗</a><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/application/gateway/CybernationRestGameGateway.cs#L127-L173">轮询逻辑 ↗</a><a href="https://github.com/CyberNations01/Cybernation_Server/blob/78480b71c93bbd19b4c861b1cf83df20c85b63ce/src/net/Room.cpp#L19-L36">房间分发 ↗</a><a href="https://github.com/CyberNations01/Cybernation_Server/blob/78480b71c93bbd19b4c861b1cf83df20c85b63ce/src/game/RoundController.cpp#L28-L56">回合判定 ↗</a></div>
+</section>
+<section id="retries"><div class="label">03B　/　接口设计与验证</div>
+<h2>一次操作发了两遍，怎样只结算一次？</h2>
+<p>假设玩家消耗资源完成一次交换。服务器已经扣减资源，响应却在途中丢失。此时客户端只知道自己超时了。再次点击可能重复扣减，直接提示失败也可能误导玩家。</p>
+<h3>我在客户端预留了哪些扩展点？</h3>
+<p>我把消息封装、业务操作和 REST 传输分开。<code>PacketEnvelope</code> 中的 <code>msg_id</code> 标识单条消息，<code>req_id</code> 可关联原请求，<code>seq</code> 预留给序号。每次重新封包都会生成新的消息 ID，因此跨重试识别同一次操作，还需要一个稳定的业务标识。</p>
+<p>交付版 <code>POST /action</code> 的对接范围是会话、动作类型和参数。因此，我把消息关联与序号保留在客户端协议层，联调时用在途标记控制轮询，由服务端检查玩家身份、行动顺序和阶段。针对写操作的超时重试，我设计了一套网关与房间服务共同执行的幂等协议，并用独立实验验证了关键事务。</p>
+<div class="refs"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/commit/e0900a015a7907cb88b2e3db5f4dcdca9ccbdfbd">个人提交 · 通信框架 ↗</a><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/application/protocol/ProtocolPackets.cs#L3-L13">消息结构 ↗</a><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/application/protocol/GamePacketCodec.cs#L114-L136">封包逻辑 ↗</a><a href="https://github.com/CyberNations01/Cybernation_Server/blob/78480b71c93bbd19b4c861b1cf83df20c85b63ce/src/net/room-http-server.cpp#L210-L249">房间接口 ↗</a></div>
+<h3>设计方案　/　区分消息、操作和状态版本</h3>
+<figure class="command"><small>POST /action　·　协议示例</small>
+<pre>Idempotency-Key: op-7fa2
+X-Request-ID: attempt-02
+
+{
+  "type": "pass",
+  "params": {},
+  "expectedVersion": 41
+}</pre>
+<figcaption>同一次操作重试时沿用操作 ID 和原参数，每次发送分配独立请求 ID。玩家再次主动确认一项新操作时，才分配新的操作 ID。</figcaption></figure>
+<ol class="design">
+<li><b>前端把一次确认绑定到一个操作 ID。</b>首次确认时生成并保存 ID，按钮切换为“提交中”。连续点击复用同一个待处理操作。超时后显示“结果待确认”，重连时用原 ID 查询或重试。防抖改善交互，服务端负责最终去重。</li>
+<li><b>服务端先认人，再认操作。</b>从有效会话解析玩家和对局，确认访问权限。用「对局 ID、玩家 ID、操作 ID」建立联合唯一约束。对规范化后的动作、参数和预期版本计算 SHA-256 摘要，排除时间戳和单次请求 ID。</li>
+<li><b>先查回执，再检查当前回合。</b>同键同摘要就返回原结果，同键不同摘要则拒绝复用。若第一次操作已使行动者改变，先检查回合会把合法重试误判为越序。并发首写用唯一约束裁决，等待有上限，超时后仍沿用原键。</li>
+<li><b>不同操作同时到达时用版本控制。</b>在事务内核对阶段、行动者和资源，按预期版本更新房间。两个不同 ID 都基于版本 41 时，只有一个能把版本推进到 42。另一个需要刷新并重新确认，不能偷偷改成新版本重发。</li>
+<li><b>让状态、回执和待发消息一起提交。</b>同一事务写入新状态、操作结果与 Outbox 事件。提交前中断就整体回滚，提交后丢响应就重放回执。后台投递可以重试，消费端再按事件 ID 去重。</li>
+</ol>
+<details><summary>为什么用数据库唯一约束，Redis 锁能否替代？</summary>
+<p>两个服务实例可能同时查到“没有回执”。先查询再写入存在竞争窗口。以 PostgreSQL 为例，先尝试占用唯一键，再根据插入结果分支。下面两条语句展示抢占和版本判断，业务校验、回执写入与事件写入位于同一事务。</p>
+<pre>INSERT INTO receipt (game_id, player_id, op_id, digest)
+VALUES ($1, $2, $3, $4)
+ON CONFLICT (game_id, player_id, op_id)
+DO NOTHING RETURNING op_id;
+
+UPDATE room SET state = $1, version = version + 1
+WHERE game_id = $2 AND version = $3
+RETURNING version;</pre>
+<p>第一条没有返回行时，读取并比对已有回执，避免继续修改状态。第二条没有返回行时，回滚本次占位并返回版本冲突。Redis 可以缓存热点回执或限制突发流量。锁过期、进程重启或缓存丢失后，持久化回执仍能回答“上一次究竟成功了吗”。</p></details>
+<details><summary>请求多久重试一次？断线后怎样避免旧响应覆盖新状态？</summary>
+<p>设一个总截止时间，只在一层负责重试。例如，临时网络异常或 503 时最多额外尝试两次，每次从零到指数增长的等待上限间随机取值。遇到 429 尊重 <code>Retry-After</code>，超出预算就暂停。参数错误或版本冲突直接交给调用方处理。回执保留时间应覆盖允许的离线重试窗口，过期操作先核对状态。</p>
+<p>完整快照按对局和版本判断。版本 43 已显示时，版本 42 的回执仍可确认旧操作成功，但不能让画面回退。增量消息跳号时请求完整快照。对需要逐条送达的消息，使用消费游标和确认机制，避免服务端取出消息后响应丢失。</p></details>
+<details><summary>换成 WebSocket 或 Agent 工具调用，哪些机制仍然需要？</summary>
+<p>WebSocket 能减少空轮询，但重连时仍可能遇到“操作已完成，确认没收到”。保留操作 ID 和版本检查，从已确认的序号恢复。类似地，Agent 从检查点恢复后再次调用创建工单工具，应复用工作流为该步骤持久化的操作 ID，并向外部系统查询结果。外部工具不支持去重或查询时，暂停并核实，避免盲目重复创建。</p>
+<p>运行时按请求 ID 追踪单次耗时，按操作 ID 聚合重试链路。重点观察回执重放率、同键参数冲突数、版本冲突率、尾延迟和最老待发事件的等待时间。</p></details>
+<h3>独立验证　/　六组并发与故障实验</h3>
+<p>验证脚本用 Python 和 SQLite 将一次业务写入简化为房间版本递增，从版本 41 开始。每组使用独立数据库，脚本同时断言最终版本、回执数量、待发事件数量和重放内容。</p>
+<div class="cases"><div><b>同一操作并发 16 次</b><span>1 次写入，15 次重放原回执</span><small>v42 · 1 份回执 · 1 条事件</small></div><div><b>不同操作竞争版本 41</b><span>1 次写入，15 次版本冲突</span><small>v42 · 1 份回执 · 1 条事件</small></div><div><b>提交成功后丢失响应</b><span>重试返回原结果，无额外写入</span><small>v42 · 1 份回执 · 1 条事件</small></div><div><b>写入后、提交前中断</b><span>状态与占位回滚，重试成功一次</span><small>v42 · 1 份回执 · 1 条事件</small></div><div><b>同一操作 ID 更换参数</b><span>拒绝第二次提交，保留首次结果</span><small>v42 · 1 份回执 · 1 条事件</small></div><div><b>版本 43 收到旧操作重试</b><span>返回版本 42 的回执，当前版本仍为 43</span><small>v43 · 2 份回执 · 2 条事件</small></div></div>
+<p class="scope">并发用例用屏障同时释放 16 个线程，每个请求独立连接。SQLite 通过 <code>BEGIN IMMEDIATE</code> 串行化写事务。结果验证本地事务语义，吞吐量与多实例网络表现需另行测量。</p>
+<div class="refs"><a href="https://github.com/NormanNeumann/normanneumann.github.io/blob/main/projects/cybernations/verify_idempotency.py">Python 验证脚本 ↗</a><a href="idempotency-results.json">六组结果 JSON ↗</a></div>
+<details><summary>复现方法与设计参考</summary><p>用 Python 3.10 或更高版本运行 <code>python3 verify_idempotency.py</code>。脚本只依赖标准库，在临时目录中建库，断言通过后输出结果。</p>
+<div class="refs"><a href="https://www.sqlite.org/lang_transaction.html">SQLite 事务 ↗</a><a href="https://www.postgresql.org/docs/current/sql-insert.html">PostgreSQL 并发插入 ↗</a><a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS 退避与抖动 ↗</a><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">事务型 Outbox ↗</a></div></details>
 </section>
 <section id="trace"><div class="label">04　/　交付后复测　·　2026.12.08</div>
 <h2>五个会话完成轮转，20 次快照核对全部一致</h2>
