@@ -2,33 +2,34 @@
 
 [在线大屏](https://normanneumann.github.io/projects/visionlab/monitor/) · [打开 Colab](https://colab.research.google.com/github/NormanNeumann/normanneumann.github.io/blob/main/projects/visionlab/monitor/VisionLab_Colab.ipynb) · [完整压缩包](https://normanneumann.github.io/projects/visionlab/visionlab-monitor.zip)
 
-## 先试一轮
+## Colab 图表 API
 
-在线大屏的「实验总览」加载已完成的分割实验。「实时训练 → Colab / Python」默认展示一次真实的离线示例。点上方 Colab 链接，依次运行三个代码单元，可在第二个单元看第三个单元的训练进度。「浏览器实验」可直接运行 RGB K-means。
+打开示例笔记本，依次运行两个代码单元。第一格下载项目，第二格训练模型。每次采样直接在当前格更新一张 SVG 图，显示进度、训练与验证损失、最低验证损失及所在轮次、可选 mIoU。全程无需端口、网页、iframe 或 API 密钥。示例训练数据留在当前运行时，清除运行时前请保存 metrics.sqlite3。
 
-### 在 Colab 训练
+在自己的训练笔记本执行示例的第一格，再把以下代码接入训练循环。train_one_epoch 和 validate 代表已有函数。请传入按样本数加权的整轮平均值。每 5 轮和最后一轮写入，缺失的验证值传 None。当前格的输出会被刷新，其他日志可写文件。
 
-复制示例笔记本前两格到你的训练笔记本。第一格下载本项目并设置数据库位置，第二格启动独立 Python 进程，调用 [Colab 的 iframe 接口](https://github.com/googlecolab/colabtools/blob/main/google/colab/output/_util.py) 展示同一套大屏。训练和监控都在 Colab 虚拟机内运行，电脑只需浏览器。网页每秒拉取一次新增的记录，重连时按最后一条记录续读。默认跟随最新写入的任务，手选任务后锁定，可切回跟随模式。大屏显示最近一次**已上报**的轮次，实际训练可能已经更靠后。
-
-把这一段接到已有 PyTorch 训练循环。这里的 train_one_epoch 和 validate 是你自己的函数。按样本数加权平均 batch loss，验证期间使用相同的损失定义。训练仅输出到控制台时，需要在输出位置加入记录调用。
-
-    import time, tracker
-    run = 'seg-' + str(time.time_ns())
-    epochs, every = 50, 5
-    for epoch in range(1, epochs + 1):
+    from visionlab import Monitor
+    monitor = Monitor(epochs=100, every=5)
+    for epoch in range(1, 101):
         train_loss = train_one_epoch(...)
-        val_loss = validate(...) if epoch % every == 0 or epoch == epochs else None
-        tracker.log_epoch(run, epoch, epochs, train_loss, val_loss, every=every)
+        val_loss = validate(...) if epoch % 5 == 0 else None
+        monitor.log(epoch, train_loss, val_loss)
 
-Keras 可直接添加回调。每轮 validation_data 或 validation_freq 由训练者设置，回调只取日志已有的值。
+Keras 通过回调读取已有日志。使用 verbose=0 关闭框架进度输出。
 
-    model.fit(x, y, epochs=50, validation_data=(x_val, y_val),
-              callbacks=[tracker.keras_callback('run-01', every=5)])
+    monitor = Monitor(epochs=50, every=5)
+    history = model.fit(x, y, epochs=50, validation_data=(x_val, y_val),
+                        callbacks=[monitor.keras_callback()], verbose=0)
 
-- 每 5 轮写入一次，最后一轮强制写入。没有验证值就传 None。日志不含模型权重，保留检查点仍由训练代码负责。提前停止时请另行标记实验结束，当前进度按计划轮数显示。
-- 单独的 batch 模式支持 tracker.parse_line('batch-01', 'batch 30/100 loss: 10.6')。同一 run 只能使用一种单位，完全相同的重试会忽略，冲突、倒序和总数变化会报错。多 GPU 只由主进程写入。
-- 数据流为训练回调 → 同一虚拟机的 SQLite → 只读增量查询 → 笔记本嵌入大屏。使用训练所在运行时的回环地址，无需个人电脑监听公网。静态作品集不会访问私人 Colab。运行时重置前导出 Markdown，或停止写入后下载 metrics.sqlite3。若嵌入受浏览器策略限制，可将数据库放到本地版目录启动查看。示例笔记本需要联网下载项目。
-- 曲线展示最近 1000 个 epoch 记录或 200 个 batch 记录。导出包含已读到的完整外部任务序列。验证损失的最优值只针对已上报的轮次。上报间隔过长时会错过中间的波动。
+调用 monitor.show() 重新显示图表。指定相同 run 与 epochs 可读取已存记录，每个新实验默认使用独立编号。多 GPU 仅主进程写入。无需图表时仍可调用 tracker.log_epoch 或 tracker.log。
+
+### 可选 HTTP 接口
+
+启动 server.py 后，其他本机进程可用 GET /api/status 获取 nonce，使用 Content-Type 为 application/json、X-VisionLab 为该 nonce 的 POST /api/epochs 写入记录。请求体示例如下。
+
+    {"run":"seg-01","epoch":5,"epochs":50,"train_loss":0.51,"val_loss":0.63,"every":5}
+
+写入成功返回 201，按间隔跳过或重复上报返回 200 和 written=false，冲突或参数无效返回 400。GET /api/events?run=seg-01&after=0 增量读取。该服务仅限本机，公开作品集不能访问私人运行时。Colab 内联曲线直接使用 Python API，无需启动这个服务。
 
 ### 本机运行和模型配置
 
@@ -40,7 +41,7 @@ Keras 可直接添加回调。每轮 validation_data 或 validation_freq 由训�
 
 浏览器打开 http://127.0.0.1:8765/ 。运行示例训练时，在另一个终端进入相同目录，安装 numpy 与 Pillow 后运行 python3 demo.py。可通过 VL_DB 指定同一个数据库的绝对路径。
 
-启动服务前，在本机环境设置 OPENAI_API_KEY，可选 OPENAI_MODEL，默认 gpt-4.1-mini。Colab 可在第二格启动前从 Secrets 读取，不要将密钥直接写在笔记本中。
+启动服务前，在本机环境设置 OPENAI_API_KEY，可选 OPENAI_MODEL，默认 gpt-4.1-mini。Colab 的图表不调用模型。另行使用分析服务时，可从 Secrets 读取密钥。
 
     from google.colab import userdata
     os.environ['OPENAI_API_KEY'] = userdata.get('OPENAI_API_KEY')
@@ -74,4 +75,4 @@ Keras 可直接添加回调。每轮 validation_data 或 validation_freq 由训�
 
 **实时示例**　另用同一张图的灰度图块训练 16 → 5 → 16 自编码器。取上方 80% 图块训练，下方 20% 验证。第 5 至第 50 轮训练 MSE 从 0.008678 降至 0.002287，验证 MSE 从 0.029042 降至 0.004844。单图内空间切分只用于验证采集流程，不能代表跨图泛化。
 
-**质量检查**　9 项自动测试覆盖 16 种筛选组合、关键增量复算、清洗异常、预测留出、间隔与缺失值、冲突重试、batch 解析、两种模拟模型协议、返回结构和笔记本语法。浏览器另测暂停恢复、移动端宽度、筛选联动与增量显示。用 12 轮、每 5 轮采样的测试任务确认第 5、10、12 轮可见，第 10 轮缺失验证值保持为空。待实测项为真实 Colab 代理环境、Keras 训练回调和付费模型调用。
+**质量检查**　自动测试覆盖 16 种筛选组合、关键增量复算、清洗异常、预测留出、间隔与缺失值、冲突重试、batch 解析、两种模拟模型协议、返回结构和笔记本语法。浏览器另测暂停恢复、移动端宽度、筛选联动与增量显示。用 12 轮、每 5 轮采样的测试任务确认第 5、10、12 轮可见，第 10 轮缺失验证值保持为空。待实测项为真实 Colab 运行时、Keras 训练回调和付费模型调用。

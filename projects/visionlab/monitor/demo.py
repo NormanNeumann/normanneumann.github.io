@@ -5,7 +5,9 @@ import numpy as np
 from PIL import Image
 from tracker import log_epoch
 
-def train(epochs=50,every=5,delay=.20,run=None):
+def train(epochs=50,every=5,delay=.20,run=None,monitor=None):
+    if monitor is not None:
+        epochs,every,run=monitor.epochs,monitor.every,monitor.run
     run=run or 'patch-'+str(time.time_ns())
     rng=np.random.default_rng(42)
     with Image.open(Path(__file__).with_name('data')/'building.jpg') as im:
@@ -26,8 +28,11 @@ def train(epochs=50,every=5,delay=.20,run=None):
             v-=.25*h.T@d
         if epoch%every==0 or epoch==epochs:
             tr,va=mse(train_set),mse(val_set)
-            log_epoch(run,epoch,epochs,tr,va,every=every)
-            print(f'Epoch {epoch}/{epochs} train_loss: {tr:.7f} val_loss: {va:.7f}',flush=True)
+            if monitor is not None:
+                monitor.log(epoch,tr,va)
+            else:
+                log_epoch(run,epoch,epochs,tr,va,every=every)
+                print(f'Epoch {epoch}/{epochs} train_loss: {tr:.7f} val_loss: {va:.7f}',flush=True)
         time.sleep(delay)
     return run
 if __name__=='__main__': train()

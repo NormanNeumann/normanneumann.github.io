@@ -11,10 +11,10 @@
 <body id="top">
 <header><a href="../../#work">← 作品集</a><span>Colin Wen　/　VisionLab</span><nav><a href="#case">实验数据</a><a href="#workflow">研究流程</a><button id="print">打印 / 保存 PDF</button></nav></header>
 <div class="hero"><div class="cover">
-<div><div class="kicker">产品研究　/　开题报告　　V0.2　·　2026.12.08</div>
+<div><div class="kicker">产品研究　/　开题报告　　V0.3　·　2026.12.08</div>
 <h1>VisionLab Agent</h1><div class="subtitle">面向计算机视觉的自主科研助手</div>
 <p>建筑分割的平均得分提高了，天空却分得更差。该接受新配置，还是再做一次实验？VisionLab 将从研究者给定的目标、代码、数据和预算出发，寻找能改变决策的证据。</p>
-<div class="actions"><a href="monitor/">进入训练大屏 ↗</a><a href="#problem">阅读立项方案 ↓</a><a href="#case">探索实验数据</a></div></div>
+<div class="actions"><a href="monitor/">进入训练大屏 ↗</a><a href="#overview">阅读立项方案 ↓</a><a href="#case">探索实验数据</a></div></div>
 <figure class="coverplot">
 <div class="kicker">图 01　/　前期分割实验　·　8/8 相对 4/4</div>
 <h3>平均分都在提高，天空得分却反向变化</h3>
@@ -32,6 +32,7 @@
 <div class="layout">
 <aside><div class="kicker">CONTENTS　/　目录</div>
 <nav aria-label="报告目录">
+<a href="#overview">00　立项综述</a>
 <a href="#problem">01　服务对象与问题</a>
 <a href="#case">02　分割实验与决策</a>
 <a href="#solution">03　产品方案与假设</a>
@@ -43,6 +44,16 @@
 </nav>
 <div class="sidefoot">Colin Wen　·　产品研究<br>计算机视觉 / Agent &amp; Harness<br><a href="#top">返回封面 ↑</a></div></aside>
 <main>
+<section id="overview"><div class="kicker">00　/　项目摘要</div>
+<h2>立项综述</h2>
+<p class="lead">VisionLab 面向需要在有限算力下决定下一轮实验的视觉算法研究者和工程团队。用户给出研究目标、代码、数据与预算，系统围绕一个问题组织实验记录与证据。下一次训练，最值得验证什么？</p>
+<h3>为什么平均分不足以决定是否换模型</h3>
+<p>在建筑分割确认集上，四类平均交并比提高了 9.90 个百分点，天空类别却下降了 9.96 个百分点。若天空是产品必须保住的类别，团队需要知道这次退步是否跨种子出现、是否超出容许范围，以及哪项对照实验能缩小原因范围。</p>
+<h3>研究方案与数据分析</h3>
+<p>先向研究者确认优化指标、不可接受的退步和资源上限。再把问题拆为可检验的假设，为每项假设确定对照、停止条件与记录方式。训练中按指定轮次采集训练与验证损失，训练后按数据集、配置、类别和随机种子汇总，对比基线并回测预测误差。数值由程序计算，模型解释证据与局限，决策规则独立判断是否进入复验。</p>
+<p>当前原型已支持训练监控、分项对照和报告导出。可在 <a href="https://colab.research.google.com/github/NormanNeumann/normanneumann.github.io/blob/main/projects/visionlab/monitor/VisionLab_Colab.ipynb">Colab 单元格</a>直接查看曲线，或在<a href="monitor/">完整大屏</a>调整阈值。自主调度实验和验证假设仍是后续研究目标。</p>
+<h3>谁可以复用</h3>
+<p>自动驾驶感知团队可以把行人召回率设为约束，工业质检团队可以优先监控稀有缺陷漏检。对于材料或药物研发团队，可进一步评估这套记录、对照与证据追溯方法能否迁移到离线模型评测。每个领域都需要独立数据、专用评测工具与专家验收。</p></section>
 <section id="problem"><div class="kicker">01　/　研究动机</div>
 <h2>谁需要决定下一次实验做什么？</h2>
 <p class="lead">首版面向已有可运行代码和标注评测集、算力有限的视觉算法团队。研究者确定优化目标与边界，VisionLab 负责在预算内设计对照、执行实验、检验解释，并交付可复现的报告。</p>

@@ -91,7 +91,7 @@ def build():
         for name,raw in drawings.items():z.writestr(name+'.dxf',raw)
         for name,data in [('reference',labels),('raw',dirty),('clean',rows)]:z.writestr(name+'.csv',csvfile(data))
     packed={k:base64.b64encode(gzip.compress(v.encode(),mtime=0)).decode() for k,v in drawings.items()}
-    bundle=dict(rows=rows,audit=audit,files=packed,sha256=hashlib.sha256((root/'sample.zip').read_bytes()).hexdigest())
+    bundle=dict(rows=[{k:v for k,v in r.items() if k!="kind"} for r in rows],audit=audit,files=packed,sha256=hashlib.sha256((root/'sample.zip').read_bytes()).hexdigest())
     (root/'data.js').write_text('window.CAD='+json.dumps(bundle,separators=(',',':'))+';\n')
     print(audit)
 if __name__=='__main__':build()

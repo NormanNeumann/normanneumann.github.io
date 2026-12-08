@@ -15,13 +15,20 @@ class Review(unittest.TestCase):
                 r['locked']=int(r['locked'])
                 for k in 'xywh':r[k]=float(r[k])
             valid,audit=build.clean(rows)
-            self.assertEqual((valid,audit),(data['rows'],data['audit']))
+            self.assertEqual(([{k:v for k,v in r.items() if k!='kind'} for r in valid],audit),(data['rows'],data['audit']))
             with self.assertRaises(ValueError):build.clean(valid+[dict(valid[0],grade='B' if valid[0]['grade']=='A' else 'A')])
 
     def test_roundtrip(self):
         with tempfile.TemporaryDirectory() as tmp,zipfile.ZipFile(root/'sample.zip') as z:
-            subprocess.run(['node','test.js',tmp],cwd=root,check=True)
+
             labels=list(csv.DictReader(io.StringIO(z.read('reference.csv').decode())))
+            answers=Path(tmp)/'ref.json'
+            answers.write_text(json.dumps({r['uid']:r['kind'] for r in labels}))
+            subprocess.run(['node','test.js',tmp],cwd=root,check=True)
+            drawing=ezdxf.read(io.StringIO((Path(tmp)/'new.txt').read_text()))
+            self.assertFalse(drawing.audit().errors)
+            self.assertEqual(len(drawing.modelspace().query('LINE')),4)
+            self.assertEqual(drawing.modelspace().query('CIRCLE')[0].dxf.radius,80)
             self.assertEqual(len(list(Path(tmp).glob('*.dxf'))),12)
             for p in Path(tmp).glob('*.dxf'):
                 orig=ezdxf.read(io.StringIO(z.read(p.name).decode()))

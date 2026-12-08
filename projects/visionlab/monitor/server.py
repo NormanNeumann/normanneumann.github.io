@@ -2,7 +2,7 @@
 import json, mimetypes, os, secrets, urllib.request, urllib.parse
 from pathlib import Path
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
-from tracker import query
+from tracker import query, log_epoch
 
 ROOT=Path(__file__).resolve().parent
 FILES=set('index.html app.js live.js worker.js ui.css data/epochs.js data/clean.js data/building.jpg data/training.csv data/selection.csv data/evaluation.csv'.split())
@@ -63,7 +63,7 @@ class Handler(BaseHTTPRequestHandler):
             except ValueError:return self.send({},400)
         self.send({},404)
     def do_POST(self):
-        if self.path!='/api/analyze' or self.headers.get('X-VisionLab')!=NONCE or self.headers.get_content_type()!='application/json':
+        if self.path not in ('/api/analyze','/api/epochs') or self.headers.get('X-VisionLab')!=NONCE or self.headers.get_content_type()!='application/json':
             return self.send({},403)
         try:
             size=int(self.headers.get('Content-Length','0'))
@@ -71,6 +71,14 @@ class Handler(BaseHTTPRequestHandler):
             data=json.loads(self.rfile.read(size))
             if not isinstance(data,dict) or not data: raise ValueError()
         except ValueError:return self.send({},400)
+        if self.path=='/api/epochs':
+            try:
+                if not isinstance(data.get('train_loss'),(int,float)) or any(type(data.get(k)) is bool for k in ('train_loss','val_loss','val_miou')):
+                    raise ValueError()
+                written=log_epoch(**data)
+            except (TypeError,ValueError,OverflowError):
+                return self.send({'error':'invalid_or_conflicting_epoch'},400)
+            return self.send({'written':written},201 if written else 200)
         try:result=analyze(data)
         except Exception:return self.send({'error':'provider_unavailable'},502)
         self.send(result)

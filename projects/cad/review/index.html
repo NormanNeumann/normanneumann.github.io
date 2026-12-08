@@ -1,43 +1,49 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>标号变更校审台 · True-AutoCAD-BIM</title><link rel="stylesheet" href="style.css"></head>
+<title>绘改工作台 · True-AutoCAD-BIM</title><link rel="stylesheet" href="style.css"></head>
 <body><header><div class="wrap line"><a class="brand" href="../"><svg viewBox="0 0 38 38" width="35" height="35" aria-hidden="true"><rect width="38" height="38" rx="7" fill="#d9562c"/><path d="M6 30L18 7H21L32 30H26L19.5 16L12 30ZM16 28L19.5 21L23 28Z" fill="white"/></svg>True-AutoCAD-BIM</a>
-<nav><a href="#board">变更校审</a><a href="#analysis">策略对照</a><a href="#method">数据与口径</a></nav><a href="../">返回项目 ↗</a></div></header>
+<nav><a href="#board">需求与指令</a><a id="analysisLink" hidden href="#analysis">过程分析</a><a href="#method">数据与口径</a></nav><a href="../">返回项目 ↗</a></div></header>
 <main class="wrap" id="board">
-<div class="line hero"><div><div class="eyebrow">DESIGN REVIEW　 /　 CR–01</div><h1>标号变更校审台</h1><p>将指定楼层内梁的材料标号从 A 改为 B，保留板、柱及豁免构件。</p></div><div class="tools"><a class="button" href="sample.zip" download>样本与原图 ↓</a><button id="report" class="primary">导出分析报告 ↓</button></div></div>
-<div class="line filter"><div class="tools"><label>楼栋 <select id="block"><option value="">全部楼栋</option><option>A</option><option>B</option><option>C</option></select></label>
-<label>楼层 <select id="floor"><option value="23">2–3 层</option><option value="1234">全部楼层</option><option value="1">1 层</option><option value="2">2 层</option><option value="3">3 层</option><option value="4">4 层</option></select></label>
-<span id="scope"></span></div><span class="badge">合成 DXF 测试集　·　仅供流程验证</span></div>
+<div class="line hero"><div><div class="eyebrow">DESIGN REVIEW　 /　 DXF</div><h1>图纸绘改工作台</h1><p>从一句需求生成操作清单，确认后预览图纸并导出副本。</p></div><a class="button" href="sample.zip" download>样本与原图 ↓</a></div>
+<section class="two intake">
+<div class="panel"><div class="line"><h2>01　绘制或变更需求</h2><div class="tools"><button id="changeEx">变更示例</button><button id="drawEx">绘制示例</button></div></div>
+<textarea id="request" aria-label="绘制或变更需求" maxlength="1000"></textarea>
+<div class="line"><span id="parseInfo" role="status"></span><button class="primary" id="parse">解析需求 →</button></div>
+<details><summary>图纸目录与支持的表达</summary><div id="catalog"></div><p>输入图号或完整图名。一次变更一类构件，支持梁、板、柱以及 A 与 B 间的标号互换。新图支持整数坐标的矩形和圆。点击示例可查看句式。</p></details></div>
+<div class="panel"><div class="line"><h2>02　确认操作指令</h2><span class="badge">规则解析 · 合成图纸</span></div>
+<ol id="steps"></ol><div class="line"><button id="planFile" disabled>下载指令 JSON ↓</button><button id="execute" class="primary" disabled>确认并预览 →</button></div></div>
+</section>
+<section id="newDrawing" hidden><div class="line filter"><h2 id="newTitle"></h2><button id="saveNew">下载新图 DXF ↓</button></div><div class="draft" id="preview"></div></section>
+<section id="work" hidden>
+<div class="line filter"><h2>03　图纸校审</h2><div class="tools"><input id="drawingSearch" type="search" placeholder="按图纸名或编号筛选" aria-label="按图纸名或编号筛选"><select id="range" aria-label="图纸范围"></select><button id="report">导出分析报告 ↓</button></div></div>
+<div class="line"><p id="scope"></p><p id="applied"></p></div><div id="empty" hidden>未找到图纸，请更换关键词。</div><div id="results">
 <div id="cards"></div>
 <div class="grid">
 <section class="draft"><div class="line"><div class="tools"><select id="sheet" aria-label="当前图纸"></select><b>结构平面图</b></div><button id="next">下一待核项 →</button></div>
 <div id="drawing"></div>
-<div class="line foot"><span><i></i>拟改 / 确认改　<i class="orange"></i>待核　<i class="slate"></i>保留　<i class="red"></i>错误</span><span id="sheetStats"></span></div></section>
+<div class="line foot"><span><i></i>拟改 / 确认改　<i class="orange"></i>待核　<i class="slate"></i>保留　<i class="red"></i>未处理标记</span><span id="sheetStats"></span></div></section>
 <section class="panel"><div class="line"><h2>构件复核</h2><span id="counter"></span></div><div class="track"><div id="fill"></div></div>
 <div id="inspect"></div>
 <div class="tools decisions"><button class="primary" id="edit">确认改为 B</button><button id="keep">保留原标号</button><button id="undo">撤销</button></div>
+<div class="tools flags"><button id="miss">标记漏改</button><button id="wrong">标记错改</button></div>
 <p id="feedback" role="status"></p>
 <div class="exports"><button id="dxf">导出本图 DXF ↓</button><button id="csv">变更清单 ↓</button></div></section>
 </div>
-<section class="panel ledger"><div class="line"><h2>跨图校审清单 <small id="count"></small></h2><div class="tools"><input type="search" id="search" placeholder="查找构件编号" aria-label="查找构件编号"><select id="state" aria-label="筛选处理状态"><option value="pending">待复核</option><option value="all">全部构件</option><option value="edit">拟改或确认修改</option><option value="keep">保留</option><option value="done">已人工复核</option><option value="error">校验错误</option></select></div></div>
+<section class="panel ledger"><div class="line"><h2>校审清单 <small id="count"></small></h2><div class="tools"><input type="search" id="search" placeholder="查找构件编号" aria-label="查找构件编号"><select id="state" aria-label="筛选处理状态"><option value="pending">待复核</option><option value="all">全部构件</option><option value="edit">拟改或确认修改</option><option value="keep">保留</option><option value="done">已人工复核</option><option value="flag">全部已标记</option><option value="open">标记未处理</option></select></div></div>
 <div class="scroll" id="queue"></div><div class="line pager"><span>点击编号定位构件。复核结果仅保存在当前页面，刷新前请导出。</span><div><button id="prev">上一页</button> <span id="page"></span> <button id="more">下一页</button></div></div></section>
-<div class="sub" id="analysis"><div class="eyebrow">02　 /　 BENCHMARK</div><h2>哪种策略值得进入试点？</h2><p>三种策略使用相同的变更范围和豁免清单。以下对照冻结在人工复核前，避免把人工判断计入自动识别效果。</p></div>
-<div class="two"><section class="panel"><h2>处理结果分布 <small>构件数</small></h2><div id="compare"></div><div class="legend"><i></i>正确修改　<i class="slate"></i>正确保留　<i class="red"></i>误改　<i class="blue"></i>漏改　<i class="orange"></i>转人工</div><div class="scroll" id="rates"></div></section>
-<section class="panel"><h2>为什么需要复核？ <small>按触发原因</small></h2><div id="reasons"></div><div id="typeTable" class="scroll"></div></section></div>
-<section class="panel" id="summary"><div class="line"><h2>实验解读 <small>按当前范围计算</small></h2><button id="ask">AI 深入分析 ↗</button></div><div id="findings"></div><div id="answer" aria-live="polite"></div></section>
-<div class="two"><section class="panel"><h2>校审工时预测 <small>情景假设</small></h2><p>估算同等规模的下一批图纸。调节耗时即可比较两种流程。</p>
-<label>逐件人工处理 <output id="mVal"></output><input type="range" id="m" min="1" max="90" value="24"></label>
-<label>单个待核项处理 <output id="cVal"></output><input type="range" id="c" min="5" max="180" value="48"></label>
-<label>每张图固定开销 <output id="sVal"></output><input type="range" id="s" min="0" max="20" value="4"></label>
-<p>固定开销含适配、运行、终审和返工。请用同批次计时数据替换默认假设。</p></section><section class="panel"><h2>预计净节时</h2><div id="forecast"></div></section></div>
+<div class="sub" id="analysis"><div class="eyebrow">04　 /　 REVIEW ANALYTICS</div><h2>校审工作量与处理进度</h2><p>策略对照展示人工介入前的分流结果。标记来自技术人员，可撤销，纠正后保留标记记录。标记数不代表交付质量。</p></div>
+<div class="two"><section class="panel"><h2>三种策略的初始分流</h2><div id="compare"></div><div class="legend"><i></i>拟改　<i class="slate"></i>保留　<i class="orange"></i>待核</div><div class="scroll" id="rates"></div></section>
+<section class="panel"><h2>待核原因与图纸分布</h2><div id="reasons"></div><div id="typeTable" class="scroll"></div></section></div>
+<section class="panel" id="summary"><div class="line"><h2>过程解读 <small>当前筛选范围</small></h2><button id="ask">AI 深入分析 ↗</button></div><div id="findings"></div><div id="answer" aria-live="polite"></div></section>
+</div></section>
 <section class="panel" id="method"><div class="line"><h2>数据来源、清洗与口径</h2><a href="https://github.com/NormanNeumann/normanneumann.github.io/tree/main/projects/cad/review">查看代码与测试 ↗</a></div>
-<p>设计师逐件确认变更，校审人检查误改和遗漏，专业负责人比较方案与总人时。测试图由脚本生成，使用虚拟标号与简化几何，不含客户图纸，不能用于施工。原始数据来自 3 栋 × 4 层的 12 份 DXF，每张 35 个构件。</p>
+<p>设计师逐件确认变更，校审人检查误改和遗漏，专业负责人查看待核分布。测试图由脚本生成，使用虚拟标号与简化几何，不含客户图纸，不能用于施工。原始数据来自 3 栋 × 4 层的 12 份 DXF，每张 35 个构件。</p>
 <div id="audit"></div>
 <details><summary>字段字典与清洗步骤</summary><p>使用 ezdxf 读回 TEXT 与闭合 POLYLINE，以文字插入点匹配唯一外框。按 sheet + handle 连接独立答案表。人为注入空白、重复记录和缺失标号用于测试。去首尾空白，检查标号、类型、尺寸、豁免值，去重并拦截主键冲突。原始及清洗后 CSV 均在样本包内。</p>
-<p><code>sheet</code> 楼栋与楼层　<code>handle</code> 文字实体句柄　<code>uid</code> 构件编号　<code>reference</code> 索引标识　<code>locked</code> 豁免标志　<code>layer</code> 图层　<code>tag</code> 可见编号　<code>grade</code> 原标号　<code>x, y</code> 外框中心　<code>w, h</code> 外框宽高。<code>kind</code> 为独立评分答案，B 梁、S 板、C 柱，不参与自动判定。</p></details>
-<details><summary>指标、预测公式与验收规则</summary><p>应改为范围内未豁免且原标号为 A 的梁。误改率 = 误改 / 应保留，漏改率 = 明确保留的应改项 / 应改，自动覆盖率 = 自动正确修改 / 应改，转人工率 = 初始待核 / 范围内全部构件。分母为零显示 —。未决项独立列示，不能视为成功。仅当本图待核为零且与答案逐件一致时允许导出副本。</p>
-<p>多条件规则核对索引、图层、编号和外框长短边比。长短边比 ≥ 4 仅是这套样本的细长形状判定。真实图纸须重新验证。人工总分钟 = 构件数 × 人工秒数 / 60。辅助总分钟 = 图纸数 × 固定分钟 + 初始待核数 × 复核秒数 / 60。差额为预计净节时。</p></details>
+<p><code>sheet</code> 楼栋与楼层　<code>handle</code> 文字实体句柄　<code>uid</code> 构件编号　<code>reference</code> 索引标识　<code>locked</code> 豁免标志　<code>layer</code> 图层　<code>tag</code> 可见编号　<code>grade</code> 原标号　<code>x, y</code> 外框中心　<code>w, h</code> 外框宽高。<code>kind</code> 仅保留在离线样本包中，不加载到工作台。</p></details>
+<details><summary>指标与导出规则</summary><p>待核总量是规则初次转交人工的构件数，剩余待核为尚未处理的部分。转人工率 = 初始待核数 / 筛选范围构件数。按图层、编号、索引和外形一致性分流，细长比阈值 4 仅适用于样本。</p>
+<p>对当前保留项可以标记漏改，对拟改项可以标记错改。每件只保留最近一次标记，纠正后标记计入已处理，撤销可恢复初始状态。单张图纸的待核项及未处理标记清空后允许导出。系统不判断实际交付结果。</p></details>
 <details><summary>验证边界与下一轮试验</summary><p>这批图纸包含预设的错误类型，判定规则与图纸构造假设相关。未覆盖普通 DWG、外部参照、嵌套图块与跨图索引变更。下一轮请使用脱敏真实图集，安排同一任务的交叉盲审，对比院内现有脚本并记录全部工时。关键豁免仍有误改时停止扩展。</p></details>
 </section>
 <footer class="line"><a href="../">← AutoCAD 绘改助手</a><a href="https://normanneumann.github.io/autocad-agent-plugin-market-research/#decision">市场调研与试点标准 ↗</a></footer>
 </main><dialog id="modal"><h2>连接分析模型</h2><p>公开版提供离线统计和规则解读。下载代码后，在服务端配置 OPENAI_API_KEY 并运行 python3 serve.py。仅点击分析时发送汇总数字，不发送图纸。API 调用可能计费。</p><div class="line"><a href="https://github.com/NormanNeumann/normanneumann.github.io/tree/main/projects/cad/review">运行指南 ↗</a><button onclick="this.closest('dialog').close()">关闭</button></div></dialog>
-<script src="data.js"></script><script src="engine.js"></script><script src="app.js"></script></body></html>
+<script src="data.js"></script><script src="commands.js"></script><script src="engine.js"></script><script src="app.js"></script></body></html>

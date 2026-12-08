@@ -22,7 +22,7 @@
 <p>浏览器在示例图上逐轮聚类。左侧为输入，右侧为当前聚类结果。此处没有像素真值，只评估颜色重建误差。</p>
 <div class="cols"><canvas id="source" width="300" height="200"></canvas><canvas id="result" width="300" height="200"></canvas></div>
 <progress id="bar" max="36" value="0"></progress><div id="status">准备图像中</div><div id="curve"></div><div id="advice"></div></article>
-<article><div class="row"><h2>Epoch 训练监控</h2><select hidden id="runs" aria-label="外部任务"></select></div><p id="external">示例记录 · 本地实训的图像块自编码器，每 5 个 epoch 采样一次。打开上方 Colab 示例即可监控云端训练。</p><div id="feed"></div></article></section>
+<article><div class="row"><h2>Epoch 训练监控</h2><select hidden id="runs" aria-label="外部任务"></select></div><p id="external">示例记录 · 本地实训的图像块自编码器，每 5 个 epoch 采样一次。Colab 示例通过 Python API 在单元格内直接更新训练曲线。</p><div id="feed"></div></article></section>
 <section hidden id="audit"><article><h2>数据来源与质量</h2><p>面向检查训练状态的算法工程师、复核假设的研究者，以及决定是否接受新配置的产品负责人。下载 CSV 可复核各行数据。</p><div id="tables"></div>
 <p>清洗保留原文件。去除两端空白，统一数值类型，检查有限值、取值范围和预期主键。剔除无效行、合并完全重复行。主键冲突、缺组或配对初始化不一致时停止生成。逐行复核四类均值，容差 0.000001。</p><a href="https://github.com/NormanNeumann/single-image-segmentation-showcase/tree/44b976c68dbad504c02f9370a6618092a13ca75d/experiments">实验来源与版本 ↗</a></article>
 <article><h2>字段字典与指标口径</h2><div id="fields"></div>
