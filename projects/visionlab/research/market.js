@@ -1,9 +1,9 @@
 'use strict';
-function estimate({raw,brief,direct,after,redo,peak}) {
+function estimate({raw,brief,direct,after,redo,peak,review=4}) {
   // USD per thousand tasks. An extra review replays the full direct path.
-  const a2=(raw*2+direct*10)/1000;
+  const a2=(raw*review+direct*review*5)/1000;
   const intake=peak*(raw*.30+brief*1.20)/1000;
-  const audit=(brief*2+after*10)/1000;
+  const audit=(brief*review+after*review*5)/1000;
   const replay=a2*redo/100;
   const a3=intake+audit+replay;
   return {a2,intake,audit,replay,a3,threshold:100*(1-(intake+audit)/a2),saved:100*(a2-a3)/a2};
@@ -13,7 +13,7 @@ if(typeof document!=='undefined'){
  const el=id=>document.getElementById(id);
  const money=n=>'$'+n.toFixed(2);
  function render(){
-  const v={};
+  const v={review:Number(el("review").value)};
   for(const k of ['raw','brief','direct','after','redo','peak']){
    v[k]=Number(el(k).value);
    if(k!=='peak')el(k+'V').textContent=v[k].toLocaleString('en-US')+(k==='redo'?'%':'');
@@ -30,7 +30,7 @@ if(typeof document!=='undefined'){
  }
  el('scenario').addEventListener('input',render);
  el('scenario').addEventListener('reset',()=>setTimeout(render,0));
- function preset(raw,brief,redo){el('scenario').reset();el('raw').value=raw;el('brief').value=brief;el('redo').value=redo;render()}
+ function preset(raw,brief,redo){el('raw').value=raw;el('brief').value=brief;el('redo').value=redo;render()}
  el('short').onclick=()=>preset(1500,1200,10);
  el('heavy').onclick=()=>preset(12000,2000,80);
  el('print').onclick=()=>window.print();
@@ -54,6 +54,8 @@ if(typeof document!=='undefined'){
   nav.forEach(a=>a===active?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
  }
  window.addEventListener('scroll',highlight,{passive:true});
+ window.addEventListener('beforeprint',()=>{el('review').before(Object.assign(document.createElement('span'),{id:'reviewLabel',textContent:'　'+el('review').selectedOptions[0].textContent}))});
+ window.addEventListener('afterprint',()=>el('reviewLabel')?.remove());
  window.addEventListener('beforeprint',()=>{el('peak').before(Object.assign(document.createElement('span'),{id:'tariff',textContent:'　'+el('peak').selectedOptions[0].textContent}))});
  window.addEventListener('afterprint',()=>el('tariff')?.remove());
  render();highlight();

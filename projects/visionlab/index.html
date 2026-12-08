@@ -12,7 +12,7 @@
 <body id="top">
 <header><a href="../../#work">← 作品集</a><span>Colin Wen　/　VisionLab</span><nav><a href="#case">实验数据</a><a href="#workflow">研究流程</a><button id="print">打印 / 保存 PDF</button></nav></header>
 <div class="hero"><div class="cover">
-<div><div class="kicker">产品研究　/　开题报告　　V0.4　·　2026.12.08</div>
+<div><div class="kicker">产品研究　/　开题报告　　V0.5　·　2026.12.08</div>
 <h1>VisionLab Agent</h1><div class="subtitle">面向计算机视觉的自主科研助手</div>
 <p>遇到陌生的训练异常，研究者应该先查什么？VisionLab 用已有实验日志选择下一项验证，并按任务分配模型。首版将检验这种分工能否降低合格交付成本，以及新手能否更快找到有证据支持的原因。</p>
 <div class="actions"><a href="monitor/">进入训练大屏 ↗</a><a href="research/">模型选型调研 ↗</a><a href="#overview">阅读立项方案 ↓</a><a href="#case">探索实验数据</a><a href="#test">试算首版验收指标 ↓</a></div></div>
@@ -114,13 +114,13 @@
 <div class="flow">
 <div class="node dark">主 Agent · 初筛任务<small>识别缺失信息、风险与授权范围</small></div>
 <div class="fork"><div><small>↓　只有模糊愿望</small><div class="node">DeepSeek · 需求澄清<small>只追问会改变实验选择的问题</small></div></div><div><small>↓　已有具体目标</small><div class="node">复用已确认的约束<small>跳过初步问答，保留用户原话</small></div></div></div>
-<div class="arrow">↓</div><div class="node">Claude · 审查研究任务书<small>检查目标冲突、缺失证据和停止条件</small></div>
+<div class="arrow">↓</div><div class="node">Claude Opus 5.5 · 审查研究任务书<small>复杂冲突单独试用 Fable 5.2，保留原话与停止条件</small></div>
 <div class="arrow">↓</div><div class="node control">研究者确认目标、预算和严谨度</div>
 <div class="fork"><div><small>↓　常规探索</small><div class="node">按检查成本与信息量排序<small>优先用现有日志和工具排除假设</small></div></div><div><small>↓　高严谨度</small><div class="node dark">Astra · 锁定实验推理<small>设计、训练推进、诊断、复验全程使用</small></div></div></div>
 <div class="arrow">↓</div><div class="loop"><div class="node">执行对照 → 核查反例 → 更新假设<small>程序执行训练并计分，模型决定下一步</small></div><div class="return">↑　证据不足且仍有预算，回到对应实验路径</div></div>
 <div class="fork"><div><small>↓　独立复跑通过</small><div class="node">冻结结论与证据编号</div></div><div><small>↓　冲突未解或超出授权</small><div class="node warn">保留未决项，暂停或请求授权</div></div></div>
-<div class="arrow">↓</div><div class="node dark">Gemini · 报告子 Agent<small>编排已核实内容，数字与引用由程序回查</small></div></div>
-<figcaption>各模型是首轮试验的候选分工。高严谨度下，即使报告由其他模型润色，涉及结论的修改也必须返回 Astra 复核。预算不足或指定模型不可用时暂停，不能静默降级。</figcaption></figure>
+<div class="arrow">↓</div><div class="node dark">Gemini 4 Neon · 报告子 Agent<small>编排已核实内容，数字与引用由程序回查</small></div></div>
+<figcaption>各模型是首轮试验的候选分工。只有复验通过的结论才能交给写作子 Agent。暂停分支不进入写作。高严谨度下，即使报告由其他模型润色，涉及结论的修改也必须返回 Astra 复核。预算不足或指定模型不可用时暂停，不能静默降级。</figcaption></figure>
 <h3>每一项结论都能从报告查回实验</h3>
 <p>以“8/8 不满足天空限降要求”为例。读者可从结论回查两个配置的分数，再查看三个种子的记录、样本清单和计算命令。后续系统还将保存代码提交、数据摘要、环境锁定文件、关键样本的原图与错误叠图，以及复跑脚本。</p></section>
 <section id="system"><div class="kicker">05　/　工程设计</div>
@@ -132,8 +132,8 @@
 <div class="wire">↕　Python API · HTTP · 事件记录</div>
 <div class="tier control"><b>主 Agent 与模型路由器</b><small>按任务阶段、信息完整度、严谨度、模型可用性分配工作</small></div>
 <div class="wire">↕　版本化任务书与结构化结果</div>
-<div class="fork"><div class="tier"><b>DeepSeek · 澄清</b><small>输出已确认条件、原话和未知项</small></div><div class="tier"><b>Claude · 需求审查</b><small>输出可执行假设和验收条件</small></div>
-<div class="tier"><b>Astra · 实验研究</b><small>输出实验配置、结果解释和反例</small></div><div class="tier"><b>Gemini · 报告</b><small>按证据编号生成面向读者的文稿</small></div></div>
+<div class="fork"><div class="tier"><b>DeepSeek · 澄清</b><small>输出已确认条件、原话和未知项</small></div><div class="tier"><b>Claude · 需求审查</b><small>Opus 5.5 / Fable 5.2 核对冲突和验收条件</small></div>
+<div class="tier"><b>Astra · 实验研究</b><small>输出实验配置、结果解释和反例</small></div><div class="tier"><b>Gemini · 报告</b><small>4 Neon 按证据编号起草，3.8 Flash 作对照</small></div></div>
 <div class="wire">↕　所有工具请求经执行控制层检查</div>
 <div class="tier dark"><b>Experiment Harness · 实验控制层</b><small>权限、预算、缓存、超时、重试、严谨度锁定与独立验收</small></div>
 <div class="wire">↕　执行命令与只读证据</div>
@@ -141,7 +141,7 @@
 <figcaption>已实现的 Python 接口与训练记录为调度层提供输入。多模型路由、自动执行控制与独立复验需要通过第 06 节的对照实验。</figcaption></figure>
 <h3>交接时怎样避免省下的费用又花回去？</h3>
 <p>DeepSeek 将原始需求整理成已确认的事实、必须保留的原话和待确认项，Claude 按需回看原文。若关键约束遗漏，退回补问并记一次返工。对比直接交给 Claude 时的计费输入、输出和可用的推理用量，计入前序问答与重试，检验压缩上下文能否带来净收益。</p>
-<p>为什么按这些角色分工？<a href="research/#roles">模型选型市场调研</a>对照了 8 个行业的使用反馈与研究资料，并列出 5 款模型的计费条件。角色分配随验收结果调整。</p>
+<p>为什么按这些角色分工？<a href="research/#roles">模型选型市场调研</a>对照了 8 个行业的使用反馈与研究资料，并列出 8 款模型的计费条件。角色分配随验收结果调整。</p>
 <p>模型路由记录任务编号、角色、实际模型版本、选择理由、严谨度、耗时、费用与产物。高严谨度从实验设计开始锁定 Astra。独立复核使用新上下文，复核者先看原始证据，避免照抄先前判断。只把获准共享的摘要交给写作模型。</p>
 <h3>长任务如何恢复？</h3>
 <p>每轮写入精简的研究记录，保留当前问题、已排除的假设、未解决的冲突、原始证据链接和剩余预算。以代码、环境、数据、参数和随机种子识别重复任务。中断后先检查产物是否齐全，再从最近的有效检查点继续。</p>
@@ -155,20 +155,21 @@
 <table><thead><tr><th>对照组</th><th>执行方式</th><th>能回答的问题</th></tr></thead><tbody>
 <tr><td>A0　单模型</td><td>一个固定模型完成全流程，使用同一套工具与实验控制层。</td><td>当前工作流的成本、用时与合格率是多少？</td></tr>
 <tr><td>A1　同模型多角色</td><td>同一模型分别承担澄清、规划、实验、写作，隔离上下文。</td><td>划分角色本身节省时间，还是增加交接负担？</td></tr>
-<tr><td>A2　按阶段选模型</td><td>先由 Claude 接收原始需求，实验阶段按严谨度选择，Gemini 编排报告。</td><td>专业分工能否改善研究和写作品质？</td></tr>
+<tr><td>A2　按阶段选模型</td><td>Claude Opus 5.5 直接审查原始需求，常规实验用 Sol，高严谨度用 Astra，Gemini 4 Neon 生成报告。</td><td>专业分工能否改善研究和写作品质？</td></tr>
 <tr><td>A3　按需澄清</td><td>沿用 A2，仅对模糊需求先用 DeepSeek 补齐条件。清晰任务直接进入审查。</td><td>多一次澄清能否减少 Claude 总用量和返工？</td></tr>
 </tbody></table>
-<p>高严谨度组统一由 Astra 负责实验推理，A0 与 A1 在此层全程使用 Astra。对报告另做单因素对照，把相同证据包分别交给原模型和 Gemini，隐藏模型名、打乱展示顺序。直接使用 Codex 的结果作为外部参照，环境不同的结果不并入组内比较。</p>
+<p>常规层的 A0、A1 全程使用 GPT-6.2 Sol，高严谨度层的 A0、A1 全程使用 GPT-6.2 Astra。四组的高严谨度实验都锁定 Astra，不因价格或延迟切换。另在同一批复杂任务上分别将 A2、A3 的审查模型换为 Fable 5.2 和 Sonnet 5.5，每一对只改变是否预先澄清。</p><p>写作试验把同一份证据包分别交给原实验模型、Gemini 4 Neon、Gemini 3.8 Flash 和 Claude Fable 5.2。统一篇幅、语种、读者及引文要求，隐藏模型名并随机排列。每款候选与原模型配对，平局计入总数。直接使用 Codex 的结果作为外部参照，环境不同的结果不并入组内比较。</p>
 <p>想单独看 A2 与 A3 的差异，可用<a href="research/#calculator">交接成本计算器</a>调整原文、摘要、审查输出和回看比例，找到多一轮澄清开始增加费用的临界点。</p>
 <figure class="trial" id="costLab"><div class="kicker">图 06　/　成本试算　·　示例假设，非模型报价</div>
 <h3>同样提交 10 个任务，哪组交付一份合格报告更省？</h3>
-<p>单模型组总成本设为 100 个相对单位，8 份通过。调整分工组的执行成本、交接开销和合格数量。</p>
+<p>单模型组总成本设为 100 个相对单位，8 份通过。假定单模型组每项任务都用 60 分钟，按相同并发度串行执行。调整分工组费用、用时和合格数量，比较每小时能交付多少份合格报告。</p>
 <div class="knobs">
 <label>分工执行成本 <output id="workV"></output><input id="workCost" type="range" min="20" max="150" value="70"></label>
 <label>交接与重试 <output id="extraV"></output><input id="extraCost" type="range" min="0" max="80" value="10"></label>
+<label>分工组每项耗时 <output id="durationV"></output><input id="duration" type="range" min="10" max="120" value="50"></label>
 <label>合格报告数 <output id="passV"></output><input id="passed" type="range" min="0" max="10" value="8"></label>
 </div>
-<div class="trialRows" id="costRows"></div><p class="outcome" id="costResult" aria-live="polite"></p>
+<div class="trialRows" id="costRows"></div><p class="outcome" id="costResult" aria-live="polite"></p><p id="rateResult" aria-live="polite"></p>
 <figcaption>每份合格报告成本 = 该组所有任务总费用 ÷ 合格报告数。失败、超时、并行分支和返工均计入。这里用相对单位演示公式，实际验收按账单统一币种。</figcaption></figure>
 <h3>怎样判断交付质量和表达自然度？</h3>
 <table><thead><tr><th>维度</th><th>记录与计算</th><th>判定依据</th></tr></thead><tbody>
@@ -179,7 +180,7 @@
 <p class="small">如需测试论文检测系统，单列工具版本、语种与标记比例，用同领域人写文本作对照。<a href="https://pubmed.ncbi.nlm.nih.gov/37521038/">Liang 等的英语写作研究</a>发现部分检测工具会误判非母语作者。中文科研报告须另行校准，检测分数不作为自然度或合格门槛。</p>
 <div class="note"><b>建议验收线 A　/　试验前锁定</b>在合格率下降不超过 2 个百分点、关键结论无失真、高严谨度路径无降级的前提下，A3 相对 A0 每份合格报告成本降低至少 15%，端到端中位耗时不增加。另报时间节省率（1 − 分工组耗时 / 基线耗时）与每小时合格报告数。写作增益单独要求盲评偏好超过半数且编辑耗时下降。某项未通过，只保留有证据支持的分工。</div>
 <h3 id="diagnosis-test">实验 B　新手不知道从哪里查起时，能少做多少次实验？</h3>
-<p>从未接触该类故障的研究者只拿到仓库、日志和模糊症状，例如“换了数据后天空分割变差”。由独立人员预先植入类别映射错位、数据切分变化、评估口径不一致等可验证故障，并加入无故障、信息不足和多因混合任务。任务答案与待测系统隔离。</p>
+<p>将新手分成两种起点。第一组只描述“换了数据后天空分割变差”，第二组只拿到仓库与日志，完全不知道该问什么。第二组由系统先展示异常指标，再请用户核实目标，记录到首次有效检查的时间。两类任务分别报告结果。由独立人员预先植入类别映射错位、数据切分变化、评估口径不一致等可验证故障，并加入无故障、信息不足和多因混合任务。任务答案与待测系统隔离。</p>
 <ol class="rq">
 <li><b>B0　按清单逐项检查</b>固定检查集合和顺序，找到可验证原因后停止。另行计算真实原因排在最后时的耗时，并用随机排列得到常规顺序分布。</li>
 <li><b>B1　新手直接使用通用助手</b>允许自由提问和调用相同工具，记录澄清轮次、人工操作时间与未完成任务。使用等难度变体交叉分组，避免让同一人重复解决已知答案。</li>
@@ -197,7 +198,7 @@
 </div>
 <div class="trialRows" id="timeRows"></div><p class="outcome" id="timeResult" aria-live="polite"></p>
 <figcaption>最坏顺序耗时 = 检查数 × 单项时间 + 复验。单一原因均匀分布时，随机顺序平均检查 (N + 1) / 2 项。引导耗时另加澄清与调度。加速比 = 对照耗时 ÷ 引导耗时。改变命中顺序即可看到引导反而更慢的情形。</figcaption></figure>
-<p>试算上限假设 VisionLab 第一项就命中。实际任务的检查成本可能悬殊，也可能有多个原因。实测按各项日志累加，并列出最慢案例、P90、典型任务中位数、GPU 时长和人工介入次数。若达到预算仍未解决，记录超时并按预算上限计入限时统计，不能作为成功案例。</p>
+<p>试算上限假设 VisionLab 第一项就命中。若引导也到最后一项才命中，额外澄清可能拖慢交付。实际任务的检查成本可能悬殊，也可能有多个原因。实测按各项日志累加，并列出最慢案例、P90、典型任务中位数、GPU 时长和人工介入次数。若达到预算仍未解决，记录超时并按预算上限计入限时统计，不能作为成功案例。</p>
 <div class="note"><b>建议验收线 B　/　试验前锁定</b>相对常规逐项排查，验证通过的诊断率不降低，限时统计的中位耗时至少下降 30%，且无故障任务的误报率不升高。相对通用助手单独报告结果。最坏顺序和首项命中仅展示理论空间，不能单独作为通过依据。</div>
 <h3>如何避免一次好运决定结论？</h3>
 <p>先用小样本校准任务难度和预算，正式测试前锁定样本量、阈值、模型版本、超时规则和评审表。按任务配对比较，重复运行并按任务聚类抽样，给出差值的 95% 置信区间。按需求清晰度、严谨度和故障类型分层呈现。区间跨越验收线时标为证据不足，不把试算值写成项目成果。</p>

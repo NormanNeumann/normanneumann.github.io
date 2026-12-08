@@ -14,3 +14,15 @@ article .topics{margin:12px 0 22px}
 @media(max-width:600px){.picker button{font-size:13px;padding:7px 13px}.picker{gap:7px}.help{font-size:12px}.topics span{padding:2px 8px}}
 
 .vl-main{display:block}.project .tags a{color:#2349b9;text-underline-offset:3px}.project .tags a:hover{text-decoration:underline}
+
+/* The first four rows of the two-link card share the same tracks as its siblings. */
+@media screen and (min-width:851px){
+ @supports(grid-template-rows:subgrid){
+  #work .grid{row-gap:0}
+  #work .project:not([hidden]),#work .vl-main{display:grid;grid-template-rows:subgrid;grid-row:span 5;min-width:0}
+  #work .vl-main{grid-row:span 4}
+  #work .project .art{width:100%;align-self:start}
+  #work .project .topics,#work .project .tags{align-self:start}
+  #work .project .tags{margin-bottom:40px}
+ }
+}

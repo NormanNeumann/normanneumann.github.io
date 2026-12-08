@@ -12,3 +12,9 @@ for(let n=2;n<=30;n++)for(let rank=1;rank<=n;rank++){
  if(rank===n)assert(t.saved<0)
 }
 console.log('Cost and diagnostic scenarios passed');
+
+const {delivery}=require('./trials');
+assert.equal(delivery(60,8).change,0);
+assert.equal(delivery(50,8).rate,.96);
+assert.equal(delivery(20,0).change,-100);
+assert(delivery(40,4).change<0);

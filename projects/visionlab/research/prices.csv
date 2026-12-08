@@ -3,4 +3,7 @@
 2026-12-08,Gemini 3.8 Flash,gemini-3.8-flash,0.75,3.75,截至 2026 年底。官方列明次年起为 1.50 / 7.50。,10000,2000,1000,15.0,https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash
 2026-12-08,Claude Sonnet 5.5,claude-sonnet-5-5,2.00,10.00,基础输入，单列缓存写入及读取。,10000,2000,1000,40.0,https://platform.claude.com/docs/en/models/sonnet-5-5/overview
 2026-12-08,GPT-6.2 Sol,gpt-6.2-sol,2.00,10.00,常规实验与需求审查对照。,10000,2000,1000,40.0,https://developers.openai.com/api/docs/models/gpt-6.2-sol
+2026-12-08,Gemini 4 Neon,gemini-4-neon,3.00,15.00,付费标准档，含计费思考用量。,10000,2000,1000,60.0,https://ai.google.dev/gemini-api/docs/pricing#gemini-4-neon
+2026-12-08,Claude Opus 5.5,claude-opus-5-5,4.00,20.00,常规需求审查候选。,10000,2000,1000,80.0,https://platform.claude.com/docs/en/models/opus-5-5/overview
+2026-12-08,Claude Fable 5.2,claude-fable-5-2,8.00,40.00,复杂需求与写作质量对照。,10000,2000,1000,160.0,https://platform.claude.com/docs/en/models/fable-5-2/overview
 2026-12-08,GPT-6.2 Astra,gpt-6.2-astra,8.00,40.00,高严谨度实验预算单列。,10000,2000,1000,160.0,https://developers.openai.com/api/docs/models/gpt-6.2-astra
