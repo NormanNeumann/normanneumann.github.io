@@ -1,0 +1,6 @@
+﻿取价日期,候选,API ID,美元每百万输入,美元每百万输出,价格条件,单次未缓存输入,单次计费输出,任务数,示例总美元,来源
+2026-12-08,DeepSeek V4.1 Flash,deepseek-flash,0.30,1.20,峰时。非峰时为 0.15 / 0.60，版本 1017。,10000,2000,1000,5.4,https://api-docs.deepseek.com/quick_start/pricing/
+2026-12-08,Gemini 3.8 Flash,gemini-3.8-flash,0.75,3.75,截至 2026 年底。官方列明次年起为 1.50 / 7.50。,10000,2000,1000,15.0,https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash
+2026-12-08,Claude Sonnet 5.5,claude-sonnet-5-5,2.00,10.00,基础输入，单列缓存写入及读取。,10000,2000,1000,40.0,https://platform.claude.com/docs/en/models/sonnet-5-5/overview
+2026-12-08,GPT-6.2 Sol,gpt-6.2-sol,2.00,10.00,常规实验与需求审查对照。,10000,2000,1000,40.0,https://developers.openai.com/api/docs/models/gpt-6.2-sol
+2026-12-08,GPT-6.2 Astra,gpt-6.2-astra,8.00,40.00,高严谨度实验预算单列。,10000,2000,1000,160.0,https://developers.openai.com/api/docs/models/gpt-6.2-astra

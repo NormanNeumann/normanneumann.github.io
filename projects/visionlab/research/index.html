@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>哪项工作交给哪个模型？ · VisionLab 模型选型调研 | Colin Wen</title>
+<meta name="description" content="从 8 个行业的公开反馈和评测出发，为 VisionLab 的需求澄清、实验诊断和报告写作选择候选模型。附 API 价格表、交接成本计算器和证据台账。">
+<link rel="stylesheet" href="../report.css"><link rel="stylesheet" href="market.css"><script defer src="market.js"></script></head>
+<body id="top">
+<header><a href="../">← VisionLab</a><span>Colin Wen　/　产品研究</span><nav><a href="../../../#work">作品集</a><a href="#calculator">费用试算</a><button id="print">打印 / 保存 PDF</button></nav></header>
+<div class="hero"><div class="cover"><div>
+<div class="kicker">VISIONLAB　/　模型选型市场调研　 ·　 2026.12.08</div>
+<h1>哪项工作<br>交给哪个模型？</h1>
+<p class="lead">一句“帮我把分割做得更好”，要经过几次模型调用，才能变成一项可以复验的实验？</p>
+<p>建议从两个环节开始试点。模糊需求先做低成本澄清，高严谨度实验交给固定模型负责。报告写作能否单独交给 Gemini，取决于读者盲评与改稿用时。</p>
+<div class="actions"><a href="#roles">查看选型建议 ↓</a><a href="#evidence">查阅 13 条证据</a><a href="#calculator">试算交接成本</a></div></div>
+<figure class="coverplot"><div class="kicker">图 01　/　同等用量下的文本 API 费用</div>
+<h3>处理 1,000 份相同规模的任务</h3>
+<p class="small">每份输入 10,000、计费输出 2,000 token　·　美元</p>
+<div class="bars">
+<div><span>DeepSeek Flash</span><i><em style="width:3.375%"></em></i><b>$5.40</b></div>
+<div><span>Gemini 3.8 Flash</span><i><em style="width:9.375%"></em></i><b>$15</b></div>
+<div><span>Sonnet 5.5</span><i><em style="width:25%"></em></i><b>$40</b></div>
+<div><span>GPT-6.2 Sol</span><i><em style="width:25%"></em></i><b>$40</b></div>
+<div><span>GPT-6.2 Astra</span><i><em style="width:100%"></em></i><b>$160</b></div></div>
+<figcaption>用量为统一假设，DeepSeek 取峰时，Gemini 取年内价格。不同模型实际消耗及一次通过率可能不同。<a href="#prices">查看计费条件与原始报价 ↓</a></figcaption></figure>
+</div></div>
+<div class="layout"><aside><div class="kicker">研究目录　/　CONTENTS</div><nav>
+<a href="#decision">00　摘要与范围</a><a href="#findings">01　用户如何评价效果</a><a href="#roles">02　按任务选模型</a><a href="#prices">03　API 价格对照</a><a href="#calculator">04　交接成本试算</a><a href="#pilot">05　试点与退出条件</a><a href="#evidence">06　证据与数据下载</a><a href="#method">07　调研与复核</a></nav>
+<div class="sidefoot">VISIONLAB　/　研究资料<a href="../#system">系统架构 ↗</a><a href="../#test">首版验收实验 ↗</a><a href="#top">回到封面 ↑</a></div></aside><main>
+<section id="decision"><div class="kicker">00　/　立项决策</div><h2>先试两条分工，保留单模型对照</h2>
+<p class="lead">对第一次遇到训练异常的研究员，助手的价值在于更早找到值得验证的原因。对承担算力与交付费用的团队，关键是每份经得起复验的结论花了多少钱。</p>
+<div class="duo"><div><b>优先验证　·　需求澄清</b><p>只在目标含糊时，由 DeepSeek Flash 收集缺失条件，再由 Claude Sonnet 检查冲突。信息已经齐全时跳过第一轮。</p></div><div><b>固定责任　·　实验判断</b><p>高严谨度任务用 GPT-6.2 Astra 贯穿实验设计、训练决策和复验。常规任务另设 Sol 对照。预算不足时暂停并请用户决定。</p></div></div>
+<p>本次桌面调研覆盖 8 个行业，收录 13 条应用与研究证据、5 款候选模型的官方价格。样本来自中英文公开材料，尚未开展一手访谈。选型范围由现有架构确定，加入 Sol 作为同系列、较低单价的对照。</p></section>
+<section id="findings"><div class="kicker">01　/　跨行业反馈</div><h2>用户觉得更快，交付也更快吗？</h2>
+<figure><div class="kicker">图 02　/　同一批开源开发者 · 无 AI 耗时设为 100</div>
+<h3>开发者估计省时 20%，计时结果却多用 19%</h3>
+<div class="bars compare"><div><span>无 AI 基线</span><i><em style="width:83.333%;background:#92a99f"></em></i><b>100</b></div><div><span>事后自估</span><i><em style="width:66.667%"></em></i><b>80</b></div><div><span>对照计时</span><i><em style="width:99.167%;background:var(--rust)"></em></i><b>119</b></div></div>
+<figcaption>METR 2025 年研究，16 位经验丰富的开发者，246 项任务。图中为相对耗时指数。2026 年后续样本出现提速迹象，但参与偏差使估计不稳定。<a href="#E04">E04–05</a></figcaption></figure>
+<h3>新手与熟手要分开看</h3><p>客服实地研究观察到，新手及低技能组每小时解决的问题数增加 34%，整体增加 14%。这提示我们为初次排错者单设一组，用同一故障对比直接咨询助手、逐项排查和引导诊断，计时到复验通过为止。<a href="#E02">E02</a> · <a href="../#diagnosis-test">诊断实验 B ↗</a></p>
+<h3>多一次交接，可能同时省钱和浪费时间</h3><p>一份社区运行记录按相同 token 用量重估，分工后的标价低了 54.4%。另一支研究系统团队记录到，多 Agent 消耗约为普通聊天的 15 倍。前者固定用量换价格，后者观察新增用量，两项数字不可相乘。VisionLab 要分别记录每个角色的单价、调用次数、上下文长度与重试。<a href="#E12">E12–13</a></p>
+<h3>报告写得顺，还要看改了几处事实</h3><p>教师反馈备课更快，营销团队则把核查来源视为扩大使用的前提。两者支持试验基于材料的起草，尚不足以判定哪个 API 最擅长中文科研写作。让读者看不到模型名，记录其选择和最后改稿所用的分钟数。<a href="#E09">E09–10</a></p></section>
+<section id="roles"><div class="kicker">02　/　候选模型与替代方案</div><h2>按一次研究任务分配工作</h2>
+<p>先用代码完成曲线计算、指标复算和日志检查。主 Agent 只在需要判断、独立复核或隔离上下文时启动子任务。下表是首轮试验配置。</p>
+<table><thead><tr><th>环节</th><th>优先试用与对照</th><th>依据与撤回条件</th></tr></thead><tbody>
+<tr><td>01　收集缺项</td><td>DeepSeek V4.1 Flash 提取目标、数据、预算和不可退步的类别。对照为 Claude 直接读原文。</td><td><a href="#E01">政务工单</a>有相似流程。保留原句索引，硬约束漏掉一项即回看原文。澄清开销过高则跳过。</td></tr>
+<tr><td>02　需求审查</td><td>Claude Sonnet 5.5 检查互相冲突的约束，请用户确认。与同价的 GPT-6.2 Sol 比较。</td><td><a href="#E06">投资研究</a>提示长材料核对有价值。用冲突检出率、无效追问数和返工率决定去留。</td></tr>
+<tr><td>03　研究与复验</td><td>高严谨度锁定 GPT-6.2 Astra。常规层单独比较 Sol 与 Astra，工具和输入相同。</td><td><a href="#E11">故障诊断量表</a>支持将 Astra 纳入试验。独立检查根因、修改及复跑，未复现时只列假设。</td></tr>
+<tr><td>04　中文报告</td><td>Gemini 3.8 Flash 获取核准后的证据包。对照为实验模型直接成稿。</td><td><a href="#E10">营销团队经验</a>支持带来源写作。数字或方向变化即退回。盲评与编辑时间未改善则合并此步骤。</td></tr></tbody></table>
+<figure><div class="kicker">图 03　/　研究故障诊断 · 平均量表得分</div><h3>多付的费用买到了什么？</h3>
+<div class="bars"><div><span>GPT-6.2 Astra</span><i><em style="width:81.85%"></em></i><b>81.85%</b></div><div><span>GPT-6.2 Sol</span><i><em style="width:74.66%"></em></i><b>74.66%</b></div></div>
+<figcaption>同一内部评测相差 7.19 个百分点，允许部分得分。按图 01 的用量，Astra 每千份多花 120 美元。是否值得取决于能否少跑无效实验。<a href="#E11">查看评测边界 ↓</a></figcaption></figure>
+<div class="note"><b>应用到建筑分割</b>如果用户说“希望平均分更高，天空也不能变差”，先确认容许退步的百分点和种子判据。再读<a href="../../vision/#confirmation">建筑分割确认集</a>。三次运行的天空 IoU 都下降了，报告应保留这个反例。只读汇总表无法证明退步原因。</div></section>
+<section id="prices"><div class="kicker">03　/　报价快照　 ·　 2026.12.08</div><h2>按每百万文本 token 比较</h2>
+<p>单位为美元。取官方付费 API 标准档、短上下文、无缓存命中，按计费输出统计推理用量。点击模型名查看厂商原文。</p>
+<table class="rates"><thead><tr><th>候选模型 / API ID</th><th>输入</th><th>输出</th><th>价格条件</th></tr></thead><tbody>
+<tr><td><a href="https://api-docs.deepseek.com/quick_start/pricing/">DeepSeek V4.1 Flash ↗</a><small>deepseek-flash</small></td><td>0.30</td><td>1.20</td><td>峰时。非峰时为 0.15 / 0.60，版本 1017。</td></tr>
+<tr><td><a href="https://ai.google.dev/gemini-api/docs/pricing#gemini-3.8-flash">Gemini 3.8 Flash ↗</a><small>gemini-3.8-flash</small></td><td>0.75</td><td>3.75</td><td>截至 2026 年底。官方列明次年起为 1.50 / 7.50。</td></tr>
+<tr><td><a href="https://platform.claude.com/docs/en/models/sonnet-5-5/overview">Claude Sonnet 5.5 ↗</a><small>claude-sonnet-5-5</small></td><td>2.00</td><td>10.00</td><td>基础输入，单列缓存写入及读取。</td></tr>
+<tr><td><a href="https://developers.openai.com/api/docs/models/gpt-6.2-sol">GPT-6.2 Sol ↗</a><small>gpt-6.2-sol</small></td><td>2.00</td><td>10.00</td><td>常规实验与需求审查对照。</td></tr>
+<tr><td><a href="https://developers.openai.com/api/docs/models/gpt-6.2-astra">GPT-6.2 Astra ↗</a><small>gpt-6.2-astra</small></td><td>8.00</td><td>40.00</td><td>高严谨度实验预算单列。</td></tr></tbody></table>
+<p class="small">DeepSeek 峰时为北京时间周一至周五 09–12 时和 14–18 时，中国法定节假日除外。图 01 按输入量 × 输入价加输出量 × 输出价，再除以一百万。未计缓存写入、批处理、工具、图片、税费与企业协议折扣。不同分词方式会改变同一段文字的计费用量。</p>
+<div class="links"><a href="prices.csv" download>下载报价与情景数据 CSV ↓</a></div></section>
+<section id="calculator"><div class="kicker">04　/　交互试算　·　示例用量</div><h2>多问一轮，能省下多少审查费？</h2>
+<p>只比较模糊需求进入实验设计前的费用。A2 让 Claude 直接阅读原文。A3 先让 DeepSeek 阅读同样规模的原文，输出一份交接摘要，再由 Claude 审查。两条路径交付同一种任务书。</p>
+<figure class="trial"><div class="kicker">图 04　/　每 1,000 项模糊需求 · 美元</div>
+<form id="scenario"><div class="knobs">
+<label>原文输入量 <output id="rawV">12,000</output><input id="raw" type="range" min="1000" max="50000" step="500" value="12000"></label>
+<label>交接摘要长度 <output id="briefV">2,000</output><input id="brief" type="range" min="100" max="12000" step="100" value="2000"></label>
+<label>直接审查输出量 <output id="directV">1,500</output><input id="direct" type="range" min="100" max="8000" step="100" value="1500"></label>
+<label>交接后审查输出量 <output id="afterV">1,500</output><input id="after" type="range" min="100" max="8000" step="100" value="1500"></label>
+<label>额外回看原文比例 <output id="redoV">10%</output><input id="redo" type="range" min="0" max="100" step="5" value="10"></label>
+<label>DeepSeek 计费时段<select id="peak"><option value="1">峰时</option><option value="0.5">非峰时</option></select></label></div>
+<div class="switch"><button type="reset">恢复示例</button><button id="short" type="button">试试短需求</button><button id="heavy" type="button">试试高返工</button></div></form>
+<div class="bars" aria-live="polite"><div><span>A2　直接审查</span><i><em id="bar2"></em></i><b id="sum2">—</b></div><div><span>A3　先澄清</span><i><em id="bar3"></em></i><b id="sum3">—</b></div></div>
+<p class="small" id="parts"></p><p id="result" class="outcome" aria-live="polite"></p>
+<figcaption>用量均以 token 计。假定两种分词器计数相同，摘要既算 DeepSeek 输出也算 Claude 输入。回看按额外执行一次完整 A2 估算。A3 = 澄清费 + 摘要审查费 + 回看比例 × A2。未假定推理输出自动减少。未计人工等待与后续实验，不能将此处差额视为全流程收益。</figcaption></figure>
+<p>如何判断是否值得增加这一轮？先确认硬约束全部保留，再与真实账单逐项核对。即使 API 费用下降，如果等待时间更长、人工补充更多，仍可能无法通过<a href="../#routing-test">整体验收</a>。</p></section>
+<section id="pilot"><div class="kicker">05　/　采购与试点</div><h2>什么时候值得把候选模型设为默认？</h2>
+<p>首轮按量调用。只传送获准共享、已去标识化的任务片段。遇到受限数据时在授权环境内处理或暂停。先跑固定样本，记录模型版本、价格档位、输入和输出 token、缓存、失败重试、GPU 时长与人工改稿时间。</p>
+<table><thead><tr><th>比较</th><th>每次改变一项</th><th>决定</th></tr></thead><tbody>
+<tr><td>A0 → A1</td><td>单模型保持不变，只拆分上下文和角色。</td><td>若重复传输增加且交付质量无改善，合并角色，固定步骤交给脚本。</td></tr>
+<tr><td>A1 → A2</td><td>固定角色边界，按环节换模型。另做报告单项盲测。</td><td>至少 3 位目标读者对事实等价的文稿盲评，偏好过半且修改用时下降才保留独立写作。</td></tr>
+<tr><td>A2 → A3</td><td>仅在模糊需求上增加 DeepSeek 澄清。</td><td>检查漏项、回看率和真实费用。按样本长度寻找直接审查更划算的区间。</td></tr></tbody></table>
+<div class="note"><b>建议验收线　·　尚待实测</b>A3 相对 A0 每份合格报告总成本至少降低 15%，合格率下降不超过 2 个百分点，中位交付时间不增加。关键事实失真或高严谨度擅自降级均不通过。费用含失败任务与重试，除以通过验收的份数。若无人通过，直接判失败。</div>
+<p>先验证“澄清能否减少返工”和“严谨判断能否避免无效训练”。写作独立验收。若只有一项有效，就只保留该项。版本升级或报价调整后，重放同一批样本再决定是否切换。</p>
+<div class="actions"><a href="../#test">查看完整验收设计 ↗</a><a href="../monitor/">打开训练大屏 ↗</a></div></section>
+<section id="evidence"><div class="kicker">06　/　来源、时间与证据边界</div><h2>逐条查看行业反馈</h2>
+<p>按材料的产生方式筛选。行业按任务所在场景归类，同一研究的后续说明单列。13 条材料不代表 13 个独立样本。点击来源可阅读原文。</p>
+<div class="switch" id="filters"><button data-show="all" aria-pressed="true">全部</button><button data-show="user" aria-pressed="false">使用反馈与记录</button><button data-show="study" aria-pressed="false">实地与对照研究</button><button data-show="eval" aria-pressed="false">产品评测</button></div>
+<div class="links"><span id="count" class="small" aria-live="polite">显示 13 / 13 条</span><a href="evidence.csv" download>下载完整证据表 CSV ↓</a></div>
+<article id="E01" data-group="user"><div><b>E01　政务热线</b><small>部署记录 · 2025.05</small><a href="https://www.ln.gov.cn/web/spzb/2025nxwfbh/2025051512440631619/index.shtml">辽宁省政府发布会 ↗</a></div><div><strong>DeepSeek · 版本未披露</strong><p>12345 热线将受理、工单分类、质检等工作拆成 10 个模块。团队披露，当年截至发布会已结合模型形成 120 篇各类报告。</p><small>可试验结构化分单。报告数量无法说明分类精度，也无法推算 Flash 的成本。</small></div></article>
+<article id="E02" data-group="study"><div><b>E02　客户服务</b><small>实地研究 · 2023.11 工作论文版</small><a href="https://www.nber.org/system/files/working_papers/w31161/w31161.pdf?swcfpc=1#page=2">NBER · Generative AI at Work ↗</a></div><div><strong>对话助手</strong><p>研究跟踪 5,179 名客服人员。每小时解决问题数平均增加 14%，新手和低技能组增加 34%，熟练人员改善较少。</p><small>按经验分层。客服吞吐量不能换算成研究员的排错加速比。</small></div></article>
+<article id="E03" data-group="user"><div><b>E03　软件开发</b><small>用户调查 · 2025</small><a href="https://survey.stackoverflow.co/2025/ai">Stack Overflow 开发者调查 ↗</a></div><div><strong>多种 AI 工具</strong><p>在使用 AI 的挫折中，66% 的答题者提到答案接近正确却仍有错误，45% 提到调试生成代码更耗时。</p><small>把修正时间计入验收。自选问卷中的多选比例不能解释为模型出错率。</small></div></article>
+<article id="E04" data-group="study"><div><b>E04　软件开发</b><small>对照实验 · 2025.07</small><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">METR · 开源项目实测 ↗</a></div><div><strong>Cursor Pro，主要为 Claude 3.5 / 3.7 Sonnet</strong><p>16 位熟悉仓库的开发者完成 246 项任务。事后估计省时 20%，随机对照计时却显示耗时增加 19%。</p><small>感受和计时要分别采集。任务、开发者经验与工具版本都限制外推。</small></div></article>
+<article id="E05" data-group="study"><div><b>E05　软件开发</b><small>实地研究 · 2026.02</small><a href="https://metr.org/blog/2026-02-24-uplift-update/">METR · 后续研究说明 ↗</a></div><div><strong>后续开发工具</strong><p>原参与者子组的耗时变化估计为 −18%，区间从 −38% 到 +9%。一些开发者不愿参加禁用 AI 的对照组。</p><small>区间跨零且有选择偏差。旧实验不能用来断言今天的模型仍然拖慢开发。</small></div></article>
+<article id="E06" data-group="user"><div><b>E06　投资研究</b><small>客户自述 · 2026 版</small><a href="https://resources.anthropic.com/hubfs/The%202026%20State%20of%20AI%20Agents%20Report.pdf#page=32">NBIM · Anthropic 行业报告 p.32 ↗</a></div><div><strong>Claude · 版本未披露</strong><p>挪威央行投资管理部门看重跨文档分析时保持上下文的能力。报告称分析师每周节省约 20% 的时间。</p><small>适合据此设计多文件约束检查。供应商收录的陈述无法证明 Sonnet 5.5 优于其他模型。</small></div></article>
+<article id="E07" data-group="eval"><div><b>E07　法律服务</b><small>产品评测 · 2026.06</small><a href="https://www.harvey.ai/blog/sonnet-5-in-harvey">Harvey · Sonnet 5 ↗</a></div><div><strong>Claude Sonnet 5</strong><p>在 Harvey 的 BigLaw Bench 得分为 91.3%，要求多阶段全部通过的 LAB 仅有 5.8% 全通过。</p><small>两个基准的分母与评分规则不同。分别看单项质量与整份交付，不能直接相减。</small></div></article>
+<article id="E08" data-group="eval"><div><b>E08　法律服务</b><small>产品评测 · 2026.11</small><a href="https://www.harvey.ai/blog/gpt-6-2-astra-and-gpt-6-2-sol-coming-soon-to-harvey">Harvey · Astra 早期测试 ↗</a></div><div><strong>GPT-6.2 Astra 对 GPT-6 Astra</strong><p>Harvey 报告，新版本在 LAB 中完整完成的任务数超过旧版的三倍，争议性材料判断是其观察到的优势之一。</p><small>只比较同系列。原文未给此处所需的跨模型统一基线，不能据此排出法律或科研总榜。</small></div></article>
+<article id="E09" data-group="user"><div><b>E09　学校教育</b><small>客户自述 · 2025.04</small><a href="https://blog.google/products-and-platforms/products/education/albuquerque-public-schools/">Albuquerque 公立学校 · Google ↗</a></div><div><strong>Gemini 教育产品</strong><p>一位教师反馈，每周准备教案从 4 小时缩短到 20 分钟。校方还将工具用于准备测验和评分标准。</p><small>结构固定的文稿值得先试。个案无法代表学校均值，也没有测量中文表达。</small></div></article>
+<article id="E10" data-group="user"><div><b>E10　内容营销</b><small>客户自述 · Next 2025 案例</small><a href="https://workspace.google.com/customers/success-stories/fingerpaint/">Fingerpaint · Google Workspace ↗</a></div><div><strong>Gemini Notebook</strong><p>团队早期因内容难以核实而限制使用大模型。能对照资料核查陈述后，才扩大到策划、撰稿和事实核查。</p><small>写作模型需要可追溯的证据包。产品效果包含检索和工作流，未隔离底层 Flash 的贡献。</small></div></article>
+<article id="E11" data-group="eval"><div><b>E11　AI 研发</b><small>产品评测 · 2026.11</small><a href="https://deploymentsafety.openai.com/gpt-6-2-astra-sol/ai-self-improvement-capabilities">OpenAI · Internal Research Debugging ↗</a></div><div><strong>GPT-6.2 Astra / Sol</strong><p>评测提供失败实验的代码和日志，含 41 个真实研究故障和 6 项额外审计任务。Astra 与 Sol 平均评分分别为 81.85% 和 74.66%。</p><small>最接近本项目的公开任务。评分来自内部量表，不等于根因定位成功率，也没有给出每次正确诊断的费用。</small></div></article>
+<article id="E12" data-group="user"><div><b>E12　AI 研发</b><small>部署记录 · 2025.06</small><a href="https://www.anthropic.com/research/multi-agent-research-system">Anthropic · 多 Agent 工程复盘 ↗</a></div><div><strong>Claude 研究系统</strong><p>团队以普通聊天为参照，单 Agent 约用 4 倍 token，多 Agent 约用 15 倍。研究任务的并行探索扩大了上下文消耗。</p><small>这是相对聊天的用量，不能当作两种 Agent 之间的账单倍数。先测同模型拆分的开销。</small></div></article>
+<article id="E13" data-group="user"><div><b>E13　AI 研发</b><small>社区记录 · 2026.09 价格口径</small><a href="https://community.openai.com/t/routing-delegated-work-to-cheaper-models-cut-this-runs-price-by-54/1398071">OpenAI 开发者社区 · 分工记录 ↗</a></div><div><strong>GPT-6 Astra 主控与 GPT-5.6 系列</strong><p>帖子注明由 AI 撰写和计量。按一次运行重算，将全部 token 按主控定价约为 218.81 美元，按实际分工定价约为 99.80 美元，差约 54.4%。</p><small>固定用量的反事实估价。没有单模型真实重跑或质量对照，也没有给出实付账单。</small></div></article></section><section id="method"><div class="kicker">07　/　研究方法与复核记录</div><h2>怎样从公开反馈走到选型建议？</h2>
+<p>截至 2026 年 12 月 8 日，按任务检索中英文公开资料。关键词包括“DeepSeek 12345 工单分类”“developer productivity randomized trial”“research debugging”“Gemini lesson planning”“multi-agent token usage”。优先采用能识别使用单位、任务、对照或计量口径的材料，排除无出处的排名与转述。报价只取官方开发者页面。</p>
+<figure><div class="kicker">图 05　/　调研流程</div><div class="flow"><div class="node dark">把研究任务拆成可比较的工作</div><div class="arrow">↓</div><div class="fork"><div class="node">用户与部署记录<small>找出哪里耗时、哪里返工</small></div><div class="node">评测与官方定价<small>核实版本、分母、用量与价格</small></div></div><div class="arrow">↓</div><div class="node">对照任务是否相似，标出无法迁移的结论</div><div class="arrow">↓</div><div class="node dark">形成候选分工，交给 A0–A3 配对验证</div></div></figure>
+<h3>可复用的资料提取提示词</h3>
+<blockquote>从原文提取谁在什么任务中用了哪个模型、对照是什么、成本包含哪些项、结果如何计量。标出自报、计时、估算与实付的区别。版本和样本量未披露时留空。给出一条能推翻当前选型的测试。</blockquote>
+<h3>复核中修正了什么？</h3>
+<p>将社区记录的 54.4% 标为同用量重新计价，保留其 AI 生成来源。将 81.85% 还原为可获部分分的平均量表得分。将 Gemini 年内报价与次年报价分列。以上由 AI 对照公开资料整理，尚无独立人工签审、团队实付账单或中文写作盲测结果。</p>
+<p class="lead"><b>选型结论</b>　先按任务试用，保留能通过复验、并且确实降低交付成本的分工。下一项要收集的数据是每次交接后需要回看原文的比例。</p></section>
+<footer><a href="../">← 返回 VisionLab 开题报告</a><a href="#top">回到顶部 ↑</a></footer></main></div></body></html>

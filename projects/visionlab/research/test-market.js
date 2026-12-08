@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'), estimate=require('./market.js');
+const sample={raw:12000,brief:2000,direct:1500,after:1500,redo:10,peak:1};
+const a=estimate(sample);
+assert.equal(a.a2,39);
+assert.equal(a.a3,28.9);
+assert.equal(estimate({...sample,peak:.5}).intake,3);
+assert.ok(Math.abs(estimate({...sample,redo:a.threshold}).saved)<1e-8);
+assert.ok(estimate({...sample,redo:80}).saved<0);
+assert.ok(estimate({...sample,raw:1500,brief:1200}).threshold<0);
+assert.ok(estimate({...sample,raw:1000,after:8000,redo:100}).a3>0);
+console.log('Market scenario tests passed');

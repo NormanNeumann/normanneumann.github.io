@@ -12,3 +12,5 @@ article .topics{margin:12px 0 22px}
 .project{display:block;min-width:0}.project[hidden]{display:none}
 .project h3{margin-top:12px}#work{scroll-margin-top:10px}
 @media(max-width:600px){.picker button{font-size:13px;padding:7px 13px}.picker{gap:7px}.help{font-size:12px}.topics span{padding:2px 8px}}
+
+.vl-main{display:block}.project .tags a{color:#2349b9;text-underline-offset:3px}.project .tags a:hover{text-decoration:underline}
