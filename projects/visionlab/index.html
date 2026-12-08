@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VisionLab Agent · 面向计算机视觉的自主科研 Agent｜Colin Wen</title>
-<meta name="description" content="从建筑分割的 30 组配置出发，研究怎样让 Agent 在给定预算内提出假设、设计实验、独立复核并交付可复现的成果。含交互图表、研究流程和系统架构。">
+<meta name="description" content="从建筑分割的 30 组配置出发，设计多模型调度与新手诊断两组实验。交互试算合格交付成本、排查耗时和最坏顺序下的提速空间。">
 <link rel="stylesheet" href="report.css">
 <script src="report.js" defer></script>
+<script src="trials.js" defer></script>
 </head>
 <body id="top">
 <header><a href="../../#work">← 作品集</a><span>Colin Wen　/　VisionLab</span><nav><a href="#case">实验数据</a><a href="#workflow">研究流程</a><button id="print">打印 / 保存 PDF</button></nav></header>
 <div class="hero"><div class="cover">
-<div><div class="kicker">产品研究　/　开题报告　　V0.3　·　2026.12.08</div>
+<div><div class="kicker">产品研究　/　开题报告　　V0.4　·　2026.12.08</div>
 <h1>VisionLab Agent</h1><div class="subtitle">面向计算机视觉的自主科研助手</div>
-<p>建筑分割的平均得分提高了，天空却分得更差。该接受新配置，还是再做一次实验？VisionLab 将从研究者给定的目标、代码、数据和预算出发，寻找能改变决策的证据。</p>
-<div class="actions"><a href="monitor/">进入训练大屏 ↗</a><a href="#overview">阅读立项方案 ↓</a><a href="#case">探索实验数据</a></div></div>
+<p>遇到陌生的训练异常，研究者应该先查什么？VisionLab 用已有实验日志选择下一项验证，并按任务分配模型。首版将检验这种分工能否降低合格交付成本，以及新手能否更快找到有证据支持的原因。</p>
+<div class="actions"><a href="monitor/">进入训练大屏 ↗</a><a href="#overview">阅读立项方案 ↓</a><a href="#case">探索实验数据</a><a href="#test">试算首版验收指标 ↓</a></div></div>
 <figure class="coverplot">
 <div class="kicker">图 01　/　前期分割实验　·　8/8 相对 4/4</div>
 <h3>平均分都在提高，天空得分却反向变化</h3>
@@ -36,9 +37,9 @@
 <a href="#problem">01　服务对象与问题</a>
 <a href="#case">02　分割实验与决策</a>
 <a href="#solution">03　产品方案与假设</a>
-<a href="#workflow">04　自主研究流程</a>
-<a href="#system">05　系统架构</a>
-<a href="#test">06　对照与验收</a>
+<a href="#workflow">04　研究流程与分工</a>
+<a href="#system">05　多模型调度架构</a>
+<a href="#test">06　首版验收实验</a>
 <a href="#roadmap">07　交付与迁移</a>
 <a href="#sources">08　数据与参考</a>
 </nav>
@@ -46,26 +47,30 @@
 <main>
 <section id="overview"><div class="kicker">00　/　项目摘要</div>
 <h2>立项综述</h2>
-<p class="lead">VisionLab 面向需要在有限算力下决定下一轮实验的视觉算法研究者和工程团队。用户给出研究目标、代码、数据与预算，系统围绕一个问题组织实验记录与证据。下一次训练，最值得验证什么？</p>
+<p class="lead">VisionLab 面向第一次遇到训练异常的研究者，也面向需要控制算力和复核成本的视觉算法团队。研究者可以提交明确的验收目标，也可以只描述症状。系统先确认哪些结果不能退步，再从日志和样本中寻找能排除假设的证据。</p>
 <h3>为什么平均分不足以决定是否换模型</h3>
-<p>在建筑分割确认集上，四类平均交并比提高了 9.90 个百分点，天空类别却下降了 9.96 个百分点。若天空是产品必须保住的类别，团队需要知道这次退步是否跨种子出现、是否超出容许范围，以及哪项对照实验能缩小原因范围。</p>
+<p>在<a href="../vision/#confirmation">建筑分割确认集</a>上，四类平均交并比提高了 9.90 个百分点，天空类别却下降了 9.96 个百分点。若天空是产品必须保住的类别，团队需要知道这次退步是否跨种子出现、是否超出容许范围，以及哪项对照实验能缩小原因范围。</p>
+<h3>首版要回答的两个问题</h3>
+<ol class="rq"><li><b><a href="#routing-test">① 多模型分工能否让研究交付更划算？</a></b>把信息收集、需求审查、实验推理和写作拆开。比较每份合格报告的成本、端到端耗时、结论可靠性与文字自然度。高严谨度任务保留完整实验推理与复验。</li>
+<li><b><a href="#diagnosis-test">② 新手能否更快定位陌生问题？</a></b>比较证据引导的诊断与逐项排查，从首次描述症状计时，直到对照实验确认原因。常规耗时和最坏顺序下的改善空间分开报告。</li></ol>
 <h3>研究方案与数据分析</h3>
 <p>先向研究者确认优化指标、不可接受的退步和资源上限。再把问题拆为可检验的假设，为每项假设确定对照、停止条件与记录方式。训练中按指定轮次采集训练与验证损失，训练后按数据集、配置、类别和随机种子汇总，对比基线并回测预测误差。数值由程序计算，模型解释证据与局限，决策规则独立判断是否进入复验。</p>
-<p>当前原型已支持训练监控、分项对照和报告导出。可在 <a href="https://colab.research.google.com/github/NormanNeumann/normanneumann.github.io/blob/main/projects/visionlab/monitor/VisionLab_Colab.ipynb">Colab 单元格</a>直接查看曲线，或在<a href="monitor/">完整大屏</a>调整阈值。自主调度实验和验证假设仍是后续研究目标。</p>
+<p>当前原型已支持训练监控、分项对照和报告导出。可在 <a href="https://colab.research.google.com/github/NormanNeumann/normanneumann.github.io/blob/main/projects/visionlab/monitor/VisionLab_Colab.ipynb">Colab 单元格</a>直接查看曲线，或在<a href="monitor/">完整大屏</a>调整阈值。多模型调度与新手诊断仍处于试验设计阶段，下文的交互试算不调用模型。</p>
 <h3>谁可以复用</h3>
 <p>自动驾驶感知团队可以把行人召回率设为约束，工业质检团队可以优先监控稀有缺陷漏检。对于材料或药物研发团队，可进一步评估这套记录、对照与证据追溯方法能否迁移到离线模型评测。每个领域都需要独立数据、专用评测工具与专家验收。</p></section>
 <section id="problem"><div class="kicker">01　/　研究动机</div>
 <h2>谁需要决定下一次实验做什么？</h2>
-<p class="lead">首版面向已有可运行代码和标注评测集、算力有限的视觉算法团队。研究者确定优化目标与边界，VisionLab 负责在预算内设计对照、执行实验、检验解释，并交付可复现的报告。</p>
+<p class="lead">首版从可复现的视觉实验开始。有现成目标时直接检查约束。只有“训练效果一直不好”这样的描述时，先确认症状、影响范围和现有证据。</p>
 <div class="note"><b>项目进度　·　开题阶段</b>本页可交互查看已有分割数据，模拟目标变化如何影响选型。自主实验、独立复核和跨领域迁移均为待验证方案。分割成绩来自前期项目。</div>
 <table><thead><tr><th>服务对象</th><th>工作中遇到的决策</th><th>期望拿到的结果</th></tr></thead><tbody>
+<tr><td>初次处理该问题的研究者</td><td>曲线不再下降，也说不清该先看哪里。</td><td>一项优先检查、它能排除的原因，以及结果相反时的下一步。</td></tr>
 <tr><td>视觉算法工程师</td><td>新配置平均分更高，关键类别却退化，能否替换基线？</td><td>逐类差异、失败样本、验收判定及可回退的配置。</td></tr>
 <tr><td>高校与企业研究人员</td><td>训练停滞，多个解释都说得通，有限算力先花在哪？</td><td>竞争假设、最小对照实验、支持证据和反例。</td></tr>
 <tr><td>研发负责人及复核者</td><td>换一台机器、换一批数据，团队能否重复得到结论？</td><td>环境、版本、命令、成本记录和独立复跑结果。</td></tr>
 </tbody></table>
 <h3>为什么已有指标和通用助手仍值得做一次对照？</h3>
 <p>熟悉任务的人可以明确指定关键类别，也可以直接让 Codex 编写分析脚本。难点出现在下一轮。一次改动同时影响几个环节，怎样区分原因？前一轮已经排除的假设，如何避免重复验证？换人接手后，如何确认结论使用了哪批样本？</p>
-<p>本项目要检验，在同样的模型与算力条件下，持续保存实验状态、按证据选择下一步并独立复核，能否减少人工干预和错误归因。</p></section>
+<p>为区分模型能力与工作流的作用，调度实验只改变角色分配，诊断实验另行固定可用模型、数据和工具，改变检查顺序。直接使用 Codex 的结果单列为产品参照。</p></section>
 <section id="case"><div class="kicker">02　/　已有数据　·　交互案例</div>
 <h2>建筑分得更准，是否值得换掉原配置？</h2>
 <p>在 ADE20K 室外图像上固定多图训练的编码器，先在选型集比较 30 组配置，再把选出的 8/8 和原有 4/4 放到另一批图上确认。斜线前后分别表示外观簇数和区域簇数。簇与语义类别的对应关系由独立参考集确定。</p>
@@ -91,7 +96,10 @@
 <section id="solution"><div class="kicker">03　/　产品方案</div>
 <h2>把目标写成可以被实验推翻的判断</h2>
 <blockquote>“在不重新训练编码器的条件下，提高建筑 IoU，天空 IoU 最多下降两个百分点。请解释两个数据集上的差异，并交付可复跑的实验。”<small>示例任务　/　约束由研究者设定</small></blockquote>
-<p>目标清楚时直接生成实验计划。若研究者只说“别漏掉小目标”，系统先询问漏检和误报哪个代价更高，再选择召回率、误报上限与样本范围。缺少标注时，先列出可做的检查及需要补充的证据。</p>
+<p>目标清楚时核对关键约束，跳过重复澄清。若研究者只说“别漏掉小目标”，系统先询问漏检和误报哪个代价更高，再选择召回率、误报上限与样本范围。缺少标注时，先列出可做的检查及需要补充的证据。</p>
+<h3>如果研究者只说“换完配置，结果好像不对”</h3>
+<p>先索取旧配置、当前配置与一对可比较的运行记录。若只能补充一项信息，先问“哪种退步会让你放弃这次更新？”若用户也无法判断，就展示逐类变化，标出代价可能不同的选项，请用户决定。数据不足时保留未知项。</p>
+<p>以天空退步为例，先用同一份预测复算计分。如果两套计分程序给出不同结果，暂缓重训，先检查类别编号和忽略标签。若一致，再将预算投到样本分层和类别映射。每一步都记录预测与反例，便于新手理解为何换方向。</p>
 <h3>先做能区分不同原因的低成本检查</h3>
 <table><thead><tr><th>待检验假设</th><th>最小验证实验</th><th>结果怎样影响下一步</th></tr></thead><tbody>
 <tr><td>① 评估路径差异</td><td>每个种子固定一份 4/4 聚类中心与映射，用两套评估代码处理同一批图，逐图核对预测与计分。</td><td>若结果不一致，先修复并复算。若一致，转查样本构成。</td></tr>
@@ -100,66 +108,104 @@
 </tbody></table>
 <p>这三项均为待做实验。已有确认集的结果已经公开，后续用它做过诊断或调参的方案，须在新的未使用样本上验收。证据不足时，交付未解问题和最小补充实验。</p></section>
 <section id="workflow"><div class="kicker">04　/　拟建流程</div>
-<h2>一次研究如何推进，又在何时停止？</h2>
-<p>用户提供研究主命题、仓库版本、数据使用范围、可修改项和资源上限。每轮开始前写明预测、对照和停止条件。每轮结束后记录哪条证据改变了下一步选择。</p>
-<figure><div class="kicker">图 04　/　研究决策流程</div>
+<h2>先判断信息是否够用，再决定由谁处理</h2>
+<p>主 Agent 先检查研究目的、输入材料、不可接受的退步、可用预算和严谨度。用户可在首次交互指定高严谨度。遇到关键结论冲突、昂贵的不可逆实验或独立验收需求，主 Agent 也可以提高严谨度，并记录理由。</p>
+<figure><div class="kicker">图 04　/　任务分流与证据复核</div>
 <div class="flow">
-<div class="node dark">01　确定目标与验收条件<small>研究者确认关键指标、成本和权限</small></div>
-<div class="arrow">↓</div>
-<div class="node">02　查阅资料，复现基线<small>核对代码、数据切分与评估口径</small></div>
-<div class="arrow">↓</div>
-<div class="loop">
-<div class="node">03　拆分子问题，提出假设<small>记录支持证据、反例及可证伪的预测</small></div>
-<div class="arrow">↓</div>
-<div class="node">04　选择并执行对照实验<small>优先复用已有结果，只改变待检验因素</small></div>
-<div class="arrow">↓</div>
-<div class="node">05　检查指标和失败样本<small>更新研究记录，检查预算与证据</small></div>
-<div class="return">↑　仍有可检验假设且预算充足，返回 03</div>
-</div>
-<div class="fork"><div><small>↓　证据支持候选方案</small><div class="node">独立复跑与留出集验收</div></div><div><small>↓　预算耗尽或证据不足</small><div class="node warn">停止探索，记录未知项</div></div></div>
-<div class="arrow">↓</div><div class="node dark">06　交付报告与复现实验包<small>结论、限制、失败路径、命令及原始证据</small></div>
-</div>
-<figcaption>独立复跑失败时，保留冲突记录，撤回未复现的结论。继续实验须使用剩余预算，超出授权范围时暂停，交由研究者决定。</figcaption></figure>
+<div class="node dark">主 Agent · 初筛任务<small>识别缺失信息、风险与授权范围</small></div>
+<div class="fork"><div><small>↓　只有模糊愿望</small><div class="node">DeepSeek · 需求澄清<small>只追问会改变实验选择的问题</small></div></div><div><small>↓　已有具体目标</small><div class="node">复用已确认的约束<small>跳过初步问答，保留用户原话</small></div></div></div>
+<div class="arrow">↓</div><div class="node">Claude · 审查研究任务书<small>检查目标冲突、缺失证据和停止条件</small></div>
+<div class="arrow">↓</div><div class="node control">研究者确认目标、预算和严谨度</div>
+<div class="fork"><div><small>↓　常规探索</small><div class="node">按检查成本与信息量排序<small>优先用现有日志和工具排除假设</small></div></div><div><small>↓　高严谨度</small><div class="node dark">Astra · 锁定实验推理<small>设计、训练推进、诊断、复验全程使用</small></div></div></div>
+<div class="arrow">↓</div><div class="loop"><div class="node">执行对照 → 核查反例 → 更新假设<small>程序执行训练并计分，模型决定下一步</small></div><div class="return">↑　证据不足且仍有预算，回到对应实验路径</div></div>
+<div class="fork"><div><small>↓　独立复跑通过</small><div class="node">冻结结论与证据编号</div></div><div><small>↓　冲突未解或超出授权</small><div class="node warn">保留未决项，暂停或请求授权</div></div></div>
+<div class="arrow">↓</div><div class="node dark">Gemini · 报告子 Agent<small>编排已核实内容，数字与引用由程序回查</small></div></div>
+<figcaption>各模型是首轮试验的候选分工。高严谨度下，即使报告由其他模型润色，涉及结论的修改也必须返回 Astra 复核。预算不足或指定模型不可用时暂停，不能静默降级。</figcaption></figure>
 <h3>每一项结论都能从报告查回实验</h3>
 <p>以“8/8 不满足天空限降要求”为例。读者可从结论回查两个配置的分数，再查看三个种子的记录、样本清单和计算命令。后续系统还将保存代码提交、数据摘要、环境锁定文件、关键样本的原图与错误叠图，以及复跑脚本。</p></section>
 <section id="system"><div class="kicker">05　/　工程设计</div>
-<h2>一个主 Agent 协调，程序执行与复核</h2>
-<p>主 Agent 负责选题、提出假设和选择验证路径。Skill 封装可复用的分析步骤。实验控制层（Harness）检查权限与预算、调度任务、记录状态，评测程序按固定口径计算得分。</p>
-<figure><div class="kicker">图 05　/　系统架构　·　首版候选技术</div>
+<h2>主 Agent 管理任务，子 Agent 只接收所需证据</h2>
+<p>一条任务只保留一份已确认的研究目标。主 Agent 决定是否委派、如何限制上下文和何时停止。可复用的计分、数据校验和日志提取由 Skill 或程序完成。只有需要独立推理、隔离上下文或并行验证时，才为该步骤分配子 Agent。</p>
+<figure><div class="kicker">图 05　/　多模型调度架构　·　设计方案</div>
 <div class="arch">
-<div class="tier dark"><b>研究工作台</b><small>目标与约束　·　实验树　·　证据与报告</small></div>
-<div class="wire">↕　任务提交与进度回传　·　FastAPI</div>
-<div class="modules"><div class="tier"><b>主 Agent</b><small>分解、规划、解释<br>LLM / VLM</small></div><div class="tier"><b>领域 Skills</b><small>基线复现、分割诊断<br>对照与消融</small></div><div class="tier"><b>研究记忆</b><small>假设、反例、检查点<br>SQLite</small></div></div>
-<div class="wire">↕　结构化工具调用　·　Pydantic 校验</div>
-<div class="tier control"><b>Experiment Harness</b><small>权限与预算　·　队列与超时　·　缓存与恢复　·　独立验收</small></div>
-<div class="wire">↕　下发配置 / 回收指标与证据</div>
-<div class="modules"><div class="tier"><b>隔离执行</b><small>Docker<br>PyTorch</small></div><div class="tier"><b>视觉评测</b><small>NumPy / OpenCV<br>逐图混淆矩阵</small></div><div class="tier"><b>实验归档</b><small>MLflow / 文件存储<br>配置、日志与产物</small></div></div>
-</div><figcaption>首版采用单 Agent 和可恢复的状态机。只有验证独立性或并行探索确有收益时，才启用隔离上下文的子 Agent。批量计算由任务队列完成。</figcaption></figure>
+<div class="tier dark"><b>研究工作台 · Colab / Web</b><small>任务书、关键指标、证据、预算与人工确认</small></div>
+<div class="wire">↕　Python API · HTTP · 事件记录</div>
+<div class="tier control"><b>主 Agent 与模型路由器</b><small>按任务阶段、信息完整度、严谨度、模型可用性分配工作</small></div>
+<div class="wire">↕　版本化任务书与结构化结果</div>
+<div class="fork"><div class="tier"><b>DeepSeek · 澄清</b><small>输出已确认条件、原话和未知项</small></div><div class="tier"><b>Claude · 需求审查</b><small>输出可执行假设和验收条件</small></div>
+<div class="tier"><b>Astra · 实验研究</b><small>输出实验配置、结果解释和反例</small></div><div class="tier"><b>Gemini · 报告</b><small>按证据编号生成面向读者的文稿</small></div></div>
+<div class="wire">↕　所有工具请求经执行控制层检查</div>
+<div class="tier dark"><b>Experiment Harness · 实验控制层</b><small>权限、预算、缓存、超时、重试、严谨度锁定与独立验收</small></div>
+<div class="wire">↕　执行命令与只读证据</div>
+<div class="modules"><div class="tier"><b>领域 Skills</b><small>基线复现、分层统计、对照测试</small></div><div class="tier"><b>隔离执行器</b><small>训练、计分、独立复跑</small></div><div class="tier"><b>实验与成本记录</b><small>版本、日志、账单、用时和产物</small></div></div></div>
+<figcaption>已实现的 Python 接口与训练记录为调度层提供输入。多模型路由、自动执行控制与独立复验需要通过第 06 节的对照实验。</figcaption></figure>
+<h3>交接时怎样避免省下的费用又花回去？</h3>
+<p>DeepSeek 将原始需求整理成已确认的事实、必须保留的原话和待确认项，Claude 按需回看原文。若关键约束遗漏，退回补问并记一次返工。对比直接交给 Claude 时的计费输入、输出和可用的推理用量，计入前序问答与重试，检验压缩上下文能否带来净收益。</p>
+<p>模型路由记录任务编号、角色、实际模型版本、选择理由、严谨度、耗时、费用与产物。高严谨度从实验设计开始锁定 Astra。独立复核使用新上下文，复核者先看原始证据，避免照抄先前判断。只把获准共享的摘要交给写作模型。</p>
 <h3>长任务如何恢复？</h3>
 <p>每轮写入精简的研究记录，保留当前问题、已排除的假设、未解决的冲突、原始证据链接和剩余预算。以代码、环境、数据、参数和随机种子识别重复任务。中断后先检查产物是否齐全，再从最近的有效检查点继续。</p>
 <h3>如何约束自主执行？</h3>
 <p>实验进程只读挂载输入，在隔离目录写入结果。控制层限制命令、网络、运行时间和计算费用，禁止规划器读取最终验收标签。改动任务目标、引入外部数据或申请更多算力均需用户确认。</p></section>
-<section id="test"><div class="kicker">06　/　评测设计　·　待验证</div>
-<h2>与直接使用 Codex 相比，哪一步有增益？</h2>
-<p>首轮计划准备 30 个盲测任务，覆盖已知故障、正常对照和证据不足三类情形。示例包括掩码缩放方式错误、少数类样本不足及标注缺失。隐藏答案和泄露结论的文档，预留未参与开发的故障组合。前文公开的建筑案例只用于演示。</p>
-<table><thead><tr><th>对照组</th><th>本组新增能力</th><th>要回答的问题</th></tr></thead><tbody>
-<tr><td>A　Codex</td><td>专业提示词、完整项目材料及基础执行环境</td><td>目标明确时，通用工具能做到什么程度？</td></tr>
-<tr><td>B　+ Skills</td><td>标准化的视觉研究与诊断步骤</td><td>清单能否减少遗漏？</td></tr>
-<tr><td>C　+ 评测工具</td><td>统一的指标、切片和错误叠图工具</td><td>确定性计算能否减少误判？</td></tr>
-<tr><td>D　+ Harness</td><td>研究记忆、预算调度、断点恢复与独立复验</td><td>同等资源下，人工介入能否减少？</td></tr>
-<tr><td>E　+ 子 Agent</td><td>按需独立复核或并行研究</td><td>节约的时间和增加的正确判断能否抵偿开销？</td></tr></tbody></table>
-<p>各组使用相同任务、算力上限与总调用预算，尽量固定底层模型和版本。若 Codex 的运行环境或模型无法对齐，单列产品间比较，在相同运行环境内另做模块消融。并行分支按总消耗计费。</p>
-<h3>三项研究问题与验收依据</h3>
-<ol class="rq"><li><b>RQ1　能否得到可靠结论？</b>记录满足全部目标的任务比例。对已知故障核对前三项诊断与证据，对正常任务统计误报，对信息不足的任务检查是否保留判断。</li>
-<li><b>RQ2　能否降低复现和接手成本？</b>比较独立复跑成功率、人工干预次数、重复实验数、耗时、GPU 用量与调用费用。用中断测试核对恢复后是否遗漏或重复任务。</li>
-<li><b>RQ3　哪些任务需要多 Agent？</b>在可并行与强依赖任务上分别比较 D、E 两组。若同等预算下正确率和耗时都无稳定改善，保留单 Agent 默认路径。</li></ol>
-<div class="note"><b>判定原则</b>事先锁定每个任务的指标、容差和预算。按任务配对报告差异与不确定性，列出失败案例。数据不足时不宣称整体优于通用助手。</div></section>
+<section id="test"><div class="kicker">06　/　首版验收　·　待实测</div>
+<h2>两组实验，分别检验调度收益与诊断效率</h2>
+<p class="lead">先确认研究结论经得起复验，再比较得到这份结论花了多少钱、用了多久。下方试算可调整假设，已有分割实验只提供研究案例，不能证明 Agent 的收益。</p>
+<h3 id="routing-test">实验 A　多模型分工能否降低合格交付成本？</h3>
+<p>将同一研究任务分别写成明确目标和模糊愿望，再按常规、高严谨度分层。各组共享初始文件、工具、数据权限和资源上限。运行顺序随机化，模型版本与参数留档。每次从同一初始状态开始，禁止跨组读取答案。模糊任务由同一份预设用户答复表提供缺失信息，避免某组额外获得提示。</p>
+<table><thead><tr><th>对照组</th><th>执行方式</th><th>能回答的问题</th></tr></thead><tbody>
+<tr><td>A0　单模型</td><td>一个固定模型完成全流程，使用同一套工具与实验控制层。</td><td>当前工作流的成本、用时与合格率是多少？</td></tr>
+<tr><td>A1　同模型多角色</td><td>同一模型分别承担澄清、规划、实验、写作，隔离上下文。</td><td>划分角色本身节省时间，还是增加交接负担？</td></tr>
+<tr><td>A2　按阶段选模型</td><td>先由 Claude 接收原始需求，实验阶段按严谨度选择，Gemini 编排报告。</td><td>专业分工能否改善研究和写作品质？</td></tr>
+<tr><td>A3　按需澄清</td><td>沿用 A2，仅对模糊需求先用 DeepSeek 补齐条件。清晰任务直接进入审查。</td><td>多一次澄清能否减少 Claude 总用量和返工？</td></tr>
+</tbody></table>
+<p>高严谨度组统一由 Astra 负责实验推理，A0 与 A1 在此层全程使用 Astra。对报告另做单因素对照，把相同证据包分别交给原模型和 Gemini，隐藏模型名、打乱展示顺序。直接使用 Codex 的结果作为外部参照，环境不同的结果不并入组内比较。</p>
+<figure class="trial" id="costLab"><div class="kicker">图 06　/　成本试算　·　示例假设，非模型报价</div>
+<h3>同样提交 10 个任务，哪组交付一份合格报告更省？</h3>
+<p>单模型组总成本设为 100 个相对单位，8 份通过。调整分工组的执行成本、交接开销和合格数量。</p>
+<div class="knobs">
+<label>分工执行成本 <output id="workV"></output><input id="workCost" type="range" min="20" max="150" value="70"></label>
+<label>交接与重试 <output id="extraV"></output><input id="extraCost" type="range" min="0" max="80" value="10"></label>
+<label>合格报告数 <output id="passV"></output><input id="passed" type="range" min="0" max="10" value="8"></label>
+</div>
+<div class="trialRows" id="costRows"></div><p class="outcome" id="costResult" aria-live="polite"></p>
+<figcaption>每份合格报告成本 = 该组所有任务总费用 ÷ 合格报告数。失败、超时、并行分支和返工均计入。这里用相对单位演示公式，实际验收按账单统一币种。</figcaption></figure>
+<h3>怎样判断交付质量和表达自然度？</h3>
+<table><thead><tr><th>维度</th><th>记录与计算</th><th>判定依据</th></tr></thead><tbody>
+<tr><td>证据质量</td><td>逐条追溯关键结论，复算指标，独立复跑并检查约束。</td><td>引用失真、遗漏硬约束或关键结论无法复现，整份不合格。</td></tr>
+<tr><td>时间与费用</td><td>记录从首次输入到验收的实际经过时间、中位数与 P90，同时列出人工分钟、GPU 时长和模型账单。</td><td>并行分支的耗时按实际经过时间统计，费用逐项相加。模型、计算和人工成本分别列示，人工折算单价需提前固定。</td></tr>
+<tr><td>文字自然度</td><td>至少 3 位目标读者匿名配对盲评，按表达流畅、术语准确、逻辑清晰各打 1–5 分。记录偏好、平局和达到可交付状态的编辑分钟数。</td><td>只在事实等价的合格报告中比较写作。分别报告各维度得分、评审一致性与编辑时间。</td></tr>
+</tbody></table>
+<p class="small">如需测试论文检测系统，单列工具版本、语种与标记比例，用同领域人写文本作对照。<a href="https://pubmed.ncbi.nlm.nih.gov/37521038/">Liang 等的英语写作研究</a>发现部分检测工具会误判非母语作者。中文科研报告须另行校准，检测分数不作为自然度或合格门槛。</p>
+<div class="note"><b>建议验收线 A　/　试验前锁定</b>在合格率下降不超过 2 个百分点、关键结论无失真、高严谨度路径无降级的前提下，A3 相对 A0 每份合格报告成本降低至少 15%，端到端中位耗时不增加。另报时间节省率（1 − 分工组耗时 / 基线耗时）与每小时合格报告数。写作增益单独要求盲评偏好超过半数且编辑耗时下降。某项未通过，只保留有证据支持的分工。</div>
+<h3 id="diagnosis-test">实验 B　新手不知道从哪里查起时，能少做多少次实验？</h3>
+<p>从未接触该类故障的研究者只拿到仓库、日志和模糊症状，例如“换了数据后天空分割变差”。由独立人员预先植入类别映射错位、数据切分变化、评估口径不一致等可验证故障，并加入无故障、信息不足和多因混合任务。任务答案与待测系统隔离。</p>
+<ol class="rq">
+<li><b>B0　按清单逐项检查</b>固定检查集合和顺序，找到可验证原因后停止。另行计算真实原因排在最后时的耗时，并用随机排列得到常规顺序分布。</li>
+<li><b>B1　新手直接使用通用助手</b>允许自由提问和调用相同工具，记录澄清轮次、人工操作时间与未完成任务。使用等难度变体交叉分组，避免让同一人重复解决已知答案。</li>
+<li><b>B2　VisionLab 引导诊断</b>优先选择能排除多个假设且开销较小的检查。每轮记录测试前预测、观察结果、排除理由和下一步。与 B1 固定模型和工具预算，单独检验检查排序的贡献。</li>
+</ol>
+<p>计时从收到症状开始，到找到原因、修正后复跑，并用反向对照确认现象能被解释为止。只提出可能性不算成功。对正常或信息不足的任务，单独检查是否误报、是否提出必要的补充证据。</p>
+<figure class="trial" id="searchLab"><div class="kicker">图 07　/　排查顺序模拟　·　单一原因、等时串行检查</div>
+<h3>如果真正的原因排在清单最后呢？</h3>
+<div class="knobs">
+<label>候选检查数 <output id="countV"></output><input type="range" id="checks" min="2" max="30" value="12"></label>
+<label>引导后第几项命中 <output id="rankV"></output><input type="range" id="rank" min="1" max="12" value="3"></label>
+<label>每项耗时 <output id="minutesV"></output><input type="range" id="minutes" min="1" max="60" value="10"></label>
+<label>澄清与调度 <output id="overheadV"></output><input type="range" id="overhead" min="0" max="60" value="5"></label>
+<label>共同复验 <output id="verifyV"></output><input type="range" id="verify" min="1" max="60" value="10"></label>
+</div>
+<div class="trialRows" id="timeRows"></div><p class="outcome" id="timeResult" aria-live="polite"></p>
+<figcaption>最坏顺序耗时 = 检查数 × 单项时间 + 复验。单一原因均匀分布时，随机顺序平均检查 (N + 1) / 2 项。引导耗时另加澄清与调度。加速比 = 对照耗时 ÷ 引导耗时。改变命中顺序即可看到引导反而更慢的情形。</figcaption></figure>
+<p>试算上限假设 VisionLab 第一项就命中。实际任务的检查成本可能悬殊，也可能有多个原因。实测按各项日志累加，并列出最慢案例、P90、典型任务中位数、GPU 时长和人工介入次数。若达到预算仍未解决，记录超时并按预算上限计入限时统计，不能作为成功案例。</p>
+<div class="note"><b>建议验收线 B　/　试验前锁定</b>相对常规逐项排查，验证通过的诊断率不降低，限时统计的中位耗时至少下降 30%，且无故障任务的误报率不升高。相对通用助手单独报告结果。最坏顺序和首项命中仅展示理论空间，不能单独作为通过依据。</div>
+<h3>如何避免一次好运决定结论？</h3>
+<p>先用小样本校准任务难度和预算，正式测试前锁定样本量、阈值、模型版本、超时规则和评审表。按任务配对比较，重复运行并按任务聚类抽样，给出差值的 95% 置信区间。按需求清晰度、严谨度和故障类型分层呈现。区间跨越验收线时标为证据不足，不把试算值写成项目成果。</p>
+</section>
 <section id="roadmap"><div class="kicker">07　/　交付路线与边界</div>
 <h2>先验证一个视觉任务，再检验迁移能力</h2>
 <ol class="road">
 <li><b>已有基础　·　建筑分割</b><a href="monitor/">训练与评估大屏</a>支持查看真实分割实验、在浏览器运行聚类，以及从 Python 或 Colab 同步训练指标。模型解读与下一轮判断分别展示。</li>
-<li><b>第一阶段　·　完成一次自主研究</b>从一条研究目标开始，复现基线，执行至少一组能区分假设的对照，交付代码、数据清单、实验记录和复跑命令。保留阴性结果。</li>
-<li><b>第二阶段　·　工程验证</b>加入任务恢复、预算控制和独立验收，完成五组盲测，发布可分发的任务、失败分析及成本对照。</li>
+<li><b>第一阶段　·　验证分工收益</b>实现按阶段路由、约束交接和费用记录。按实验 A 比较四种方案，单独检验写作与澄清的增益。</li>
+<li><b>第二阶段　·　验证陌生问题诊断</b>建立盲测故障库与可恢复的实验记录。按实验 B 比较新手的诊断成功率、时间分布和失败案例，公开可复跑的对照。</li>
 <li><b>第三阶段　·　迁移到图像分类</b>以 PathMNIST 少样本分类为候选任务。替换数据适配器、评测工具和领域 Skill，保留实验调度与证据记录，统计需要改动的模块和人力。</li>
 </ol>
 <h3>进阶设想　/　哪些部分能跨行业复用？</h3>

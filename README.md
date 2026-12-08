@@ -4,7 +4,7 @@
 
 | 项目 | 标签 |
 | --- | --- |
-| [VisionLab Agent · 自主科研开题报告 v0.3](https://normanneumann.github.io/projects/visionlab/) | 产品、计算机视觉、Agent & Harness |
+| [VisionLab Agent · 自主科研开题报告 v0.4](https://normanneumann.github.io/projects/visionlab/) | 产品、计算机视觉、Agent & Harness |
 | [CyberNations](projects/cybernations/) · [团队主页](https://sites.google.com/view/cybernations2025/home) | 前后端 |
 | [无监督建筑图像分割](projects/vision/) | 计算机视觉 |
 | [AI 辅助病灶定位](projects/pathmnist/) | 计算机视觉 |

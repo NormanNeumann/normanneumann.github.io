@@ -119,3 +119,11 @@ section{margin:22px 0;padding-bottom:8px}figure,tr,li,.note,blockquote{break-ins
 figure{padding:13px}table,small,.small,figcaption{font-size:9pt}th,td{padding:6px}h2,h3,.kicker{break-after:avoid}
 .node,.tier{padding:6px;font-size:13px}.arrow{line-height:1.25}.flow,.arch{margin:8px auto}.loop{padding:8px}
 }
+#routing-test,#diagnosis-test{border-top:1px solid var(--line);padding-top:22px;font-size:clamp(19px,2.4vw,24px)}
+.trial h3{margin:10px 0}.knobs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 26px;margin:18px 0 22px}
+.knobs label{font-size:14px;font-weight:550;color:var(--ink)}.knobs output{float:right;color:var(--rust);font-variant-numeric:tabular-nums}
+.knobs input{display:block;width:100%;margin:8px 0}.trialRows>div{display:grid;grid-template-columns:110px minmax(30px,1fr) 105px;align-items:center;gap:10px;font-size:14px;margin:9px 0}
+.trialRows b{text-align:right}.trialRows span,.trialRows i{display:block;height:14px;border-radius:2px;background:#eef2ed}.trialRows i{background:#b5613e}.trialRows>div:nth-child(2) i{background:#829d91}.trialRows>div:last-child i{background:#197466}
+.trial .outcome{background:var(--wash);color:var(--ink);font-weight:600;font-size:15px;padding:12px 15px;margin:18px 0 0}
+@media(max-width:580px){.knobs{grid-template-columns:1fr}.trialRows>div{grid-template-columns:88px minmax(20px,1fr) 86px;gap:5px;font-size:12px}.trial .outcome{font-size:14px}.arch .fork{grid-template-columns:1fr 1fr}}
+@media print{.knobs input{display:none}.knobs label,.trialRows>div{font-size:10pt}}
