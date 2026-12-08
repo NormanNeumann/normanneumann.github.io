@@ -35,7 +35,7 @@
 <section class="panel"><h2>待核原因与图纸分布</h2><div id="reasons"></div><div id="typeTable" class="scroll"></div></section></div>
 <section class="panel" id="summary"><div class="line"><h2>过程解读 <small>当前筛选范围</small></h2><button id="ask">AI 深入分析 ↗</button></div><div id="findings"></div><div id="answer" aria-live="polite"></div></section>
 </div></section>
-<section class="panel" id="method"><div class="line"><h2>数据来源、清洗与口径</h2><a href="https://github.com/NormanNeumann/normanneumann.github.io/tree/main/projects/cad/review">查看代码与测试 ↗</a></div>
+<section class="panel" id="method"><div class="line"><h2>数据来源、清洗与口径</h2></div>
 <p>设计师逐件确认变更，校审人检查误改和遗漏，专业负责人查看待核分布。测试图由脚本生成，使用虚拟标号与简化几何，不含客户图纸，不能用于施工。原始数据来自 3 栋 × 4 层的 12 份 DXF，每张 35 个构件。</p>
 <div id="audit"></div>
 <details><summary>字段字典与清洗步骤</summary><p>使用 ezdxf 读回 TEXT 与闭合 POLYLINE，以文字插入点匹配唯一外框。按 sheet + handle 连接独立答案表。人为注入空白、重复记录和缺失标号用于测试。去首尾空白，检查标号、类型、尺寸、豁免值，去重并拦截主键冲突。原始及清洗后 CSV 均在样本包内。</p>
@@ -44,6 +44,6 @@
 <p>对当前保留项可以标记漏改，对拟改项可以标记错改。每件只保留最近一次标记，纠正后标记计入已处理，撤销可恢复初始状态。单张图纸的待核项及未处理标记清空后允许导出。系统不判断实际交付结果。</p></details>
 <details><summary>验证边界与下一轮试验</summary><p>这批图纸包含预设的错误类型，判定规则与图纸构造假设相关。未覆盖普通 DWG、外部参照、嵌套图块与跨图索引变更。下一轮请使用脱敏真实图集，安排同一任务的交叉盲审，对比院内现有脚本并记录全部工时。关键豁免仍有误改时停止扩展。</p></details>
 </section>
-<footer class="line"><a href="../">← AutoCAD 绘改助手</a><a href="https://normanneumann.github.io/autocad-agent-plugin-market-research/#decision">市场调研与试点标准 ↗</a></footer>
-</main><dialog id="modal"><h2>连接分析模型</h2><p>公开版提供离线统计和规则解读。下载代码后，在服务端配置 OPENAI_API_KEY 并运行 python3 serve.py。仅点击分析时发送汇总数字，不发送图纸。API 调用可能计费。</p><div class="line"><a href="https://github.com/NormanNeumann/normanneumann.github.io/tree/main/projects/cad/review">运行指南 ↗</a><button onclick="this.closest('dialog').close()">关闭</button></div></dialog>
+<footer class="line"><a href="../">← AutoCAD 绘改助手</a><a class="button" href="https://normanneumann.github.io/autocad-agent-plugin-market-research/#decision">市场调研与试点标准 ↗</a></footer>
+</main><dialog id="modal"><h2>连接分析模型</h2><p>公开版提供离线统计和规则解读。在线解读仅在已配置模型的自托管工作台中可用。仅点击分析时发送汇总数字，不发送图纸。API 调用可能计费。</p><div class="line"><button onclick="this.closest('dialog').close()">关闭</button></div></dialog>
 <script src="data.js"></script><script src="commands.js"></script><script src="engine.js"></script><script src="app.js"></script></body></html>
