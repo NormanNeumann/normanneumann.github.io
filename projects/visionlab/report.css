@@ -127,3 +127,6 @@ figure{padding:13px}table,small,.small,figcaption{font-size:9pt}th,td{padding:6p
 .trial .outcome{background:var(--wash);color:var(--ink);font-weight:600;font-size:15px;padding:12px 15px;margin:18px 0 0}
 @media(max-width:580px){.knobs{grid-template-columns:1fr}.trialRows>div{grid-template-columns:88px minmax(20px,1fr) 86px;gap:5px;font-size:12px}.trial .outcome{font-size:14px}.arch .fork{grid-template-columns:1fr 1fr}}
 @media print{.knobs input{display:none}.knobs label,.trialRows>div{font-size:10pt}}
+
+.project-entry small{display:block;color:#586760;font-size:.83rem;line-height:1.65;margin:.5rem 0 1rem;max-width:42em}
+.project-resources{display:flex;gap:.5rem 1.25rem;flex-wrap:wrap;font-size:.9rem}

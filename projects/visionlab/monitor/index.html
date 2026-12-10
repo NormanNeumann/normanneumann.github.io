@@ -1,10 +1,14 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VisionLab · 训练与评估</title><link rel="stylesheet" href="ui.css">
+<title>VisionLab · 监控与数据大屏</title><link rel="stylesheet" href="ui.css">
 <header><div class="wrap row"><strong><svg width="33" height="33" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#2659da"/><path d="M6 10L15 27H21L30 10H24L18 21L12 10Z" fill="white"/><circle cx="18" cy="11" r="3" fill="#83ffdc"/></svg>VisionLab</strong>
 <nav><button data-tab="history" class="on">实验总览</button><button data-tab="live">实时训练</button><button data-tab="audit">数据与口径</button></nav>
-<a href="https://normanneumann.github.io/projects/visionlab/">项目说明 ↗</a></div></header>
+<a href="https://normanneumann.github.io/projects/visionlab/">产品立项 ↗</a></div></header>
 <main class="wrap">
 <div class="row"><div><small>VISIONLAB　/　SEGMENTATION</small><h1 id="title">建筑分割实验</h1></div><button id="save">↓　导出本轮报告</button></div>
+<article class="act-panel" aria-labelledby="act-title">
+<div class="row"><h2 id="act-title">Agent 决策与执行日志</h2><span id="act-source">正在读取日志…</span></div>
+<div id="act-log" role="log" aria-labelledby="act-title" aria-live="polite" tabindex="0"></div>
+</article>
 <section id="history">
 <div class="row filters"><span>●　历史实验　/　ADE20K</span>
 <label>评测集 <select id="role"><option value="confirmation">确认集 · 56 张</option><option value="heldout">历史复核集 · 59 张</option></select></label>
@@ -33,4 +37,4 @@
 <article id="ai"><div class="row"><h2>AI 实验解读 <em id="mode">本地版可连接 OpenAI</em></h2><button class="primary" id="analyze">接入分析模型</button></div><div id="interpret"></div><div id="answer" aria-live="polite"></div></article>
 <footer class="row"><span>VisionLab　/　训练监控与评估　v0.1</span><a href="https://normanneumann.github.io/projects/visionlab/visionlab-monitor.zip">下载本地版 · 源码、数据与测试 ↓</a></footer></main>
 <dialog id="setup"><h2>启用本地分析</h2><p>下载并解压本地版，在目录中运行 python3 server.py。启动前通过环境变量 OPENAI_API_KEY 配置密钥，详见 README.md。密钥只保存在本地服务端。</p><p>点击生成时会将本轮指标摘要发送给所选模型，可能产生 API 费用。不会发送原始图片。网页版保留离线解读和规则判断。</p><a href="https://normanneumann.github.io/projects/visionlab/visionlab-monitor.zip">下载本地版 ↓</a>　<button onclick="this.closest('dialog').close()">关闭</button></dialog>
-<script src="data/clean.js"></script><script src="data/epochs.js"></script><script src="app.js"></script><script src="live.js"></script></html>
+<script src="data/clean.js"></script><script src="data/epochs.js"></script><script src="app.js"></script><script src="live.js"></script><script src="data/act-replay.js"></script><script src="act-log.js"></script></html>

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VisionLab Agent · 面向计算机视觉的自主科研 Agent｜Colin Wen</title>
+<title>VisionLab Agent · 产品立项｜Colin Wen</title>
 <meta name="description" content="从建筑分割的 30 组配置出发，设计多模型调度与新手诊断两组实验。交互试算合格交付成本、排查耗时和最坏顺序下的提速空间。">
 <link rel="stylesheet" href="report.css">
 <script src="report.js" defer></script>
@@ -12,10 +12,12 @@
 <body id="top">
 <header><a href="../../#work">← 作品集</a><span>Colin Wen　/　VisionLab</span><nav><a href="#case">实验数据</a><a href="#workflow">研究流程</a><button id="print">打印 / 保存 PDF</button></nav></header>
 <div class="hero"><div class="cover">
-<div><div class="kicker">产品研究　/　开题报告　　V0.5　·　2026.12.08</div>
+<div><div class="kicker">产品研究　/　产品立项　　V0.5　·　2026.12.08</div>
 <h1>VisionLab Agent</h1><div class="subtitle">面向计算机视觉的自主科研助手</div>
 <p>遇到陌生的训练异常，研究者应该先查什么？VisionLab 用已有实验日志选择下一项验证，并按任务分配模型。首版将检验这种分工能否降低合格交付成本，以及新手能否更快找到有证据支持的原因。</p>
-<div class="actions"><a href="monitor/">进入训练大屏 ↗</a><a href="research/">模型选型调研 ↗</a><a href="#overview">阅读立项方案 ↓</a><a href="#case">探索实验数据</a><a href="#test">试算首版验收指标 ↓</a></div></div>
+<div class="project-entry"><div class="actions"><a href="monitor/" aria-describedby="monitor-caption">监控与数据大屏 ↗</a></div>
+<small id="monitor-caption">产品界面的一部分，用于实时展示、监控训练进度和数据分析及可视化，实时展示当前步骤决策</small></div>
+<div class="project-resources"><a href="design-v0.2.html">设计与开发日志</a><a href="research/">模型选型调研</a><a href="https://github.com/NormanNeumann/VisionLabAgent">VisionLab Agent 的 GitHub 仓库 ↗</a></div></div>
 <figure class="coverplot">
 <div class="kicker">图 01　/　前期分割实验　·　8/8 相对 4/4</div>
 <h3>平均分都在提高，天空得分却反向变化</h3>
@@ -61,7 +63,7 @@
 <section id="problem"><div class="kicker">01　/　研究动机</div>
 <h2>谁需要决定下一次实验做什么？</h2>
 <p class="lead">首版从可复现的视觉实验开始。有现成目标时直接检查约束。只有“训练效果一直不好”这样的描述时，先确认症状、影响范围和现有证据。</p>
-<div class="note"><b>项目进度　·　开题阶段</b>本页可交互查看已有分割数据，模拟目标变化如何影响选型。自主实验、独立复核和跨领域迁移均为待验证方案。分割成绩来自前期项目。</div>
+<div class="note"><b>项目进度　·　立项阶段</b>本页可交互查看已有分割数据，模拟目标变化如何影响选型。自主实验、独立复核和跨领域迁移均为待验证方案。分割成绩来自前期项目。</div>
 <table><thead><tr><th>服务对象</th><th>工作中遇到的决策</th><th>期望拿到的结果</th></tr></thead><tbody>
 <tr><td>初次处理该问题的研究者</td><td>曲线不再下降，也说不清该先看哪里。</td><td>一项优先检查、它能排除的原因，以及结果相反时的下一步。</td></tr>
 <tr><td>视觉算法工程师</td><td>新配置平均分更高，关键类别却退化，能否替换基线？</td><td>逐类差异、失败样本、验收判定及可回退的配置。</td></tr>
