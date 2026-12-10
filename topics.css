@@ -22,3 +22,8 @@ article .topics{margin:12px 0 22px}
   #work .project .tags{margin-bottom:40px}
  }
 }
+
+.project-with-docs{position:relative}
+.project-main::after{content:"";position:absolute;inset:0}
+.project-doc a{position:relative;z-index:1;color:#2047c5;text-decoration:underline;text-underline-offset:3px}
+.project-doc small{display:block;margin:4px 0 10px;font-family:inherit;font-size:13px;line-height:1.55;letter-spacing:0;color:#606773}

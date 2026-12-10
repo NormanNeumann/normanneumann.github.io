@@ -130,3 +130,13 @@ figure{padding:13px}table,small,.small,figcaption{font-size:9pt}th,td{padding:6p
 
 .project-entry small{display:block;color:#586760;font-size:.83rem;line-height:1.65;margin:.5rem 0 1rem;max-width:42em}
 .project-resources{display:flex;gap:.5rem 1.25rem;flex-wrap:wrap;font-size:.9rem}
+
+.doc-entry{margin:.65rem 0}
+.doc-entry a{font-weight:600}
+.doc-entry small{display:block;color:#5d6462;font-size:.83rem;line-height:1.65}
+.doc-body{overflow-wrap:anywhere}
+.doc-body h1{font-size:clamp(2rem,4vw,3.25rem);margin-top:0}
+.doc-body h2{margin-top:2.3rem}
+.doc-body .table-scroll{overflow:auto}
+.doc-body table{min-width:36rem}
+@media print{.doc-body table{min-width:0}.doc-body .table-scroll{overflow:visible}}
