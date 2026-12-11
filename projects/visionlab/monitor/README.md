@@ -86,3 +86,19 @@ Keras 通过回调读取已有日志。使用 verbose=0 关闭框架进度输出
     VL_AGENT_DB=/absolute/path/to/visionlab.sqlite3 VL_MONITOR_PORT=8766 python3 server.py
 
 可在 Agent 仓库运行 `python -m visionlab run 任务名` 或在工作台推进任务。大屏展示接入日志功能后产生的记录，浏览器显示当地时间。滚动向上查看旧记录时保留阅读位置，回到底部会继续跟随新记录。
+
+## 训练视图
+
+「实时训练」左侧可选择视图，自动、单列或双列并排显示。右侧是 Agent 决策与 Act 结果，来源在日志标题下方标明。浏览器实验使用真实的逐轮聚类输出绘制误差曲线、颜色通道投影和图像重建。公开 Python 示例提供已有训练记录的曲线与采样表。
+
+本机 Python 训练可将任意绘图结果按任务、视图名和步数发布给左侧网格。例如，在有 Matplotlib 的训练脚本里将同一轮的两幅图写入大屏使用的指标库。训练进程和大屏服务应指向同一个 `VL_DB`。
+
+    from io import BytesIO
+    from tracker import log_visual
+
+    for name, figure in [("类别投影", embedding_figure), ("重建对比", reconstruction_figure)]:
+        stream = BytesIO()
+        figure.savefig(stream, format="png")
+        log_visual(run, name, step, stream.getvalue())
+
+接口也接受 JPEG 字节，每帧最多 8 MiB。每个视图保留最新帧，与曲线共用任务选择器。只有图像、尚无 loss 的任务也能显示。Colab 单元格原有的内联曲线用法保持兼容。

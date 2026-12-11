@@ -1,16 +1,13 @@
 const canvas=$('source'),ctx=canvas.getContext('2d'),image=new Image();
 let worker,timer,paused=false,busy=false,local=[],remote=[],remoteID='',selected='local',finished=false;
-const ext=$('runs'),live=$('live'),browserPanel=live.firstElementChild,remotePanel=live.lastElementChild;
-live.prepend(remotePanel);
-const switcher=document.createElement('div');
-switcher.className='filters row';switcher.innerHTML='<div><button id="localView">浏览器实验</button> <button id="remoteView">Colab / Python</button></div><a href="https://github.com/NormanNeumann/normanneumann.github.io/tree/main/projects/visionlab/monitor">接入说明 ↗</a>';live.prepend(switcher);
+const ext=$('runs'), browserPanel=$('browser-controls'), remotePanel=$('remote-controls');
 const notebook=document.createElement('a');
 notebook.href='https://colab.research.google.com/github/NormanNeumann/normanneumann.github.io/blob/main/projects/visionlab/monitor/VisionLab_Colab.ipynb';
 notebook.textContent='在 Colab 中试用内联曲线 ↗';
 notebook.target='_blank';remotePanel.prepend(notebook);
 function show(which){
  if(page==='live')sync();
- selected=which;browserPanel.hidden=which!=='local';remotePanel.hidden=which==='local';
+ selected=which;trainingViews.setSource(which);browserPanel.hidden=which!=='local';remotePanel.hidden=which==='local';
  $('localView').classList.toggle('primary',which==='local');$('remoteView').classList.toggle('primary',which!=='local');update()
 }
 $('localView').onclick=()=>show('local');$('remoteView').onclick=()=>show('remote');
@@ -27,13 +24,13 @@ function epochView(rows){
  const view=rows.slice(-1000);
  $('feed').innerHTML='<div class="row"><b>Epoch '+r.step+' / '+r.total+'　·　'+pct(r.step/r.total)+'</b><div><i></i>Train loss　'+fmt(r.loss)+'　<i class="purple"></i>Val loss　'+fmt(r.val_loss)+'</div></div><progress max="'+r.total+'" value="'+r.step+'"></progress>'+
  plot(view.map(x=>x.step),[{label:'Train',color:'#2963ea',values:view.map(x=>x.loss)},{label:'Val',color:'#9563db',values:view.map(x=>x.val_loss)}])+
- '<p>横轴 Epoch　·　纵轴 Loss ↓　·　'+view.length+' 个采样点'+(r.ts?'　·　'+new Date(r.ts*1000).toLocaleTimeString()+' 更新':'　·　历史示例')+'</p><p>'+note+'</p><b>下一轮判断　'+decision+'</b>'+
- '<details><summary>查看明细</summary>'+table(['Epoch','Train loss','Val loss','Val mIoU'],view.slice().reverse().map(x=>[x.step,fmt(x.loss),fmt(x.val_loss),x.val_miou==null?'—':pct(x.val_miou)]))+'</details>';
+ '<p>横轴 Epoch　·　纵轴 Loss ↓　·　'+view.length+' 个采样点'+(r.ts?'　·　'+new Date(r.ts*1000).toLocaleTimeString()+' 更新':'　·　历史示例')+'</p><p>'+note+'</p><b>下一轮判断　'+decision+'</b>';
+ $('samples').innerHTML=table(['Epoch','Train loss','Val loss','Val mIoU'],view.slice().reverse().map(x=>[x.step,fmt(x.loss),fmt(x.val_loss),x.val_miou==null?'—':pct(x.val_miou)]));
  if(page==='live')sync(true)
 }
 function update(){
  const isLocal=selected==='local',rows=isLocal?local:remote,r=rows.at(-1);
- if(!r){liveData={};if(page==='live')sync();return}
+ if(!r){if(!isLocal){$('feed').textContent='等待训练指标';$('samples').textContent='暂无采样';}liveData={};if(page==='live')sync();return}
  if(!isLocal&&r.unit==='epoch')return epochView(rows);
  const end=isLocal?finished:r.step===r.total,last=rows.slice(-4),prior=last[0].loss,
  change=last.length===4&&prior>0?(prior-r.loss)/prior:null,
@@ -44,6 +41,7 @@ function update(){
  liveData={run:isLocal?'RGB K-means':remoteID,metric:isLocal?'RGB normalized MSE':'training loss',K:isLocal?r.sizes.length:undefined,step:r.step,total:r.total,finished:end,observations:rows.length,recent:last,best_validation:best,change,note,decision};
  if(isLocal){$('advice').textContent=note+' '+decision}
  else{
+ $('samples').innerHTML=table(['Batch','Loss'],rows.slice(-200).reverse().map(x=>[x.step,x.loss.toFixed(6)]));
  $('feed').innerHTML='<progress max="'+r.total+'" value="'+r.step+'"></progress><b>Batch '+r.step+' / '+r.total+'　·　'+pct(r.step/r.total)+'　·　Loss '+r.loss+'</b>'+chart(rows.slice(-200))+'<p>最近 200 条以内的损失记录 · '+new Date(r.ts*1000).toLocaleTimeString()+' 更新</p><p>'+note+'</p><b>下一轮判断　'+decision+'</b>'
  }
  if(page==='live')sync(true)
@@ -51,11 +49,13 @@ function update(){
 function chart(rows){return plot(rows.map(x=>x.step),[{color:'#2963ea',values:rows.map(x=>x.loss)}])}
 function tick(){if(!paused&&!busy&&!finished){busy=true;worker.postMessage({})}}
 $('run').onclick=()=>{
- clearTimeout(timer);worker?.terminate();worker=new Worker('worker.js');local=[];finished=false;busy=true;paused=false;
+ clearTimeout(timer);worker?.terminate();worker=new Worker('worker.js?v=grid-1');local=[];finished=false;busy=true;paused=false;
+ $('bar').value=0;$('curve').textContent='等待第一轮结果';$('advice').textContent='';
+ for(const id of ['result','points']){const c=$(id);c.getContext('2d').clearRect(0,0,c.width,c.height);}
  $('k').disabled=true;$('pause').disabled=false;$('pause').textContent='暂停';$('run').textContent='重新训练';
  worker.onerror=()=>{$('status').textContent='训练线程未能加载，请使用本地服务。';$('k').disabled=false;$('pause').disabled=true};
  worker.onmessage=({data:r})=>{
- busy=false;$('result').getContext('2d').putImageData(new ImageData(r.image,300,200),0,0);
+ busy=false;drawProjection(r.points);$('result').getContext('2d').putImageData(new ImageData(r.image,300,200),0,0);
  local.push({step:r.step,total:36,loss:r.loss,sizes:r.sizes});$('bar').value=r.step;$('curve').innerHTML=chart(local);
  finished=r.step===36;$('status').textContent=(finished?'已完成':'迭代')+'　'+r.step+' / 36　·　各簇像素数　'+r.sizes.join(' / ');
  if(finished){worker.terminate();$('pause').disabled=true;$('k').disabled=false}else if(!paused)timer=setTimeout(tick,300);
@@ -64,26 +64,37 @@ $('run').onclick=()=>{
  worker.postMessage({pixels:ctx.getImageData(0,0,300,200).data,k:+$('k').value})
 };
 $('pause').onclick=()=>{paused=!paused;clearTimeout(timer);$('pause').textContent=paused?'继续':'暂停';if(!paused)tick()};
+const clusterColors=['#155eef','#cf4365','#119771','#d38800','#825ac8','#078fa9','#a05933','#526887','#ee6844','#009a9e','#75801b','#cc5597'];
+function drawProjection(points){
+ const canvas=$('points'), context=canvas.getContext('2d');
+ context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);
+ context.strokeStyle='#b8c2ce';context.strokeRect(14,10,372,204);
+ for(let i=0;i<points.length;i+=3){
+   context.fillStyle=clusterColors[points[i+2]];
+   context.fillRect(14+points[i]/255*372,214-points[i+1]/255*204,3,3);
+ }
+}
 let follow=true;
 const followBtn=document.createElement('button');
 followBtn.textContent='跟随最新任务';
 followBtn.hidden=true;
 ext.after(followBtn);
-followBtn.onclick=()=>{follow=true;followBtn.hidden=true;remoteID='';remote=[];$('feed').innerHTML='';update()};
-ext.onchange=()=>{follow=false;followBtn.hidden=false;remoteID=ext.value;remote=[];$('feed').innerHTML='';update()};
+followBtn.onclick=()=>{follow=true;followBtn.hidden=true;remoteID='';trainingViews.setFrames('',[]);remote=[];$('feed').innerHTML='';update()};
+ext.onchange=()=>{follow=false;followBtn.hidden=false;remoteID=ext.value;trainingViews.setFrames(remoteID,[]);remote=[];$('feed').innerHTML='';update()};
 async function poll(){
  try{
  const id=remoteID,endpoint='api/events?run='+encodeURIComponent(id)+'&after='+(remote.at(-1)?.step||0);
  const res=await fetch(endpoint,{cache:'no-store',signal:AbortSignal.timeout(6000)}),obj=await res.json();
  if(id!==remoteID)return;
- if(follow&&obj.runs.length&&obj.runs[0]!==obj.run){remoteID='';remote=[];$('feed').innerHTML='';update();return}
+ if(follow&&obj.runs.length&&obj.runs[0]!==obj.run){remoteID='';trainingViews.setFrames('',[]);remote=[];$('feed').innerHTML='';update();return}
  if(obj.run!==remoteID){remoteID=obj.run;remote=[];$('feed').innerHTML=''}
+ trainingViews.setFrames(obj.run,obj.visuals || []);
  ext.hidden=!obj.runs.length;
  if([...ext.options].map(o=>o.value).join('|')!==obj.runs.join('|'))ext.replaceChildren(...obj.runs.map(x=>new Option(x,x)));
  ext.value=remoteID;
  remote.push(...obj.events);
  const last=remote.at(-1);
- $('external').textContent=!last?'服务已连接，等待首个 epoch 或 batch。':last.step===last.total?'本轮已完成。':Date.now()/1000-last.ts>30?'距上次采样超过 30 秒，正在等待下一次上报。':'正在监听 · 每秒同步增量记录';
+ $('external').textContent=!last?(obj.visuals?.length?'实时图像已接入，等待训练指标。':'服务已连接，等待训练数据。'):last.step===last.total?'本轮已完成。':Date.now()/1000-last.ts>30?'距上次采样超过 30 秒，正在等待下一次上报。':'正在监听 · 每秒同步增量记录';
  if(selected==='remote'&&(obj.events.length||!last))update()
  }catch{$('external').textContent='连接中断，保留上次观测，正在重试。'}
  finally{setTimeout(poll,1000)}

@@ -1,10 +1,11 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VisionLab · 监控与数据大屏</title><link rel="stylesheet" href="ui.css?v=act-log-1">
-<header><div class="wrap row"><strong><svg width="33" height="33" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#2659da"/><path d="M6 10L15 27H21L30 10H24L18 21L12 10Z" fill="white"/><circle cx="18" cy="11" r="3" fill="#83ffdc"/></svg>VisionLab</strong>
+<title>VisionLab · 监控与数据大屏</title><link rel="stylesheet" href="ui.css?v=grid-1">
+<header><div class="wrap row"><a href="https://normanneumann.github.io/projects/visionlab/">← 返回 VisionLab 详情页</a><strong><svg width="33" height="33" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="#2659da"/><path d="M6 10L15 27H21L30 10H24L18 21L12 10Z" fill="white"/><circle cx="18" cy="11" r="3" fill="#83ffdc"/></svg>VisionLab</strong>
 <nav><button data-tab="history" class="on">实验总览</button><button data-tab="live">实时训练</button><button data-tab="audit">数据与口径</button></nav>
-<a href="https://normanneumann.github.io/projects/visionlab/">产品立项 ↗</a></div></header>
+</div></header>
 <main class="wrap">
-<div class="row"><div><small>VISIONLAB　/　SEGMENTATION</small><h1 id="title">建筑分割实验</h1></div><button id="save">↓　导出本轮报告</button></div>
+<div class="row"><div><small id="context-label">VISIONLAB　/　SEGMENTATION</small><h1 id="title">建筑分割实验</h1></div><button id="save">↓　导出本轮报告</button></div>
+<div id="log-home"></div>
 <article class="act-panel" aria-labelledby="act-title">
 <div class="row"><h2 id="act-title">Agent 决策与执行日志</h2><span id="act-source">正在读取日志…</span></div>
 <div id="act-log" role="log" aria-labelledby="act-title" aria-live="polite" tabindex="0"></div>
@@ -22,11 +23,22 @@
 <div class="cols"><article><h2>选型集 · 30 组配置 <em>多图 mIoU / %</em></h2><p>横轴为区域簇数，纵轴为外观簇数。点击色块查看分项。</p><div id="heat"></div><p id="focus"></p></article>
 <article><h2>第 512 步预测回测 <em>重建损失</em></h2><div id="forecast"></div><p>只用前 3 个窗口的首尾斜率，从第 384 步外推一个窗口。与沿用上次观测值对比，平均绝对误差越低越好。小样本回测不能预测分割精度。</p></article></div>
 </section>
-<section hidden id="live"><article><div class="row"><h2>浏览器训练 <em>RGB K-means</em></h2><label>颜色簇数 <select id="k"><option>4</option><option selected>6</option><option>8</option><option>12</option></select></label><button id="run" class="primary" disabled>开始训练</button><button id="pause" disabled>暂停</button></div>
-<p>浏览器在示例图上逐轮聚类。左侧为输入，右侧为当前聚类结果。此处没有像素真值，只评估颜色重建误差。</p>
-<div class="cols"><canvas id="source" width="300" height="200"></canvas><canvas id="result" width="300" height="200"></canvas></div>
-<progress id="bar" max="36" value="0"></progress><div id="status">准备图像中</div><div id="curve"></div><div id="advice"></div></article>
-<article><div class="row"><h2>Epoch 训练监控</h2><select hidden id="runs" aria-label="外部任务"></select></div><p id="external">示例记录 · 本地实训的图像块自编码器，每 5 个 epoch 采样一次。Colab 示例通过 Python API 在单元格内直接更新训练曲线。</p><div id="feed"></div></article></section>
+<section hidden id="live">
+<div class="training-layout"><div class="training-main">
+<div class="row filters"><div><button id="remoteView">Colab / Python</button> <button id="localView">浏览器实验</button></div><a href="https://github.com/NormanNeumann/normanneumann.github.io/tree/main/projects/visionlab/monitor#训练视图">接入说明 ↗</a></div>
+<article id="remote-controls"><div class="row"><h2>训练任务</h2><select hidden id="runs" aria-label="外部任务"></select></div>
+<p id="external">历史示例 · 图像块自编码器，每 5 个 epoch 采样一次。</p></article>
+<article hidden id="browser-controls"><div class="row"><h2>浏览器实验 <em>RGB K-means</em></h2><label>簇数 <select id="k"><option>4</option><option selected>6</option><option>8</option><option>12</option></select></label><button id="run" class="primary" disabled>开始训练</button><button id="pause" disabled>暂停</button></div>
+<progress id="bar" max="36" value="0"></progress><div id="status">准备图像中</div></article>
+<div class="view-toolbar"><details><summary>选择监控视图</summary><div id="view-options"></div></details><label>网格布局 <select id="grid-columns"><option value="auto">自动</option><option value="one">单列</option><option value="two">双列</option></select></label></div>
+<div id="visual-grid" data-columns="auto">
+<article data-view="remote"><h2>收敛曲线</h2><div id="feed"></div></article>
+<article data-view="remote"><h2>采样明细</h2><div id="samples"></div></article>
+<article data-view="local"><h2>收敛曲线</h2><div id="curve">等待开始训练</div><p id="advice"></p></article>
+<article data-view="local"><h2>图像重建</h2><div class="image-pair"><figure><canvas id="source" width="300" height="200"></canvas><figcaption>输入图像</figcaption></figure><figure><canvas id="result" width="300" height="200"></canvas><figcaption>当前聚类重建</figcaption></figure></div></article>
+<article data-view="local"><h2>样本点映射</h2><canvas id="points" width="400" height="230" aria-label="采样像素在红色和绿色通道的投影，颜色代表当前聚类编号"></canvas><p>横轴 R，纵轴 G。颜色表示当前迭代分配的簇。</p></article>
+</div><p id="no-views" hidden>在「选择监控视图」中勾选要查看的内容。</p>
+</div><div id="log-column"></div></div></section>
 <section hidden id="audit"><article><h2>数据来源与质量</h2><p>面向检查训练状态的算法工程师、复核假设的研究者，以及决定是否接受新配置的产品负责人。下载 CSV 可复核各行数据。</p><div id="tables"></div>
 <p>清洗保留原文件。去除两端空白，统一数值类型，检查有限值、取值范围和预期主键。剔除无效行、合并完全重复行。主键冲突、缺组或配对初始化不一致时停止生成。逐行复核四类均值，容差 0.000001。</p><a href="https://github.com/NormanNeumann/single-image-segmentation-showcase/tree/44b976c68dbad504c02f9370a6618092a13ca75d/experiments">实验来源与版本 ↗</a></article>
 <article><h2>字段字典与指标口径</h2><div id="fields"></div>
@@ -37,4 +49,4 @@
 <article id="ai"><div class="row"><h2>AI 实验解读 <em id="mode">本地版可连接 OpenAI</em></h2><button class="primary" id="analyze">接入分析模型</button></div><div id="interpret"></div><div id="answer" aria-live="polite"></div></article>
 <footer class="row"><span>VisionLab　/　训练监控与评估　v0.1</span><a href="https://normanneumann.github.io/projects/visionlab/visionlab-monitor.zip">下载本地版 · 源码、数据与测试 ↓</a></footer></main>
 <dialog id="setup"><h2>启用本地分析</h2><p>下载并解压本地版，在目录中运行 python3 server.py。启动前通过环境变量 OPENAI_API_KEY 配置密钥，详见 README.md。密钥只保存在本地服务端。</p><p>点击生成时会将本轮指标摘要发送给所选模型，可能产生 API 费用。不会发送原始图片。网页版保留离线解读和规则判断。</p><a href="https://normanneumann.github.io/projects/visionlab/visionlab-monitor.zip">下载本地版 ↓</a>　<button onclick="this.closest('dialog').close()">关闭</button></dialog>
-<script src="data/clean.js"></script><script src="data/epochs.js"></script><script src="app.js"></script><script src="live.js"></script><script src="data/act-replay.js"></script><script src="act-log.js"></script></html>
+<script src="data/clean.js"></script><script src="data/epochs.js"></script><script src="app.js?v=grid-1"></script><script src="views.js"></script><script src="live.js?v=grid-1"></script><script src="data/act-replay.js"></script><script src="act-log.js"></script></html>

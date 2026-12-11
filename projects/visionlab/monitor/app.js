@@ -51,8 +51,11 @@ function sync(keep=false){
  $('analyze').disabled=page==='live'&&!liveData.note
 }
 document.querySelectorAll('nav button').forEach(btn=>btn.onclick=()=>{
- page=btn.dataset.tab;document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==page);
+ page=btn.dataset.tab;document.querySelectorAll('main > section').forEach(s=>s.hidden=s.id!==page);
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===btn));
+ const log = document.querySelector('.act-panel');
+ if(page==='live') $('log-column').append(log); else $('log-home').after(log);
+ $('context-label').textContent=page==='live'?'VISIONLAB　/　TRAINING':'VISIONLAB　/　SEGMENTATION';
  $('title').textContent={history:'建筑分割实验',live:'实时训练监控',audit:'数据与口径'}[page];$('save').hidden=$('ai').hidden=page==='audit';sync()
 });
 const defs={role:'评测集用途',arm:'single 单图 / multi 多图',seed:'随机初始化种子',step:'窗口末步数',mean_l1:'窗口内平均绝对重建误差，越低越好',device:'训练设备',init_sha256:'初始权重摘要，用于配对',appearance:'外观簇数',region:'区域簇数',config:'baseline 4/4 或 selected 8/8',miou:'四类平均交并比',building:'建筑 IoU',sky:'天空 IoU',window:'窗户 IoU',stairs:'楼梯 IoU',dark_recall:'建筑暗部召回率',bright_recall:'建筑亮部召回率'};

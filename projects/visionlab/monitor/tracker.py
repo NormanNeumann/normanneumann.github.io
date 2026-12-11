@@ -1,6 +1,7 @@
 """VisionLab metric writer. No network calls, no model dependency."""
 import math, os, re, sqlite3, time
 from pathlib import Path
+from contextlib import closing
 
 def connect():
     path=os.getenv("VL_DB",str(Path(__file__).with_name("metrics.sqlite3")))
@@ -9,6 +10,9 @@ def connect():
     db.execute("""CREATE TABLE IF NOT EXISTS observations(
         run TEXT,step INTEGER,total INTEGER,loss REAL,val_miou REAL,ts REAL,unit TEXT,val_loss REAL,
         PRIMARY KEY(run,step))""")
+    db.execute("""CREATE TABLE IF NOT EXISTS visual_frames(
+        run TEXT NOT NULL, name TEXT NOT NULL, step INTEGER NOT NULL, ts REAL NOT NULL,
+        mime TEXT NOT NULL, image BLOB NOT NULL, PRIMARY KEY(run,name))""")
     return db
 
 def log(run,step,total,loss,val_miou=None,*,unit="batch",val_loss=None):
@@ -46,13 +50,48 @@ def parse_line(run,line):
     step,total,loss=match.groups()
     return log(run,int(step),int(total),float(loss))
 
+def log_visual(run, name, step, image):
+    """Publish the latest PNG or JPEG frame for a named view in this run."""
+    if not isinstance(run, str) or not re.fullmatch(r'[\w.-]{1,80}', run):
+        raise ValueError("Invalid run ID")
+    if not isinstance(name, str) or not 1 <= len(name.strip()) <= 120:
+        raise ValueError("Expected a view name of 1 to 120 characters")
+    if type(step) != int or not 0 <= step <= 10**9:
+        raise ValueError("Invalid step")
+    if not isinstance(image, bytes) or not 0 < len(image) <= 8 * 1024**2:
+        raise ValueError("Expected PNG or JPEG bytes up to 8 MiB")
+    if image.startswith(bytes.fromhex("89504e470d0a1a0a")):
+        mime = "image/png"
+    elif image.startswith(bytes.fromhex("ffd8ff")):
+        mime = "image/jpeg"
+    else:
+        raise ValueError("Expected PNG or JPEG bytes")
+    with closing(connect()) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        old = db.execute("SELECT step, image FROM visual_frames WHERE run=? AND name=?", (run, name)).fetchone()
+        if old and step <= old["step"]:
+            if step == old["step"] and image != old["image"]:
+                raise ValueError("Conflicting frame at the same step")
+            return False
+        db.execute("INSERT OR REPLACE INTO visual_frames VALUES(?,?,?,?,?,?)",
+                   (run, name, step, time.time(), mime, image))
+    return True
+
+
+def visual_frame(run, name, step):
+    with closing(connect()) as db:
+        return db.execute("SELECT mime, image FROM visual_frames WHERE run=? AND name=? AND step=?",
+                          (run, name, step)).fetchone()
+
+
 def query(run='',after=0):
     db=connect()
     try:
-        runs=[r[0] for r in db.execute('SELECT run FROM observations GROUP BY run ORDER BY max(ts) DESC')]
+        runs=[r[0] for r in db.execute('''SELECT run FROM (SELECT run,ts FROM observations UNION ALL SELECT run,ts FROM visual_frames) GROUP BY run ORDER BY max(ts) DESC, run''')]
         if run not in runs: run,after=(runs or [''])[0],0
         rows=db.execute('SELECT step,total,loss,val_miou,ts,unit,val_loss FROM observations WHERE run=? AND step>? ORDER BY step LIMIT 2000',(run,after))
-        return dict(runs=runs,run=run,events=[dict(r) for r in rows])
+        visuals = db.execute("SELECT name, step FROM visual_frames WHERE run=? ORDER BY name", (run,))
+        return dict(runs=runs, run=run, events=[dict(r) for r in rows], visuals=[dict(r) for r in visuals])
     finally: db.close()
 
 

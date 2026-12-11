@@ -18,7 +18,7 @@
 <div class="project-entry"><div class="actions"><a href="monitor/" aria-describedby="monitor-caption">监控与数据大屏 ↗</a></div>
 <small id="monitor-caption">产品界面的一部分，用于实时展示、监控训练进度和数据分析及可视化，实时展示当前步骤决策</small></div>
 <div class="doc-entry"><a href="product-plan.html" aria-describedby="plan-caption">产品设计流大纲</a><small id="plan-caption">服务对象，需求，解决方案，决策边界，性能及交付边界，验收方案，预计迭代改进方案</small></div>
-<div class="doc-entry"><a href="development.html">设计与开发日志</a><small>按时间记录各阶段的设计思路、实施方法和更新内容。</small></div>
+<div class="doc-entry"><a href="design-v0.2.html">早期设计与开发日志</a><small>v0.2 · 早期设计思路与实施方法</small></div>
 <div class="project-resources"><a href="research/">模型选型调研</a><a href="https://github.com/NormanNeumann/VisionLabAgent">VisionLab Agent 的 GitHub 仓库 ↗</a></div></div>
 <figure class="coverplot">
 <div class="kicker">图 01　/　前期分割实验　·　8/8 相对 4/4</div>
@@ -53,7 +53,7 @@
 <h2>立项综述</h2>
 <p class="lead">VisionLab 面向第一次遇到训练异常的研究者，也面向需要控制算力和复核成本的视觉算法团队。研究者可以提交明确的验收目标，也可以只描述症状。系统先确认哪些结果不能退步，再从日志和样本中寻找能排除假设的证据。</p>
 <h3>为什么平均分不足以决定是否换模型</h3>
-<p>在<a href="../vision/#confirmation">建筑分割确认集</a>上，四类平均交并比提高了 9.90 个百分点，天空类别却下降了 9.96 个百分点。若天空是产品必须保住的类别，团队需要知道这次退步是否跨种子出现、是否超出容许范围，以及哪项对照实验能缩小原因范围。</p>
+<p>在<a href="../vision/?from=visionlab#confirmation">建筑分割确认集</a>上，四类平均交并比提高了 9.90 个百分点，天空类别却下降了 9.96 个百分点。若天空是产品必须保住的类别，团队需要知道这次退步是否跨种子出现、是否超出容许范围，以及哪项对照实验能缩小原因范围。</p>
 <h3>首版要回答的两个问题</h3>
 <ol class="rq"><li><b><a href="#routing-test">① 多模型分工能否让研究交付更划算？</a></b>把信息收集、需求审查、实验推理和写作拆开。比较每份合格报告的成本、端到端耗时、结论可靠性与文字自然度。高严谨度任务保留完整实验推理与复验。</li>
 <li><b><a href="#diagnosis-test">② 新手能否更快定位陌生问题？</a></b>比较证据引导的诊断与逐项排查，从首次描述症状计时，直到对照实验确认原因。常规耗时和最坏顺序下的改善空间分开报告。</li></ol>
@@ -96,7 +96,7 @@
 <tbody id="seeds"></tbody></table>
 <p>三个种子均有方向反转，种子 1 的降幅尤其大。同一数据集上的多次运行不能替代独立抽样。要估计图像差异带来的不确定性，需保留逐图混淆矩阵，在各组内对两种配置配对重采样，再重算汇总 IoU。</p></details>
 <noscript>启用 JavaScript 可切换验收规则、查看每组配置。原始记录可在第八节下载。</noscript>
-<div class="links"><a href="../vision/">阅读分割项目 ↗</a><a href="selection_by_seed.csv" download>选型记录 ↓</a><a href="confirmation.csv" download>确认记录 ↓</a></div></section>
+<div class="links"><a href="../vision/?from=visionlab">阅读分割项目 ↗</a><a href="selection_by_seed.csv" download>选型记录 ↓</a><a href="confirmation.csv" download>确认记录 ↓</a></div></section>
 <section id="solution"><div class="kicker">03　/　产品方案</div>
 <h2>把目标写成可以被实验推翻的判断</h2>
 <blockquote>“在不重新训练编码器的条件下，提高建筑 IoU，天空 IoU 最多下降两个百分点。请解释两个数据集上的差异，并交付可复跑的实验。”<small>示例任务　/　约束由研究者设定</small></blockquote>

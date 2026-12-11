@@ -50,6 +50,24 @@ class TestMonitor(unittest.TestCase):
         self.assertFalse(tracker.log_epoch('seg',12,12,1/12,.2,every=5))
         self.assertFalse(tracker.query('seg',12)['events'])
 
+    def test_visual_only_run_and_independent_panels(self):
+        image = (prepare.ROOT / 'data/building.jpg').read_bytes()
+        for name in ['projection', 'reconstruction']:
+            self.assertTrue(tracker.log_visual('vision', name, 1, image))
+        self.assertTrue(tracker.log_visual('vision', 'projection', 2, image))
+        self.assertFalse(tracker.log_visual('vision', 'projection', 1, image))
+        self.assertFalse(tracker.log_visual('vision', 'projection', 2, image))
+        with self.assertRaises(ValueError):
+            tracker.log_visual('vision', 'projection', 2, image + b'changed')
+        result = tracker.query()
+        self.assertEqual(result['run'], 'vision')
+        self.assertEqual(result['events'], [])
+        self.assertEqual(result['visuals'], [
+            {'name': 'projection', 'step': 2}, {'name': 'reconstruction', 'step': 1}
+        ])
+        self.assertEqual(tracker.visual_frame('vision', 'projection', 2)['mime'], 'image/jpeg')
+        self.assertIsNone(tracker.visual_frame('vision', 'projection', 1))
+
     def test_conflict(self):
         tracker.log_epoch('seg',5,10,.2,.4)
         for args in [(4,10,.1,.2),(5,10,.1,.2),(6,11,.2,.4),(6,10,.1,float('nan'))]:

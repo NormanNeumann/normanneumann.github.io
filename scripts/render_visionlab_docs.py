@@ -49,12 +49,12 @@ def render(source):
     content = re.sub(r"<h2>(.*?)</h2>", heading, content)
     content = re.sub(r'href="([^"#]+)"', link, content)
     content = content.replace("<table>", '<div class="table-scroll"><table>').replace("</table>", "</table></div>")
-    sibling = "development" if source.stem == "product-plan" else "product-plan"
-    sibling_title = "设计与开发日志" if sibling == "development" else "产品设计流大纲"
+    sibling = "design-v0.2" if source.stem == "product-plan" else "product-plan"
+    sibling_title = "早期设计与开发日志" if sibling == "design-v0.2" else "产品设计流大纲"
     html = f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title} · VisionLab Agent</title><link rel="stylesheet" href="report.css?v=product-docs-1"></head>
-<body id="top"><header><a href="../../#work">← 作品集</a><span>VisionLab Agent</span><a href="./">产品立项</a></header>
+<body id="top"><header><a href="./">← 返回 VisionLab 详情页</a><span>VisionLab Agent</span></header>
 <div class="layout"><aside><div class="kicker">目录</div><nav aria-label="文档目录">{''.join(headings)}</nav></aside>
 <main class="doc-body"><h1>{title}</h1>{content}
 <footer><a href="./">← 产品立项</a><a href="{sibling}.html">{sibling_title}</a><a href="{REPO_DOCS}{source.name}">仓库原文 ↗</a></footer></main></div></body></html>
