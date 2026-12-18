@@ -1,8 +1,32 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>五句故事生成器 · Colin Wen</title><link rel="stylesheet" href="../../portfolio-v2.css"><link rel="stylesheet" href="../../topics.css"></head>
-<body id="top"><header><a href="../../" class="brand"><svg class="logo" viewBox="0 0 36 36" fill="#234ce8" aria-hidden="true"><path d="M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z"/></svg>Colin Wen</a><nav><a href="../../#work">作品集</a><a href="https://github.com/NormanNeumann">GitHub ↗</a></nav></header><main><article><a class="back" href="../../#work">← 返回作品集</a><div class="label">实验研究</div><h1>五句故事生成器</h1><div class="topics"><span>NLP</span></div><p>让模型写满五句之后，主角还是同一个人吗？对照结构化训练前后的困惑度与生成样例。</p><h2>把句子位置写进训练数据</h2><p>我用 ROCStories 构建纯文本和结构化两套语料，在每句之前加入 &lt;S1&gt; 到 &lt;S5&gt; 的位置标记。基于 nanoGPT 从随机权重训练自回归模型，再比较温度采样、Top-K、Top-P 和十候选重排。</p>
-<h2>结构化训练的代价</h2><p>下面三个阶段使用同一个 31.65M 参数模型，包含 6 层 Transformer、8 个注意力头和 400 维嵌入。表内各列分别使用固定的评测文本，困惑度越低，模型越能预测该类文本中的下一个词元。</p>
-<table><thead><tr><th>阶段</th><th>纯文本 PPL</th><th>结构化 PPL</th></tr></thead><tbody><tr><td>低学习率微调</td><td>25.25</td><td>未列出</td></tr><tr><td>短程结构化训练</td><td>57.23</td><td>8.51</td></tr><tr><td>恢复纯文本训练</td><td>25.40</td><td>20.28</td></tr></tbody></table>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23234ce8' d='M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z'/%3E%3C/svg%3E">
+<title>五句故事生成器 · Colin Wen</title><link rel="stylesheet" href="../../portfolio-v2.css?v=046"><link rel="stylesheet" href="../../pager.css"></head>
+<body id="top"><header><a href="../../" class="brand"><svg class="logo" viewBox="0 0 36 36" fill="#234ce8" aria-hidden="true"><path d="M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z"/></svg>Colin Wen</a><nav><a href="../../#work">作品集</a><a href="https://github.com/NormanNeumann">GitHub ↗</a></nav></header><main><article><a class="back" href="../../#work">← 返回作品集</a><div class="label">实验研究</div><h1>五句故事生成器</h1><div class="topics"><span>NLP</span></div><p>让模型写满五句之后，主角还是同一个人吗？对照结构化训练前后的困惑度与生成样例。</p><div class="metrics"><div><b>3,165 万参数</b>6 层 · 8 头 · 400 维</div><div><b>PPL 8.51</b>结构化验证 · Loss 2.141</div><div><b>25.25 → 57.23</b>纯文本 PPL</div></div>
+<div class="actions"><a class="primary" href="#metrics">查看实验指标 ↓</a><a href="https://github.com/NormanNeumann/nanoGPT">nanoGPT 基础仓库 ↗</a></div>
+<h2>把句子位置写进训练数据</h2><p>我用 ROCStories 构建纯文本和结构化两套语料，在每句之前加入 &lt;S1&gt; 到 &lt;S5&gt; 的位置标记。基于 nanoGPT 从随机权重训练自回归模型，再比较温度采样、Top-K、Top-P 和十候选重排。</p>
+<h2 id="metrics">结构化训练的代价</h2><p>下面三个阶段使用同一个 31.65M 参数模型，包含 6 层 Transformer、8 个注意力头和 400 维嵌入。表内各列分别使用固定的评测文本，困惑度越低，模型越能预测该类文本中的下一个词元。</p>
+<svg class="ppl" viewBox="0 0 640 210" role="img" aria-label="三阶段困惑度，越低越好。各阶段数值见下表。">
+<rect width="640" height="210" rx="12" fill="#f2f5fb"/><g font-size="15" fill="#15263c">
+<text x="16" y="25">困惑度 PPL ↓</text><text x="167" y="25">纯文本</text><text x="282" y="25" fill="#126550">结构化</text>
+<path d="M149 39V196" stroke="#aab7c9"/><text x="16" y="66">低学习率微调</text><text x="16" y="121">结构化 SFT</text><text x="16" y="178">恢复纯文本</text><rect x="150" y="49" width="185" height="18" rx="3" fill="#234ce8"/><text x="343" y="64">25.25</text><rect x="150" y="95" width="420" height="18" rx="3" fill="#d9562c"/><text x="578" y="110">57.23</text><rect x="150" y="119" width="62" height="18" rx="3" fill="#148066"/><text x="220" y="134">8.51</text><rect x="150" y="151" width="186" height="18" rx="3" fill="#234ce8"/><text x="344" y="166">25.40</text><rect x="150" y="175" width="149" height="18" rx="3" fill="#148066"/><text x="307" y="190">20.28</text></g></svg><table><thead><tr><th>阶段</th><th>纯文本 PPL</th><th>结构化 PPL</th></tr></thead><tbody><tr><td>低学习率微调</td><td>25.25</td><td>未列出</td></tr><tr><td>短程结构化训练</td><td>57.23</td><td>8.51</td></tr><tr><td>恢复纯文本训练</td><td>25.40</td><td>20.28</td></tr></tbody></table>
 <p>结构化训练后，纯文本 PPL 从 25.25 升至 57.23。切回纯文本训练后，这个指标接近此前最佳值，但预测结构化文本的能力有所回落。</p>
-<h2>五句话，两个主角</h2><blockquote lang="en"><b>Jimmy</b> had never played football before. One day his friend told him to keep playing. <b>Jon’s</b> friend agreed to play. To his surprise his friend fell asleep. <b>Jon</b> tried to play faster.</blockquote><p>这段实验输出满足五句要求，却在第三句把 Jimmy 换成了 Jon。因此我会把句数、人物一致性和事件衔接拆开检查。仅凭困惑度无法判断故事是否连贯。</p></article></main><footer><span>© 2026 Colin Wen</span><a href="#top">回到顶部 ↑</a></footer></body></html>
+<h2>五句话，两个主角</h2><p>从实验报告和早期采样日志各选一段真实输出。两次运行使用不同提示词与模型配置，适合观察错误类型，不能用来计算重排带来的提升。</p>
+<div class="sample-tabs" role="group" aria-label="选择生成样例"><button aria-pressed="true" aria-controls="plain">未重排基线样例</button><button aria-pressed="false" aria-controls="rerank">10 候选重排与重复惩罚</button></div>
+<section id="plain" class="samples"><blockquote lang="en"><b>Jimmy</b> had never played football before. One day his friend told him to keep playing. <b>Jon’s</b> friend agreed to play. To his surprise his friend fell asleep. <b>Jon</b> tried to play faster.</blockquote><p>这段实验输出满足五句要求，却在第三句把 Jimmy 换成了 Jon。因此我会把句数、人物一致性和事件衔接拆开检查。仅凭困惑度无法判断故事是否连贯。</p><small>实验报告附录 6.1.1 · Temperature 0.95 · Top-K 80</small>
+<ul><li>格式达标，五句齐全。</li><li>人物漂移，第三句无铺垫地引入 Jon。</li><li>结尾缺少衔接，朋友睡着与 Jon 加速之间没有清晰的因果关系。</li></ul></section>
+<section id="rerank" class="samples" hidden>
+<blockquote lang="en"><b>Tom</b> decided to cook dinner for his friends. He made sure everyone ate the entire house very quickly. <b>Tom's</b> friends all really liked it and gave him lots of food. They all had a great time, trying to celebrate. <b>Tom</b> was happy they both agreed to make it a success!</blockquote>
+<small>早期实验日志 · 50.93M 参数模型 · 第 2 条提示 · 10 个有效候选</small>
+<p>为每条提示生成十个候选，限制句内重复的三元词组，再按相关性、流畅性和结尾完整性排序。重排只影响输出选择，不改变模型权重。</p>
+<ul><li>格式达标，五句齐全。</li><li>Tom 一直是主角，但末句的 “both” 指代不清。</li><li>结尾有庆祝的意图，第二句却写成吃掉整栋房子，情节仍有常识错误。</li></ul></section>
+<script>
+const options=document.querySelectorAll('.sample-tabs button');
+for(const option of options)option.onclick=()=>{for(const b of options){
+ b.setAttribute('aria-pressed',b===option);
+ document.getElementById(b.getAttribute('aria-controls')).hidden=b!==option;
+}};
+</script></article><nav class="project-pager" aria-label="切换其他项目">
+<a class="pager-prev" href="../visionlab/"><small>上一个项目</small><strong>← VisionLab Agent</strong></a>
+<a class="pager-next" href="../cad/"><small>下一个项目</small><strong>AutoCAD 绘改助手 →</strong></a></nav>
+</main><footer><span>© 2026 文振宇 · Colin Wen</span><a href="#top">回到顶部 ↑</a></footer></body></html>

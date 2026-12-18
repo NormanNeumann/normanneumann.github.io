@@ -10,7 +10,7 @@ from markdown import markdown
 
 
 SITE = Path(__file__).resolve().parents[1] / "projects/visionlab"
-REPO_DOCS = "https://github.com/NormanNeumann/VisionLabAgent/blob/main/docs/"
+REPO_DOCS = "https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/"
 READERS = {
     "design-v0.2.md": "design-v0.2.html",
     "development.md": "development.html",
@@ -19,13 +19,24 @@ READERS = {
 
 
 def journal_order(body):
-    # The source appends dated updates after the original December 9 design notes.
-    parts = re.split(r"(?=^## \d{4}-\d{2}-\d{2} · )", body, flags=re.M)
-    intro, first_heading, notes = parts[0].partition("## ")
-    archive = "## 2026-12-09 · 设计与首轮实现\n\n" + re.sub(
-        r"^## ", "### ", first_heading + notes, flags=re.M
-    )
-    return intro + "\n\n".join(part.strip() for part in reversed(parts[1:])) + "\n\n" + archive
+    """Keep the newest versioned entries first, then dated notes, then Dec 9."""
+    # A leading ID belongs to the next heading, even across a blank line.
+    anchor = r'(?:<a id="[^"]+"></a>[ \t]*\n(?:[ \t]*\n)*)?'
+    dates = list(re.finditer(r"^" + anchor + r"## \d{4}-\d{2}-\d{2} · ", body, re.M))
+    if not dates:
+        return body
+    prefix = body[:dates[0].start()]
+    start = re.search(r"^## 01[ 　]", prefix, re.M)
+    if start is None and not re.search(r"^## v\d+\.\d+", prefix, re.M):
+        start = re.search(r"^## ", prefix, re.M)
+    intro = prefix[:start.start()] if start else prefix
+    offsets = [m.start() for m in dates] + [len(body)]
+    dated = [body[i:j].strip() for i, j in zip(offsets, offsets[1:])]
+    parts = [intro.strip(), *reversed(dated)]
+    if start:
+        archive = re.sub(r"^## ", "### ", prefix[start.start():], flags=re.M)
+        parts.extend(["## 2026-12-09 · 设计与首轮实现", archive.strip()])
+    return "\n\n".join(parts) + "\n"
 
 
 def render(source):
@@ -33,6 +44,7 @@ def render(source):
     title = escape(title.removeprefix("# ").strip())
     if source.name == "development.md":
         body = journal_order(body)
+    body = re.sub(r'(<a id="[^"]+"></a>)\n(?=## )', r'\1\n\n', body)
     content = markdown(body, extensions=["tables", "fenced_code"])
     headings = []
 
@@ -44,20 +56,30 @@ def render(source):
 
     def link(match):
         url = match[1]
-        return 'href="' + READERS.get(url, urljoin(REPO_DOCS, url)) + '"'
+        path, marker, fragment = url.partition("#")
+        if path.startswith("https://normanneumann.github.io/projects/visionlab/"):
+            target = "./" + path.split("/projects/visionlab/", 1)[1]
+        elif path in READERS:
+            target = READERS[path]
+        elif path in READERS.values() or not path:
+            target = path
+        else:
+            target = urljoin(REPO_DOCS, path)
+        return 'href="' + target + marker + fragment + '"'
 
     content = re.sub(r"<h2>(.*?)</h2>", heading, content)
-    content = re.sub(r'href="([^"#]+)"', link, content)
+    content = re.sub(r'href="([^"]+)"', link, content)
     content = content.replace("<table>", '<div class="table-scroll"><table>').replace("</table>", "</table></div>")
     sibling = "design-v0.2" if source.stem == "product-plan" else "product-plan"
     sibling_title = "早期设计与开发日志" if sibling == "design-v0.2" else "产品设计流大纲"
     html = f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{title} · VisionLab Agent</title><link rel="stylesheet" href="report.css?v=product-docs-1"></head>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23234ce8' d='M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z'/%3E%3C/svg%3E">
+<title>{title} · VisionLab Agent</title><link rel="stylesheet" href="report.css?v=046"></head>
 <body id="top"><header><a href="./">← 返回 VisionLab 详情页</a><span>VisionLab Agent</span></header>
 <div class="layout"><aside><div class="kicker">目录</div><nav aria-label="文档目录">{''.join(headings)}</nav></aside>
 <main class="doc-body"><h1>{title}</h1>{content}
-<footer><a href="./">← 产品立项</a><a href="{sibling}.html">{sibling_title}</a><a href="{REPO_DOCS}{source.name}">仓库原文 ↗</a></footer></main></div></body></html>
+<footer><a href="./">← VisionLab 工作台</a><a href="{sibling}.html">{sibling_title}</a><a href="{REPO_DOCS}{source.name}">仓库原文 ↗</a></footer></main></div></body></html>
 """
     (SITE / READERS[source.name]).write_text(html, encoding="utf-8")
 

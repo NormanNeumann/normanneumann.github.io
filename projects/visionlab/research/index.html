@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23234ce8' d='M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z'/%3E%3C/svg%3E">
 <title>哪项工作交给哪个模型？ · VisionLab 模型选型调研 | Colin Wen</title>
 <meta name="description" content="从 8 个行业的公开反馈和评测出发，为 VisionLab 的需求澄清、实验诊断和报告写作选择候选模型。附 API 价格表、交接成本计算器和证据台账。">
 <link rel="stylesheet" href="../report.css"><link rel="stylesheet" href="market.css"><script defer src="market.js"></script></head>
@@ -28,7 +29,7 @@
 </div></div>
 <div class="layout"><aside><div class="kicker">研究目录　/　CONTENTS</div><nav>
 <a href="#decision">00　摘要与范围</a><a href="#findings">01　用户如何评价效果</a><a href="#roles">02　按任务选模型</a><a href="#prices">03　API 价格对照</a><a href="#calculator">04　交接成本试算</a><a href="#pilot">05　试点与退出条件</a><a href="#evidence">06　证据与数据下载</a><a href="#method">07　调研与复核</a></nav>
-<div class="sidefoot">VISIONLAB　/　研究资料<a href="../#system">系统架构 ↗</a><a href="../#test">首版验收实验 ↗</a><a href="#top">回到封面 ↑</a></div></aside><main>
+<div class="sidefoot">VISIONLAB　/　研究资料<a href="../proposal-v0.5.html#system">系统架构 →</a><a href="../proposal-v0.5.html#test">首版验收实验 →</a><a href="#top">回到封面 ↑</a></div></aside><main>
 <section id="decision"><div class="kicker">00　/　立项决策</div><h2>先试两条分工，保留单模型对照</h2>
 <p class="lead">对第一次遇到训练异常的研究员，助手的价值在于更早找到值得验证的原因。对承担算力与交付费用的团队，关键是每份经得起复验的结论花了多少钱。</p>
 <div class="duo"><div><b>优先验证　·　需求澄清</b><p>只在目标含糊时，由 DeepSeek Flash 收集缺失条件，再由 Claude Opus 5.5 审查。复杂冲突另测 Fable 5.2。信息已经齐全时跳过第一轮。</p></div><div><b>固定责任　·　实验判断</b><p>高严谨度任务用 GPT-6.2 Astra 贯穿实验设计、训练决策和复验。常规任务另设 Sol 对照。预算不足时暂停并请用户决定。</p></div></div>
@@ -38,7 +39,7 @@
 <h3>开发者估计省时 20%，计时结果却多用 19%</h3>
 <div class="bars compare"><div><span>无 AI 基线</span><i><em style="width:83.333%;background:#92a99f"></em></i><b>100</b></div><div><span>事后自估</span><i><em style="width:66.667%"></em></i><b>80</b></div><div><span>对照计时</span><i><em style="width:99.167%;background:var(--rust)"></em></i><b>119</b></div></div>
 <figcaption>METR 2025 年研究，16 位经验丰富的开发者，246 项任务。图中为相对耗时指数。2026 年后续样本出现提速迹象，但参与偏差使估计不稳定。<a href="#E04">E04–05</a></figcaption></figure>
-<h3>新手与熟手要分开看</h3><p>客服实地研究观察到，新手及低技能组每小时解决的问题数增加 34%，整体增加 14%。这提示我们为初次排错者单设一组，用同一故障对比直接咨询助手、逐项排查和引导诊断，计时到复验通过为止。<a href="#E02">E02</a> · <a href="../#diagnosis-test">诊断实验 B ↗</a></p>
+<h3>新手与熟手要分开看</h3><p>客服实地研究观察到，新手及低技能组每小时解决的问题数增加 34%，整体增加 14%。这提示我们为初次排错者单设一组，用同一故障对比直接咨询助手、逐项排查和引导诊断，计时到复验通过为止。<a href="#E02">E02</a> · <a href="../proposal-v0.5.html#diagnosis-test">诊断实验 B →</a></p>
 <h3>多一次交接，可能同时省钱和浪费时间</h3><p>一份社区运行记录按相同 token 用量重估，分工后的标价低了 54.4%。另一支研究系统团队记录到，多 Agent 消耗约为普通聊天的 15 倍。前者固定用量换价格，后者观察新增用量，两项数字不可相乘。VisionLab 要分别记录每个角色的单价、调用次数、上下文长度与重试。<a href="#E12">E12–13</a></p>
 <h3>报告写得顺，还要看改了几处事实</h3><p>教师反馈备课更快，营销团队则把核查来源视为扩大使用的前提。两者支持试验基于材料的起草，尚不足以判定哪个 API 最擅长中文科研写作。让读者看不到模型名，记录其选择和最后改稿所用的分钟数。<a href="#E09">E09–10</a></p></section>
 <section id="roles"><div class="kicker">02　/　候选模型与替代方案</div><h2>按一次研究任务分配工作</h2>
@@ -85,7 +86,7 @@
 <div class="bars" aria-live="polite"><div><span>A2　直接审查</span><i><em id="bar2"></em></i><b id="sum2">—</b></div><div><span>A3　先澄清</span><i><em id="bar3"></em></i><b id="sum3">—</b></div></div>
 <p class="small" id="parts"></p><p id="result" class="outcome" aria-live="polite"></p>
 <figcaption>用量均以 token 计。假定两种分词器计数相同，摘要既算 DeepSeek 输出也算 Claude 输入。回看按额外执行一次完整 A2 估算。A3 = 澄清费 + 摘要审查费 + 回看比例 × A2。未假定推理输出自动减少。未计人工等待与后续实验，不能将此处差额视为全流程收益。</figcaption></figure>
-<p>如何判断是否值得增加这一轮？先确认硬约束全部保留，再与真实账单逐项核对。即使 API 费用下降，如果等待时间更长、人工补充更多，仍可能无法通过<a href="../#routing-test">整体验收</a>。</p></section>
+<p>如何判断是否值得增加这一轮？先确认硬约束全部保留，再与真实账单逐项核对。即使 API 费用下降，如果等待时间更长、人工补充更多，仍可能无法通过<a href="../proposal-v0.5.html#routing-test">整体验收</a>。</p></section>
 <section id="pilot"><div class="kicker">05　/　采购与试点</div><h2>什么时候值得把候选模型设为默认？</h2>
 <p>首轮按量调用。只传送获准共享、已去标识化的任务片段。遇到受限数据时在授权环境内处理或暂停。先跑固定样本，记录模型版本、价格档位、输入和输出 token、缓存、失败重试、GPU 时长与人工改稿时间。</p>
 <table><thead><tr><th>比较</th><th>每次改变一项</th><th>决定</th></tr></thead><tbody>
@@ -94,7 +95,7 @@
 <tr><td>A2 → A3</td><td>仅在模糊需求上增加 DeepSeek 澄清。</td><td>检查漏项、回看率和真实费用。按样本长度寻找直接审查更划算的区间。</td></tr></tbody></table>
 <div class="note"><b>建议验收线　·　尚待实测</b>A3 相对 A0 每份合格报告总成本至少降低 15%，合格率下降不超过 2 个百分点，中位交付时间不增加。关键事实失真或高严谨度擅自降级均不通过。费用含失败任务与重试，除以通过验收的份数。若无人通过，直接判失败。</div>
 <p>先验证“澄清能否减少返工”和“严谨判断能否避免无效训练”。写作独立验收。若只有一项有效，就只保留该项。版本升级或报价调整后，重放同一批样本再决定是否切换。</p>
-<div class="actions"><a href="../#test">查看完整验收设计 ↗</a><a href="../monitor/">监控与数据大屏 ↗</a></div></section>
+<div class="actions"><a href="../proposal-v0.5.html#test">查看完整验收设计 →</a><a href="../studio/">体验工作台 →</a></div></section>
 <section id="evidence"><div class="kicker">06　/　来源、时间与证据边界</div><h2>逐条查看行业反馈</h2>
 <p>按材料的产生方式筛选。行业按任务所在场景归类，同一研究的后续说明单列。16 条材料不代表 16 个独立样本。点击来源可阅读原文。</p>
 <div class="switch" id="filters"><button data-show="all" aria-pressed="true">全部</button><button data-show="user" aria-pressed="false">使用反馈与记录</button><button data-show="study" aria-pressed="false">实地与对照研究</button><button data-show="eval" aria-pressed="false">模型与产品评测</button><button data-show="usage" aria-pressed="false">平台用量</button></div>

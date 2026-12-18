@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'self' 'unsafe-inline';script-src 'self';img-src 'self' data:">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23234ce8' d='M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z'/%3E%3C/svg%3E">
+<title>VisionLab 工作台 · 三个真实实验回放</title>
+<link rel="stylesheet" href="studio.css"></head>
+<body>
+<header><a class="brand row" href="../"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#0c5143"/><path d="M5 9h6l6 12-3 5z" fill="#a0f0c4"/><path d="M18 9h8L16 26h-2l-2-4z" fill="white"/></svg>VisionLab<span class="version">v0.4.6</span></a><div class="row"><a class="back" href="../">← 项目详情</a><button id="sources">数据来源</button><button class="soft" id="reset">↺ 重置</button></div></header>
+<main>
+<div class="cases" role="group" aria-label="选择实验案例">
+<button data-case="digits">实验治理<span>手写数字</span></button>
+<button data-case="zxing">自主研究<span>ZXing 读码</span></button>
+<button data-case="vision">视觉诊断<span>建筑分割</span></button>
+</div><section class="intro">
+<div class="eyebrow">实验回放　/　手写数字识别</div>
+<div class="row line"><h1>更快的模型，值得换吗？</h1><button class="soft" id="play"><span id="playText">▶　自动演示 30 秒</span><span class="timing" id="timer"></span></button></div>
+<p>用一次真实的本机实验，试着替研究者做决定。你可以查看错例、批准复验，或叫停实验。</p>
+</section>
+<nav aria-label="回放进度" id="steps"></nav>
+<div class="board">
+<section class="visual" aria-label="实验数据"><div class="line"><span class="mark" id="panel"></span><span class="tag" id="tag"></span></div>
+<div id="stage"></div><div class="caption" id="cap"></div></section>
+<section id="story" aria-live="polite"></section>
+</div><div class="line onward"><a href="../">← 返回 VisionLab 详情页</a><a id="nextCase"></a></div></main>
+<footer><span>回放使用历史实验数据，审批与阈值调整仅在本页模拟。无需登录，不会触发训练或计费。</span><a href="https://github.com/NormanNeumann/VisionLabAgent/tree/35ac242f455cf5963894fc953654c9a7a2e3c9f1" target="_blank" rel="noopener">查看对应版本源码 ↗</a></footer>
+<dialog id="info"><div id="digitsInfo"><div class="line"><h2>这次实验怎么做的？</h2><button id="close" class="soft">关闭</button></div>
+<p>使用 scikit-learn 的 digits 数据集，共 1,797 张 8 × 8 手写数字。按原顺序取 673 张训练、225 张开发、899 张封存。像素亮度经过绿色映射，样本编号按当前分区从 1 开始。</p>
+<p>基线使用 SVC（γ = 0.001）。候选将像素缩放到 0–1，并将 γ 设为 scale。两者都在本机 CPU 上预热后测量 7 次整批推理，取中位数。速度只代表这次运行。</p>
+<p>工作台批准了基线复核，随后按样本 ID 用同一公开数据集重新生成的标签表复算。这里可以模拟驳回，但无法运行新实验。页面包含历史封存数据，不能用作新的盲测。</p>
+<p><a href="https://github.com/NormanNeumann/VisionLabAgent/blob/35ac242f455cf5963894fc953654c9a7a2e3c9f1/validation/digits.py" target="_blank" rel="noopener">查看实验适配器 ↗</a>　<a href="https://scikit-learn.org/stable/modules/generated/sklearn.datasets.load_digits.html" target="_blank" rel="noopener">数据集说明 ↗</a></p>
+<p>原始运行日志 SHA-256<code id="hash"></code></p>
+</div><div id="moreInfo" hidden></div><button class="primary" id="export">保存本次回放摘要 JSON</button></dialog>
+<script src="digits.js"></script><script src="tour.js"></script><script src="cases.js"></script></body></html>

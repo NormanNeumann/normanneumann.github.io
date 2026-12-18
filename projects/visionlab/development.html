@@ -1,22 +1,731 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>设计与开发日志 · VisionLab Agent</title><link rel="stylesheet" href="report.css?v=product-docs-1"></head>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23234ce8' d='M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z'/%3E%3C/svg%3E">
+<title>设计与开发日志 · VisionLab Agent</title><link rel="stylesheet" href="report.css?v=046"></head>
 <body id="top"><header><a href="./">← 返回 VisionLab 详情页</a><span>VisionLab Agent</span></header>
-<div class="layout"><aside><div class="kicker">目录</div><nav aria-label="文档目录"><a href="#section-1">2026-12-11 · 确定三份产品文档的分工</a><a href="#section-2">2026-12-11 · 大屏记录 Agent 决策和执行结果</a><a href="#section-3">2026-12-10 · 路由纠正与逐图诊断</a><a href="#section-4">2026-12-10 · Module 2 下一阶段</a><a href="#section-5">2026-12-09 · 设计与首轮实现</a></nav></aside>
-<main class="doc-body"><h1>设计与开发日志</h1><p>始记于 2026-12-09　｜　<a href="design-v0.2.html">早期设计 v0.2</a> · <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/main/docs/design-v0.2.html">HTML 阅读版</a> · <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/main/docs/runbook.md">启动与复现</a></p>
-<p>本页按日期记录各阶段的设计思路、采用的方法、实际更新和验证结果。后续开发沿用这一记录方式。<a href="https://normanneumann.github.io/projects/visionlab/">产品立项</a>介绍背景和功能展望，当前实施与验收依据见<a href="product-plan.html">产品设计流大纲</a>。</p>
-<h2 id="section-1">2026-12-11 · 确定三份产品文档的分工</h2>
+<div class="layout"><aside><div class="kicker">目录</div><nav aria-label="文档目录"><a href="#section-1">v0.4.6 · 探针提案、分项审批与外部标签复算（2026-12-18）</a><a href="#section-2">v0.4.5 · 本机封存复验与项目恢复（2026-12-18）</a><a href="#section-3">v0.4.4 · P0 修复与原仓库验证（2026-12-17）</a><a href="#section-4">v0.4.3 · A 表第一批复核（2026-12-17）</a><a href="#section-5">2026-12-17 · v0.4.2 成熟产品重构检查、示例库重塑与半自动踩坑任务书治理演示</a><a href="#section-6">2026-12-17 · v0.4.1 工作台重构、执行开关与统一额度机制</a><a href="#section-7">2026-12-17 · v0.4 开发预览</a><a href="#section-8">2026-12-17 · v0.3 自主研究与云端读码复验</a><a href="#section-9">2026-12-16 · 工业视觉实验迁往 GCE</a><a href="#section-10">2026-12-14 · 分阶段实施与验收</a><a href="#section-11">2026-12-14 · 研究工作台与 Agent 调度检查</a><a href="#section-12">2026-12-12 · 通用研究入口、参考实验与模型连接</a><a href="#section-13">2026-12-12 · 工作台改版与动态布局设计</a><a href="#section-14">2026-12-12 · 工业质检选型与首轮复现实验设计</a><a href="#section-15">2026-12-11 · 确定三份产品文档的分工</a><a href="#section-16">2026-12-11 · 大屏记录 Agent 决策和执行结果</a><a href="#section-17">2026-12-11 · 本机工作台接入自有实验</a><a href="#section-18">2026-12-10 · 路由纠正与逐图诊断</a><a href="#section-19">2026-12-10 · Module 2 下一阶段</a><a href="#section-20">2026-12-09 · 设计与首轮实现</a></nav></aside>
+<main class="doc-body"><h1>设计与开发日志</h1><p>始记于 2026-12-09　｜　<a href="design-v0.2.html">早期设计 v0.2</a> · <a href="design-v0.2.html">HTML 阅读版</a> · <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/runbook.md">启动与复现</a></p>
+<p><a href="#p046">最新进展 · v0.4.6</a>　｜　<a href="#p045">v0.4.5</a>　｜　<a href="#p044">v0.4.4 P0 合入</a>　｜　<a href="#p043">v0.4.3 复核</a>　｜　<a href="#v042">v0.4.2</a>　｜　<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/roadmap.md">开发计划路线图</a>　｜　<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/product-refactor-audit.md">重构审查表单</a>　｜　<a href="#v041">v0.4.1</a>　｜　<a href="#v04">v0.4 预览</a>　｜　<a href="#v03">v0.3 记录</a>　｜　<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/visionlab_ux_test_report.md">首次体验报告</a></p>
+<p>本页按日期记录各阶段的设计思路、采用的方法、实际更新和验证结果。后续开发沿用这一记录方式。<a href="./">产品立项</a>介绍背景和功能展望，当前实施与验收依据见<a href="product-plan.html">产品设计流大纲</a>。</p>
+<p><a id="p046"></a></p>
+<h2 id="section-1">v0.4.6 · 探针提案、分项审批与外部标签复算（2026-12-18）</h2>
+<p>新增仓库根目录 <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/AGENTS.md">AGENTS.md</a>，记录接手阅读顺序、工程约束、历史会话索引与验证方法。本轮从 <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/roadmap.md#p045">v0.4.5 后续优先级</a> 继续，按<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/roadmap.md#p046">原编号记录覆盖范围</a>。</p>
+<h3>行为与依据</h3>
+<ol>
+<li>本机适配器可能在 <code>setup</code> 构造分区清单时就失败。现在子进程只传回结构化冲突摘要，使用作业 ID 关联证据。对于已有日志的作业，同时记录运行或历史运行 ID。探针标注冲突类型、数量及清单指纹，省略具体封存标识。没有新增差异或原字段空间不足时，保留拦截和审计，不覆盖用户文字。</li>
+<li>开发阶段以冻结候选为检查对象，无合格候选时检查落选项。主指标改善但次要指标违反已登记门槛，或主指标在成对种子中同时出现正负变化时，停止复验。未登记同名规则时可提议逐种子不退步。已有规则保留。结束作业与提交提案在同一事务中完成。</li>
+<li>预算扩张及自然语言预算修改采用两次决策。首次绑定提案、原任务书和证据指纹，第二次签发新版本。直接收紧 Token 上限的既有入口保留。新增 <code>research_training_requests</code> 表由现有建表流程创建。T4 训练只消费一次待审申请，批准后才交给后台任务，旧任务书失效时清理申请。普通 ZXing 读码沿用原授权。</li>
+<li>外部标签表只用于已完成的封存分类结果。逐一比对封存样本与真实标签列，按有样本的真实类别等权计算宏平均召回率。保存复算摘要和指纹，不另存上传的 CSV。界面、对话摘要和导出记录区分同一回执内的算术核对与外部标签复算。复算不改变来源和人工覆写状态。</li>
+<li>适配器静态自检仅解析代码和查找顶层模块。可信小样本试跑复用正式实验的指标、对照、分类回执及逐种子校验，不调用完整训练函数。</li>
+</ol>
+<h3>本机验证</h3>
+<ul>
+<li>在 macOS 的 Python 3.13 环境运行 <code>.venv/bin/python -m pytest -q -rs</code>，通过 233 项，包含本机临时 MySQL 8.4 独立库的 4 项测试。通过 Unix socket 连接，未使用用户数据库。</li>
+<li><code>node --test tests/*.test.cjs</code> 通过 27 项，18 个前端脚本通过 <code>node --check</code>。<code>python -m scripts.benchmark</code> 通过 5 项。离线预览构建通过，<code>python -m scripts.check_adapter validation/digits.py --trusted-smoke</code> 返回 16 个开发样本。</li>
+<li>在临时环境使用 Playwright 1.66.0 运行 <code>python -m scripts.browser_check</code>。本机无头 Chromium 通过 9 条流程，含 digits 复验、899 个封存样本的外部标签核对、复用触发提案、分步预算审批及关闭开关后驳回 T4 训练。云端命令在测试中被替换，未调用付费服务或真实云资源。</li>
+<li>本轮为本地验证，未运行远端 CI。独立复算限于分类日志和用户提供的标签，尚不能认证外部材料来源。适配器只适用于可信代码。</li>
+</ul>
+<p><a id="p045"></a></p>
+<h2 id="section-2">v0.4.5 · 本机封存复验与项目恢复（2026-12-18）</h2>
+<h3>运行行为</h3>
+<ul>
+<li>项目库归档或移入回收站时清理失效的详情，保留项目库路由。修复前，操作刚打开过的研究会跳回首页，导致刷新后无法就地恢复。</li>
+<li>受信任的本机子进程先报告清单，父进程在首次评测前按研究核对历史本机记录。开发阶段结束后停在复验入口，审批期间不中止原计时。复验不再调用选型逻辑。批准记录先入库，再允许子进程进入复验。进程意外终止也不退还已批准的封存集。</li>
+<li>半自动模式在界面展示开发指标、冻结候选、样本数和截止时间。无合格候选只复核基线。预授权模式在存在清单时自动放行。辅助模式继续禁止启动。未提供过清单的旧适配器需人工判断风险，已登记的标识字段不能在后续运行省略。</li>
+<li>审批接口为 <code>POST /api/research/items/{item}/studio/run-local/{token}/decision</code>。从 <code>run-local/status?revision=N</code> 读取 <code>review.state=pending</code> 和 <code>review.fingerprint</code>，提交 <code>revision</code>、<code>fingerprint</code>、<code>action</code>（approve 或 reject）及非空 <code>reason</code>。等待期间作业仍为 running。旧调用方需要处理待审状态，否则将达到原时限。服务重启后沿用中断核对流程，不自动重跑。</li>
+</ul>
+<h3>验证与边界</h3>
+<p>在独立 Python 3.13 虚拟环境安装 requirements.txt，并使用临时数据库复测。Python 212 项通过，4 项需独立 MySQL 服务。Node 26 项通过，18 个前端脚本语法通过，5 项基准测试和 digits 的 16 样本自检通过。</p>
+<p>新增 <code>tests/test_holdout.py</code> 记录适配器实际收到的分区，覆盖驳回、审批超时、错误指纹、重复并发审批、换版与服务重启、三类标识重叠及合法新划分。新增 <code>scripts/browser_check.py</code> 与 Chromium CI 步骤，使用独立 SQLite、回环随机端口及真实工作台。手动复跑可在测试环境安装 <code>playwright==1.66.0</code>，执行 <code>python -m playwright install chromium --only-shell</code> 后运行 <code>python -m scripts.browser_check</code>。</p>
+<p><a href="https://github.com/NormanNeumann/VisionLabAgent/actions/runs/50228780185">Linux CI 验收</a> 通过 216 项 Python 测试（含 4 项 MySQL）、26 项前端测试与 5 项基准。Chromium 验证了提交修订与刷新、批准 v2 与驳回保留 v2、归档恢复、回收站恢复、digits 驳回停止和批准复验。两次恢复均核对了原项目地址、版本和人工覆写标记。本机 Chromium 的进程注册被 macOS 拒绝，浏览器验收在 Linux 上完成。</p>
+<p>原仓库环境复跑发现墙钟定时器和退出清理可能重复终止进程组，造成权限异常覆盖原超时信息。清理前等待定时器回调结束，并记录进程组已处理状态。<code>tests/test_p0.py</code> 检查超时只发出一次终止信号。该用例连续通过 3 次，原环境随后通过 212 项 Python 测试，跳过 4 项专用 MySQL 测试。</p>
+<p><strong>适用范围</strong>　查重针对当前研究的本机运行，依赖适配器如实申报分区和稳定 ID。脚本的 setup 及其他代码仍有当前账号文件权限。CLI、导入日志、云端和其他研究没有共享这项保护。未使用付费模型或 GCP。详见<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/roadmap.md#p045">验收表</a>。</p>
+<p><a id="p044"></a></p>
+<h2 id="section-3">v0.4.4 · P0 修复与原仓库验证（2026-12-17）</h2>
+<p><strong>合入记录</strong>　已在原仓库 <code>product/local-workbench</code> 应用 <code>VisionLabAgent-P0-v0.4.4.patch</code>。先保存从 <code>2cc8d5c</code> 到 v0.4.3 的本地源码、测试和文档基线，再叠加本轮修复。应用前核对旧文件及新增路径，应用后按补丁逐文件核对 Git 对象哈希，21 项全部匹配。下列结果来自原仓库复测。个人数据库、密钥、运行产物和演示文稿均未纳入提交。</p>
+<h3>本次修改</h3>
+<ul>
+<li>补记 <a href="#p043">A 表复核</a>。A-31 的内置模拟模板即使被显式改写为 simulated=false，仍按已知模板特征排除。自定义日志的真实性仍须核验。</li>
+<li>真实任务书新增治理模式和审查问题。编辑研究时，提交带理由的字段差异，可选择任务书快照、同版资料、计划或非模拟运行作为依据。待审暂停新实验，审批原子签发下一版本，驳回保留原版本和人工覆写标记。原接口保留同内容版本和仅收紧预算的兼容路径。辅助模式阻止本机、云作业和旧循环提交。审批人按单用户工作台记为 local_user。</li>
+<li>新增 research_amendments、research_audit、research_local_runs 三张表，使用既有 SQLAlchemy 元数据建表。记录审批、预算收紧、本机执行授权和结果。本机请求编号绑定脚本、计划、版本和上限，回放相同请求返回原作业。重启后未决作业不自动重跑，原时限过后可人工确认进程停止并解锁。未传 request_id 的旧调用按新请求处理。</li>
+<li>任务书指标接入本机筛选与冻结复验，保留旧 guardrails 上限格式。Contract.checks 增加绝对值、差值和相对变化，支持均值及逐种子约束。相对变化使用正基线和小数比例，例如 0.10 表示 10%。候选可声明优先级、反证条件和针对指标，上轮未达标项影响后续排序。区分候选耗尽、轮次上限、未确认、基线差距、证据不足和人工覆写。</li>
+<li>Manifest 校验样本、源图及批次，复验时核对样本与配对种子。分类回执可提交标签与预测供准确率复算。digits 实跑覆盖开发 225 条、封存 899 条，并记录环境、脚本、配置、模型与样本指纹。复算只能确认所提供数据内部一致，不能证明数据来源。</li>
+<li>选中资料后可生成带文件、行段和函数线索的适配器草案。草案保留待实现入口。新增静态检查和显式授权的开发集小样本试跑。试跑仅使用受信任的脚本，独立进程仍能访问同一账号可读的文件。</li>
+</ul>
+<h3>原仓库验证（macOS · Python 3.13.5 · Node 26.14.0）</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>命令或环境</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>python -B -m pytest -q -rs</td>
+<td>209 通过，4 项专用 MySQL 测试跳过，18.18 秒。含本轮新增的 20 项 Python 回归</td>
+</tr>
+<tr>
+<td>node --test tests/*.test.cjs</td>
+<td>26 通过，含批准、驳回两项新增交互测试</td>
+</tr>
+<tr>
+<td>node --check 逐个检查 web/assets/*.js</td>
+<td>18 个脚本全部通过</td>
+</tr>
+<tr>
+<td>python -B -m scripts.benchmark</td>
+<td>guard、mean、each、budget、reverse 共 5 项通过</td>
+</tr>
+<tr>
+<td>scripts.preview_studio.build</td>
+<td>临时目录独立预览构建成功，58,906 字节</td>
+</tr>
+<tr>
+<td>python -B -m scripts.check_adapter validation/digits.py --trusted-smoke</td>
+<td>基线和候选在相同 16 个开发样本上试跑，结果仅作自检</td>
+</tr>
+<tr>
+<td>真实浏览器</td>
+<td>当前环境拒绝绑定本地回环端口。批准与驳回已覆盖 API 和 Node 交互测试，仍待真实浏览器端到端验收</td>
+</tr>
+</tbody>
+</table></div>
+<p>本机临时 MySQL 8.4 实例在初始化阶段崩溃，4 项数据库测试由仓库 CI 的独立 MySQL 服务执行。</p>
+<p><strong>CI 复核</strong>　<a href="https://github.com/NormanNeumann/VisionLabAgent/actions/runs/50009801648">首次检查</a> 中 212 项通过，旧循环检查点测试因未显式授权而收到 403。已更新 <code>tests/test_mysql.py</code>，先验证默认拒绝，再仅向专用测试库写入授权并复查 202、冲突与取消。测试结束恢复原策略，若触发真实云传输则立即失败。临时 SQLite 库已覆盖无原策略和已有策略两种情况。最终 MySQL 结果见 <a href="https://github.com/NormanNeumann/VisionLabAgent/actions/workflows/checks.yml?query=branch%3Aproduct%2Flocal-workbench">VisionLab checks</a>。</p>
+<p>回归中曾发现直接调低常规预算被误拦截，已修正并增加兼容性测试。真实云端、GPU 和付费模型未调用。未启动后续批次，剩余范围见 <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/roadmap.md#pause-044">路线图验收表</a>。</p>
+<h3>改动文件</h3>
+<p>新增 visionlab/ 下的 governance.py、acceptance.py、preflight.py，以及 scripts/check_adapter.py、web/assets/charter.js、tests/test_charter.py、tests/charter.test.cjs。修改 visionlab/ 下的 research.py、studio.py、pipeline.py、local_worker.py、assistant.py、jobs.py、loop.py，以及 validation/digits.py、web/index.html、web/assets/ 下的 intake.js、research.js、fieldwork.js 和两份开发文档。合入时另更新 README 入口与测试记录。本次补丁未删除文件。</p>
+<p><a id="p043"></a></p>
+<h2 id="section-4">v0.4.3 · A 表第一批复核（2026-12-17）</h2>
+<p>基于 2cc8d5c 后的本地未提交工作树（含未跟踪源码与测试），在独立目录用原项目虚拟环境复跑。Python <code>python -B -m pytest -q -rs</code> 通过 189 项，4 项需专用 MySQL 库而跳过。Node <code>node --test tests/*.test.cjs</code> 通过 24 项。包含真实 digits 与超时中断，模型和云调用使用替身。逐项范围见 <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/roadmap.md#p0-results">A 表</a>。未复制用户数据库、云配置或历史运行产物。</p>
+<p><a id="v042"></a></p>
+<h2 id="section-5">2026-12-17 · v0.4.2 成熟产品重构检查、示例库重塑与半自动踩坑任务书治理演示</h2>
+<p>以“项目无关、过程透明可追溯、可控治理的成熟个人研究工作台”为标准，对全库产品设计、前端页面、后端接口与仓库产物执行了系统性的重构审查，形成结构化审查表单<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/product-refactor-audit.md">成熟产品重构检查表单</a>，并在本轮落地前端去冗余与旗舰半自动治理案例。</p>
+<h3>一、系统性重构审查表单要点</h3>
+<p>详见 <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/product-refactor-audit.md">docs/product-refactor-audit.md</a>，按四类形成可追踪清单：</p>
+<ul>
+<li><strong>应立即删去（前端产品表面，8 项，本轮已全部落地）</strong>：示例库「四类分割专用工具」及 4 个旧领域/重复案例按钮、项目库「工具运行记录」、整套旧版 <code>#run-view</code> 建筑分割双工作台与 <code>#editor</code>/<code>#details</code> 弹窗、无用图片 <code>web/assets/segmentation.jpg</code> 及约 120 行专用分割 CSS、旧报告下载分支与 README 中的四类分割专用工具入口。</li>
+<li><strong>应择期剥离 / 归档（后端遗留与仓库杂项，9 项，暂缓以保障 173 项测试零回归）</strong>：v0.1/v0.2 建筑分割内核（<code>agent.py</code>/<code>datasets.py</code>/<code>diagnosis.py</code>/<code>metrics.py</code> 等及 <code>/api/tasks/*</code>）、早期街景数据与探针脚本、已停用 Cloud SQL 启动脚本、硬编码邻库 <code>VL_LEGACY_DB</code> 与包内 <code>visionlab/metrics.sqlite3</code>、根目录测试路由与 <code>artifacts/*.zip</code>（17+ MB）、<code>zxing</code>/<code>screw</code> 专用执行表单与 v0.3 ZXing 硬编码循环栈、早期设计文档归档。</li>
+<li><strong>应修改 / 优化（11 项）</strong>：本轮完成示例库三案例重塑、面板严格互斥与文案统一（O-01–O-03）；下一阶段推进 v0.4 <code>Contract</code> 多指标护栏、AST 符号索引 + 手动钉选、Token 费用单价折算与缓存命中展示、Colab 签名结果包回填、GCP 通用 <code>adapter.py</code> Worker 化等。</li>
+<li><strong>当前仍缺失（9 项）</strong>：运行时真实「任务书修正提案（Charter Amendment）」协议、三档策略（Copilot / Supervised / Autonomous）服务端硬治理、Web UI 驱动的通用 LLM 多轮自主闭环、陌生仓库 <code>adapter.py</code> 辅助生成与自检、确定性 CV 陷阱探针、长任务断点续跑与异步通知、真实多模型节费 Benchmark。</li>
+</ul>
+<h3>二、前端去冗余与示例库精简实操</h3>
+<ul>
+<li><strong>删除与精简</strong>：</li>
+<li><a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/index.html">web/index.html</a>：删去「四类分割专用工具」卡片、4 个旧示例按钮（<code>建筑分割回放</code>/<code>街景逐图诊断</code>/<code>类别映射诊断</code>/<code>工业质检任务书</code>）、项目库「工具运行记录」区块、整套旧 <code>#run-view</code> 视图、<code>#editor</code>/<code>#details</code> 弹窗及旧报告 <code>#downloads</code>/<code>#full-report</code> 分支（净减 135 行）；</li>
+<li><a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/tasks.js">web/assets/tasks.js</a>（194 → 36 行）、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/studio.js">web/assets/studio.js</a>（418 → 116 行）、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/workbench.js">web/assets/workbench.js</a>（276 → 89 行）、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/workbench.css">web/assets/workbench.css</a>（177 → 24 行）：剥离所有 <code>/api/tasks</code> 轮询、四类分割预览与旧规则聊天死代码，仅保留通用 DOM/路由、SVG 图标、曲线绘制与统一工作台控制；</li>
+<li>删除无用静态资源 <code>web/assets/segmentation.jpg</code>；同步清理 <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/research.js">web/assets/research.js</a> 与 <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/README.md">README.md</a> 中的旧版“工具运行 / 四类分割专用工具”表述。</li>
+<li><strong>示例库收敛为 3 项代表性能力案例</strong>（严格互斥展开，新增深链 <code>#examples/governance</code>）：</li>
+<li><strong>半自动治理 · 踩坑任务书纠错</strong>（本轮新增旗舰案例）；</li>
+<li><strong>自主决策与闭环复验 · v0.3 实测</strong>（保留，兼容 <code>tests/loop_ui.cjs</code>）；</li>
+<li><strong>通用遥测与分分区对照 · v0.4</strong>（保留，兼容 <code>scripts/preview_studio.py</code> 离线预览构建）。</li>
+</ul>
+<h3>三、新增旗舰案例：半自动治理 · 踩坑任务书检出与修正请求</h3>
+<p>新增离线交互模块 <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/governance_demo.js">web/assets/governance_demo.js</a>（纯 DOM 构造，零 <code>innerHTML</code>，零 API 费用）及配套样式（<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/fieldwork.css">web/assets/fieldwork.css</a>）：</p>
+<ol>
+<li><strong>刻意越过立项审查载入踩坑任务书 v1</strong>：向研究者明确说明本例故意跳过 VisionLab 任务书编制阶段，直接载入含两处高频 CV 漏洞的工业表面缺陷 4 分类任务书 v1（① 先 4× 离线增广再随机划分 70/15/15；② 仅以单种子总 <code>val_acc ≥ +5.00 pp</code> 作为替换唯一门槛），并锁定 <strong>半自动（Supervised）</strong> 策略边界。</li>
+<li><strong>表面达标 vs 独立审计检出双漏洞</strong>：候选 <code>C1</code> 按 v1 口径取得 <code>val_acc 71.40% → 82.80% (+11.40 pp)</code> 表面达标；但 Agent 确定性探针触发独立审计后检出：① <code>source_image_id</code> 跨 split 泄漏 <strong>82/240（34.2%）</strong>（<code>audit_split_001</code>）；② 关键高危类「低对比度暗斑」在 3 个随机种子全部退步（<code>-10.20 / -13.80 / -8.90 pp</code>，均值 <strong><code>-10.97 pp</code></strong>，<code>diag_seed_002</code>），自动拦截 C1 替换。</li>
+<li><strong>半自动暂停 · 请求研究者批复修正任务书（绝不代改或代执行）</strong>：展示 4 项条款的 <strong>v1 → v2 结构化修订 Diff 与证据 ID</strong>，提供双分支人工决策按钮，并支持导出完整审计轨迹 JSON：</li>
+<li><strong>批准修正为任务书 v2 并重新执行</strong>：签发 <code>v2</code> → 重建零泄漏源图隔离划分 → 复测暴露 <code>C1</code> 真实增益仅 <code>+2.10 pp</code> 正式淘汰 → 转向 <code>C2</code>（局部限幅 CLAHE + 仅训练集在线增广 + 适度类别加权）并在 120 张独立源图封存集上通过全部护栏（<code>val_acc +7.60 pp</code>、<code>低对比度召回 +14.20 pp</code>、最差单类 <code>-0.80 pp</code>、泄漏 <code>0.0%</code>）；</li>
+<li><strong>驳回修正 · 维持原 v1 并记录人工覆写</strong>：严格尊重人类否决权，不改动任务书或划分并终止后续运行，同时写入不可篡改的风险留痕，禁止将结果标注为「通过独立复验」。</li>
+</ol>
+<h3>四、验证结果</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>验证项</th>
+<th>本轮结果</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python 自动化测试</td>
+<td><strong>173 passed, 4 skipped</strong>（7.85s）</td>
+<td>后端与既有契约零回归</td>
+</tr>
+<tr>
+<td>JavaScript 单元测试与语法检查</td>
+<td><strong>19 passed, 0 failed</strong>，全量 <code>web/assets/*.js</code> 语法通过</td>
+<td>新增 <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/tests/governance_demo.test.cjs">tests/governance_demo.test.cjs</a> 覆盖半自动暂停不可绕过、批准升级 v2、驳回人工覆写留痕与重置</td>
+</tr>
+<tr>
+<td>独立预览页构建回归</td>
+<td><code>scripts/preview_studio.py</code> 构建烟测通过（57,218 bytes）</td>
+<td><code>validation.js</code> 对 <code>#gov-demo</code> 互斥做空安全保护</td>
+</tr>
+<tr>
+<td>真实 Chrome 端到端实测</td>
+<td>在隔离 SQLite 副本（端口 8766）验证项目库清理、示例库 3 案例精简、踩坑任务书 5 阶段交互（批准 v2 与驳回覆写双分支）、三案例互斥与 <code>#examples/governance</code> 深链</td>
+<td>全程 <strong>0 控制台报错、0 页面异常、0 HTTP 4xx/5xx 错误</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3>五、文档体系建立与文件增删改清单（供多 Coding Agent 接力协作）</h3>
+<p>为明确“产品基线 / 迭代计划 / 实操日志 / 清理表单”的边界，本轮建立了独立开发计划文档并完成了全套文档互链：</p>
+<h4>1. 文档增删改记录</h4>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>动作</th>
+<th>文件路径</th>
+<th>定位与变更说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>新增</strong></td>
+<td><a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/roadmap.md">docs/roadmap.md</a></td>
+<td><strong>持续维护的开发计划与版本路线图</strong>（v0.4.3 运行时半自动治理与探针 → v0.4.4 Skills 目录化与标准 MCP 权限门控 → v0.5 通用自主闭环与节费 Benchmark → v0.6 通用云端 GPU 与通知 → v0.7–v1.0 记忆与策略学习），文末附计划变更记录表</td>
+</tr>
+<tr>
+<td><strong>新增</strong></td>
+<td><a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/product-refactor-audit.md">docs/product-refactor-audit.md</a></td>
+<td><strong>成熟产品重构检查表单</strong>，共 37 项（A1 本轮前端删除 8 项 / A2 后续后端与仓库清理 9 项 / B 修改优化 11 项 / C 缺失能力 9 项），明确每项文件路径、依赖原因与建议批次</td>
+</tr>
+<tr>
+<td><strong>新增（v0.4.1 前置）</strong></td>
+<td><a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/visionlab_ux_test_report.md">docs/visionlab_ux_test_report.md</a></td>
+<td>首次 CV 研究者端到端 UX 测试报告（v0.4.1 改造直接依据）</td>
+</tr>
+<tr>
+<td><strong>修改</strong></td>
+<td><a href="development.html">docs/development.md</a></td>
+<td>追加 v0.4.1、v0.4.2 完整实操与验证记录，顶部新增 <code>roadmap.md</code> 与 <code>product-refactor-audit.md</code> 导航链接</td>
+</tr>
+<tr>
+<td><strong>修改</strong></td>
+<td><a href="product-plan.html">docs/product-plan.md</a></td>
+<td>保留作为<strong>产品设计流大纲与长期需求基线</strong>，顶部增加跳转至 <code>roadmap.md</code> 与 <code>product-refactor-audit.md</code></td>
+</tr>
+<tr>
+<td><strong>修改</strong></td>
+<td><a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/README.md">README.md</a></td>
+<td>顶部升级至 v0.4.2 摘要并链接 <code>roadmap.md</code> / <code>product-refactor-audit.md</code>；移除已下线的「四类分割专用工具」章节，替换为 3 项代表性示例库说明</td>
+</tr>
+<tr>
+<td><strong>删除</strong></td>
+<td><em>（本轮无文档删除）</em></td>
+<td>早期文档 <code>docs/design-v0.2.md</code>、<code>docs/design-v0.2.html</code>、<code>docs/street-diagnosis.md</code> 暂留原位，计划在 v0.4.3 统一归档至 <code>docs/archive/</code></td>
+</tr>
+</tbody>
+</table></div>
+<h4>2. 本轮（v0.4.2）代码与静态资源增删改记录</h4>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>动作</th>
+<th>文件路径</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>新增</strong></td>
+<td><a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/governance_demo.js">web/assets/governance_demo.js</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/tests/governance_demo.test.cjs">tests/governance_demo.test.cjs</a></td>
+<td>半自动「踩坑任务书检出与修正请求」离线交互演示模块及 3 组 Node 状态机单元测试</td>
+</tr>
+<tr>
+<td><strong>删除</strong></td>
+<td><code>web/assets/segmentation.jpg</code></td>
+<td>已下线的四类建筑分割预览图（全库代码已无引用）</td>
+</tr>
+<tr>
+<td><strong>修改 / 精简</strong></td>
+<td><a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/index.html">web/index.html</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/tasks.js">tasks.js</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/studio.js">studio.js</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/workbench.js">workbench.js</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/workbench.css">workbench.css</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/research.js">research.js</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/validation.js">validation.js</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/loop.js">loop.js</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/fieldwork.css">fieldwork.css</a></td>
+<td>去除四类分割专用工具、工具运行记录与旧 <code>#run-view</code> 双工作台遗留；三示例面板互斥并新增 <code>#examples/governance</code> 深链与治理演示样式</td>
+</tr>
+</tbody>
+</table></div>
+<h4>3. 其他 Coding Agent 接力协作备忘</h4>
+<ol>
+<li><strong>接手阅读顺序</strong>：① 本日志最新章节 → ② <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/roadmap.md">docs/roadmap.md</a>（确认下一个目标版本，当前推荐 <code>v0.4.3</code> 或 <code>v0.4.4</code>）→ ③ <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/product-refactor-audit.md">docs/product-refactor-audit.md</a>（确认已删项与暂缓项依赖）。</li>
+<li><strong>Git 工作区状态</strong>：截至 2026-12-17 15:25，v0.4–v0.4.2 的代码与文档改动仍处于未提交状态（<code>git status</code> 可见），开始新改动前建议先确认是否需要按阶段 <code>git commit</code>。</li>
+<li><strong>核心技术不变量</strong>：</li>
+<li>前端严守现有 CSP：禁止 <code>innerHTML</code> 与内联脚本，所有 DOM 均通过 <code>el()</code> 构造；</li>
+<li>保持 <code>GET /api/workbench/interfaces</code> 与 <code>scripts/preview_studio.py</code> 兼容（<code>validation.js</code> 需对非预览页 DOM 做空安全判断）；</li>
+<li>在 v0.5 正式迁移历史测试前，不要删除后端 <code>/api/tasks/*</code> 或 <code>visionlab/loop*.py</code>，以维持现有 173 项 Python 测试零回归；</li>
+<li>推荐验证命令：<code>.venv/bin/python -m pytest -q</code>（Python 3.12 虚拟环境）与 <code>/opt/homebrew/bin/node --test tests/*.test.cjs</code>；</li>
+<li>每完成一轮迭代后，请同步更新 <a href="development.html">docs/development.md</a>（实操与测试结果）与 <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/roadmap.md">docs/roadmap.md</a>（状态变更与计划变更记录）。</li>
+</ol>
+<p><a id="v041"></a></p>
+<h2 id="section-6">2026-12-17 · v0.4.1 工作台重构、执行开关与统一额度机制</h2>
+<h3>背景与驱动原因</h3>
+<p>基于 <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/visionlab_ux_test_report.md">首次用户体验测试报告（CV 研究者视角）</a> 的实测结果，v0.4 预览版存在三类核心阻断与体验断层：① Mac 端执行被硬拦截且缺少界面运行入口与 JSONL 协议示例；② 默认主模型触顶固定 <code>2400</code> 输出上限失败后触发 HTTP 409 重试死锁且隐藏报错原因；③ 新旧监控面板与 GCP 保留入口在同页堆叠，「资料与计划」「研究对话」「实验报告」上下文割裂且对话/报告未渲染 Markdown。本轮围绕三项产品决策完成后端机制升级与前端全面重构。</p>
+<h3>一、执行环境硬约束开关（Mac 本地轻量 / Google Colab GPU / 保留 GCP）</h3>
+<p>所有计算环境继续保持<strong>服务端硬约束</strong>，默认关闭防误触发，但统一收敛为持久化策略（SQLite <code>model_settings</code> 表 <code>id = "execution_policy"</code>），可在顶栏状态胶囊、「设置与模型」与研究页内直接开关：</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>环境策略</th>
+<th>默认状态</th>
+<th>硬约束与能力说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Mac 本地轻量执行</strong> (<code>allow_local_mac</code>)</td>
+<td>关闭（锁定）</td>
+<td>开启后允许在 macOS 运行轻量实验，服务端强制校验单次时限（<code>local_mac_max_minutes</code>，1–60 分钟，默认 10）与候选轮次上限（<code>local_mac_max_trials</code>，1–8 轮，默认 3）。UI 支持选择内置 <code>validation/digits.py</code> 或人工审阅过的本地 <code>.py</code> 适配器，勾选授权后直跑并实时回写 JSONL 至大屏。CLI 同步新增 <code>--allow-local-mac</code> 显式开关。</td>
+</tr>
+<tr>
+<td><strong>Google Colab GPU</strong> (<code>colab_enabled</code> / <code>colab_gpu</code>)</td>
+<td>关闭（默认 <code>T4</code>）</td>
+<td>支持在 <code>T4</code> / <code>A100</code> / <code>CPU</code> 间切换。开启后可下载仓库内 3 份 <code>.ipynb</code> 模板（PaDiM / PatchCore / ZXing），并生成内嵌 <code>torch.cuda.get_device_name(0)</code> 硬件断言与 JSONL 自动下载的一键 Colab 执行单元。</td>
+</tr>
+<tr>
+<td><strong>GCP 云端计算</strong> (<code>gcp_enabled</code>)</td>
+<td>关闭（暂缓保留）</td>
+<td>完整保留原有 GCE 实例查询、配额检查、PaDiM/PatchCore/ZXing 提交与 v0.3 自主读码闭环入口；策略显式锁定为关闭时，<code>/gce/quota</code>、<code>/runtime/instances</code> 与 <code>/items/{item}/run</code> 均返回 <code>403</code> 防误操作，后续成熟版可一键解锁恢复。</td>
+</tr>
+</tbody>
+</table></div>
+<h3>二、统一 <code>k tokens</code> 合并额度与权限隔离二次确认重试</h3>
+<ul>
+<li><strong>推理与输出合并限额（单位 <code>k tokens</code>，范围 <code>1–32</code>）</strong>：不再拆分推理额度与正文输出额度，单次调用统一以 <code>limit = limit_k * 1000</code> 传入模型服务（<code>max_output_tokens</code> / <code>max_completion_tokens</code> / <code>max_tokens</code> / <code>maxOutputTokens</code>）。</li>
+<li><strong>分阶段推荐预设</strong>（可在「设置与模型」全局调整、一键「恢复推荐额度」或「全部跟随默认连接」，并支持在计划生成与对话发送前逐次微调）：</li>
+</ul>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>任务类型</th>
+<th>阶段</th>
+<th style="text-align: right;">推荐额度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>长文本推理</td>
+<td><code>plan</code>（三阶段研究计划）</td>
+<td style="text-align: right;"><code>8 k</code></td>
+</tr>
+<tr>
+<td>长文本推理</td>
+<td><code>strict</code> / <code>research</code> / <code>verify</code> / <code>write</code> / <code>implement</code></td>
+<td style="text-align: right;"><code>6 k</code></td>
+</tr>
+<tr>
+<td>中等分析 / 主控协调</td>
+<td><code>literature</code> / <code>training</code> / <code>review</code> / <code>main</code></td>
+<td style="text-align: right;"><code>4 k</code></td>
+</tr>
+<tr>
+<td>短对话输出</td>
+<td><code>clarify</code>（需求澄清）</td>
+<td style="text-align: right;"><code>2 k</code></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>项目级常规预算</strong>：<code>Study</code> 新增选填 <code>token_budget_k</code>（1–5000 k tokens），常规调用前校验是否超限，在「用量与预算」展示进度条与输入/输出细分。</li>
+<li><strong>失败调用显式二次确认重试（<code>RetryConfirmation</code>）</strong>：</li>
+<li>未经二次确认的重复提交继续返回 <code>409</code>（保持幂等防重）；</li>
+<li>仅对<strong>当前 <code>(item, revision)</code></strong>、匹配操作类型/证据包/阶段且 <strong><code>status == "失败"</code></strong> 的账本记录开放重试（<code>完成</code> / <code>调用中</code> 或跨项目/跨版本一律拦截返回 <code>403</code>/<code>404</code>/<code>409</code>）；</li>
+<li>请求必须携带与账本记录一致的 <code>confirmed_reason</code>（不匹配返回 <code>422</code>）以及显式风险确认 <code>ack_overage_risk: true</code>（未确认返回 <code>403</code>）；</li>
+<li>重试记录独立落账（<code>is_retry=true</code>、<code>retry_of=&lt;failed_call_id&gt;</code>、<code>excluded_from_quota=true</code>），<strong>不计入本研究的常规 Token 额度限制</strong>，在「用量与预算」与「实验报告」中单独列示为「重试超额 Token（不计入额度）」。</li>
+</ul>
+<h3>三、前端全面重构与上下文/体验打通</h3>
+<ul>
+<li><strong>信息架构重组</strong>：研究详情页收敛为「精简研究目标约束条 + 5 标签统一工作流（资料与计划 / 实验执行与实时大屏 / 轮后分析 / 参考实验 / 活动与账本）+ 右侧可展开阅读的研究对话」。旧版 SQLite 采集大屏收进「活动与账本 → 旧版采集监控」，GCP 保留入口收进「实验执行与实时大屏 → GCP 云端计算（保留）」。</li>
+<li><strong>零依赖安全 Markdown 渲染</strong>：新增 <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/markdown.js">markdown.js</a>（纯 DOM 构造，零 <code>innerHTML</code>，完全符合现有 CSP），统一渲染「研究对话」与「实验报告」中的标题、加粗、行内代码、代码块、列表、引用与 GFM 表格；统一全站日期格式为 <code>YYYY/MM/DD HH:mm:ss</code> 与智能小数精度展示。</li>
+<li><strong>全链路上下文打通</strong>：</li>
+<li>资料检索（<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/visionlab/grounding.py">grounding.py</a>）补齐 <code>.json</code>/<code>.cfg</code>/<code>.ini</code>/<code>.sh</code> 扩展名，支持粘贴完整 GitHub URL 自动归一化为 <code>owner/repo[/subpath]</code>，并扩充训练/特征/损失关键词召回核心代码段；</li>
+<li>「研究对话」（<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/visionlab/assistant.py">assistant.py</a> <code>Question</code>）新增 <code>include_studio_evidence</code>、<code>include_studio_plan</code>、<code>include_studio_trace</code>，前端检测到对应产物后自动勾选带入；</li>
+<li>「实验报告」纳入 v0.4 三阶段研究计划、待核实项、引用来源、轮后运行摘要、参考实验达标表格、Markdown 对话与常规/重试超额 Token 账本摘要。</li>
+<li><strong>全站体验与生命周期修复</strong>：新增研究/参考实验删除接口（<code>DELETE /api/research/items/{item}</code>）及项目库搜索、达标徽章；编辑研究新增版本隔离预警；CSV 导入继承变化量指标时自动切至「对比两组结果」并智能预选分组/配对列；计划引用编号改为横向 pill；修复 <code>#models</code> 深链、顶栏返回工作台、示例库互斥切换及 <code>/favicon.ico</code> 404。</li>
+</ul>
+<h3>四、接口与文件维护清单</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>类型</th>
+<th>路径 / 端点</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>后端新增接口</td>
+<td><code>GET/POST /api/research/execution-policy</code></td>
+<td>读写 Mac 本地 / Colab GPU / GCP 硬约束开关</td>
+</tr>
+<tr>
+<td>后端新增接口</td>
+<td><code>POST /api/research/items/{item}/studio/run-local</code>、<code>GET .../run-local/status</code></td>
+<td>受策略保护的 Mac 本地轻量实验执行与状态轮询</td>
+</tr>
+<tr>
+<td>后端新增接口</td>
+<td><code>GET /api/research/items/{item}/studio/colab</code>、<code>GET /api/research/notebooks/{file}</code></td>
+<td>Colab T4/A100 执行单元生成与内置 Notebook 下载</td>
+</tr>
+<tr>
+<td>后端新增接口</td>
+<td><code>GET .../studio/templates/jsonl</code>、<code>GET .../studio/templates/adapter</code></td>
+<td>下载可导入的示例 JSONL 与最小 <code>adapter.py</code> 脚手架</td>
+</tr>
+<tr>
+<td>后端新增接口</td>
+<td><code>DELETE /api/research/items/{item}</code>（及 <code>POST .../delete</code>）、<code>GET /favicon.ico</code></td>
+<td>删除研究/参考实验（自动解除子实验关联）与站点图标</td>
+</tr>
+<tr>
+<td>后端扩展模块</td>
+<td><a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/visionlab/assistant.py">assistant.py</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/visionlab/studio.py">studio.py</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/visionlab/research.py">research.py</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/visionlab/grounding.py">grounding.py</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/visionlab/pipeline.py">pipeline.py</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/visionlab/monitor.py">monitor.py</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/visionlab/jobs.py">jobs.py</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/visionlab/api.py">api.py</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/scripts/run_study.py">run_study.py</a></td>
+<td>统一 <code>k tokens</code> 额度、二次确认重试权限隔离、上下文注入、策略硬校验与行号级 JSONL 报错</td>
+</tr>
+<tr>
+<td>前端重构与新增</td>
+<td><a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/index.html">index.html</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/markdown.js">markdown.js</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/models.js">models.js</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/fieldwork.js">fieldwork.js</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/research.js">research.js</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/dashboard.js">dashboard.js</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/intake.js">intake.js</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/tasks.js">tasks.js</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/workbench.js">workbench.js</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/base.css">base.css</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/research.css">research.css</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/web/assets/fieldwork.css">fieldwork.css</a></td>
+<td>视觉与布局全面重构、Markdown 渲染、策略开关、额度控制与二次确认重试弹窗</td>
+</tr>
+<tr>
+<td>新增测试文件</td>
+<td><a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/tests/test_v05_redesign.py">test_v05_redesign.py</a>、<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/tests/markdown.test.cjs">markdown.test.cjs</a></td>
+<td>覆盖执行开关硬约束、k-token 额度、重试权限隔离与超额不计入、上下文打通、删除与格式化</td>
+</tr>
+</tbody>
+</table></div>
+<h3>五、验证结果与未决项</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>验证项</th>
+<th>本轮结果</th>
+<th>说明与边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python 自动化测试</td>
+<td><strong>173 passed, 4 skipped</strong>（含新增 6 组端到端单测）</td>
+<td>原有全部 168 项测试零回归；4 项为缺少独立 MySQL/云端库跳过</td>
+</tr>
+<tr>
+<td>JavaScript 单元测试与语法检查</td>
+<td><strong>16 passed, 0 failed</strong>，全量 <code>web/assets/*.js</code> 语法通过</td>
+<td>覆盖 <code>endpoints</code>、<code>measurements</code>、<code>telemetry</code>、<code>markdown</code></td>
+</tr>
+<tr>
+<td>真实 Chrome 浏览器端到端验收</td>
+<td>在隔离 SQLite 副本上实测全部页面、弹窗、Mac 本地轻量 CV 训练直跑（实时 5 曲线 + 轮后分区对照）、Colab A100 单元、GCP 保留锁、Markdown 对话、统一报告与 390px 窄屏</td>
+<td>全程 <strong>0 控制台报错、0 HTTP 4xx/5xx 错误</strong>；390px 移动端 <code>scrollWidth === clientWidth</code></td>
+</tr>
+<tr>
+<td>仍待后续实测项</td>
+<td>真实 Google Colab T4/A100 跑通并导回大屏；使用新 <code>8k</code> 额度对真实推理模型（如 <code>gpt-6.3-astra</code>）执行一次真实计划生成或二次确认重试</td>
+<td>本轮验证未消耗额外付费 API，未操作 GCP</td>
+</tr>
+</tbody>
+</table></div>
+<p><a id="v04"></a></p>
+<h2 id="section-7">2026-12-17 · v0.4 开发预览</h2>
+<p><strong>本版目标</strong>是让研究者从自己的问题和资料出发，走完一次有证据可核对的研究。建筑分割、工业读码和螺钉质检用于检验流程。代表案例只要能在约定容差内复现上游结果、验证不同方法达到相近或更好的质量，或在满足质量要求时降低开销，即可结束该案例。另行记录全过程是否需要人工干预。</p>
+<h3>工作台变化</h3>
+<ul>
+<li><strong>新建研究</strong>从研究问题开始。研究项目内新增「资料与计划」「实时大屏」「轮后分析」。原有 ZXing 委托与 GCP 接口收进「验证案例与保留接口」，暂停云端联调。</li>
+<li><strong>资料与计划</strong>支持选择脱敏文本或授权只读检索公开 GitHub 仓库。按项目版本保存命中片段、文件名与行号，仓库资料保留提交号。用户可先检查片段，再授权模型生成计划。每一步列出预期、否决条件和引用，缺失的依据单独列出。</li>
+<li><strong>实时大屏</strong>根据日志中的数值指标自动绘图，支持自动、单列、双列布局与展开查看。可以导入 JSONL 快照，支持文件访问的浏览器还可每两秒检查一次选定文件。跨机器使用时，日志需要先同步到浏览器可读的位置。</li>
+<li><strong>轮后分析与报告</strong>按数据分区比较各轮结果，展示假设、参数、耗时、约束和相对基线的变化。实验报告只关联指纹匹配的计划。独立实验机的报告补充了研究问题、预期、否决条件、引用位置与待核实项。</li>
+</ul>
+<h3>执行与排障</h3>
+<p>独立 Linux 实验机可以根据开发结果选择已登记的候选，在允许范围内调整数值参数，再冻结配置并独立复验。若没有合格候选，仅复核原始基线。执行入口需预先审阅，当前不自动执行陌生仓库代码或模型新写的结构。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>问题</th>
+<th>调整与结果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>复验从结果事件读到空配置</td>
+<td>改用该轮开始时登记的配置，核对候选、参数和复验分区。中断日志不会产生通过结论</td>
+</tr>
+<tr>
+<td>首次检索超分辨率项目时漏掉 PSNR 计算</td>
+<td>增加指标缩写、源码标识符和命令参数检索。发现默认测试批量为 10，示例为 100，按批计算后再平均可能影响 PSNR。后续应先固定预测验证评测口径</td>
+</tr>
+<tr>
+<td>部分采样缺少某项指标，折线仍跨过缺口</td>
+<td>在缺失处断开该指标的曲线，保留其他指标与真实的零值</td>
+</tr>
+</tbody>
+</table></div>
+<h3>验证范围</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>证据</th>
+<th>本轮结果</th>
+<th>仍待验证</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自动化检查</td>
+<td>133 项 Python 定向检查、13 项 JavaScript 检查通过。另有 3 项涉及实验计算的测试未执行</td>
+<td>真实模型驱动新实验，记录首次需要人工介入的位置</td>
+</tr>
+<tr>
+<td>跨模块联调</td>
+<td>用模拟模型与受控回执走通检索、计划、选型、增量日志导入、冻结复验和报告</td>
+<td>新实验的复现精度、效率收益和全程自主性</td>
+</tr>
+<tr>
+<td>陌生项目走查</td>
+<td>从 GitHub 连接器取得 PyTorch 超分辨率项目 7 份真实资料，使用工作台检索，由开发助手推理。校验了引用编号</td>
+<td>工作台直连公开仓库与真实模型的完整流程，以及引用是否充分支持结论</td>
+</tr>
+<tr>
+<td>历史数据预览</td>
+<td>脚本检查覆盖 6 组训练记录、5 种读码指标、5 轮对比。两个项目分别展示</td>
+<td>真实浏览器排版、交互与首次使用体验</td>
+</tr>
+</tbody>
+</table></div>
+<p>本轮未启动 GCP、未调用付费模型，也未在 Mac 上执行新训练。示例库展示已有记录。真实模型全自动运行新实验的验收仍然开放。</p>
+<h3>首次用户试用 · 待反馈</h3>
+<p>先让试用者自行完成一个研究任务，再核对其理解。重点记录首次卡住的位置、当时预期、界面实际反馈、是否需要帮助，以及能否分辨历史回放、研究建议和实际运行结果。因缺少授权、数据或实验机而未尝试的步骤单列为「未验证」。</p>
+<p><a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/v0.4.md">实现说明与待验收项</a> · <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/validation/super-resolution-review.json">陌生项目资料走查</a></p>
+<p><a id="v03"></a></p>
+<h2 id="section-8">2026-12-17 · v0.3 自主研究与云端读码复验</h2>
+<h3>本次解决的问题</h3>
+<p>上一阶段通过放大两倍把开发集读对数提高到 510/528，仍有 18 张拒读。我们要验证工作台能否根据失败样本改换实验方向，并在新编码上独立复验。研究目标规定，候选必须增加读对数，误读和新增失败均为零。</p>
+<p>第一轮在 GCP Cloud Shell CPU 上依次测试六项替换方案，全部出现新增失败。降噪方案挽回了 13 张，却让原本读对的 42 张失败，控制器保留原方案。开发者据此在两轮之间加入「仅拒读时降噪重试」动作。第二轮控制器观察到降噪同时带来挽回和退步，自动选择新动作、冻结配方并触发独立进程复算。两轮均采用证据规则，没有调用付费模型。</p>
+<h3>结果与取舍</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>数据分区</th>
+<th style="text-align: right;">读对数</th>
+<th style="text-align: right;">拒读数</th>
+<th>误读与新增失败</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>既有开发集，48 个编码</td>
+<td style="text-align: right;">510 → 523 / 528</td>
+<td style="text-align: right;">18 → 5</td>
+<td>均为 0</td>
+</tr>
+<tr>
+<td>首次新编码复验，48 个编码</td>
+<td style="text-align: right;">519 → 527 / 528</td>
+<td style="text-align: right;">9 → 1</td>
+<td>均为 0</td>
+</tr>
+<tr>
+<td>冻结后追加五组，240 个编码</td>
+<td style="text-align: right;">2,583 → 2,628 / 2,640</td>
+<td style="text-align: right;">57 → 12</td>
+<td>均为 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>追加五组的正确率由 97.84% 提升到 99.55%，拒读减少 78.95%。七组共 336 个不同编码，每个编码生成 11 张相关变体。第三次解码增加了最坏情况下的工作量，首次复验 P95 由 0.837 ms 增至 0.862 ms。上线前仍需用实拍批次验证误读率、拒读子集耗时与 P99。</p>
+<h3>工作台更新</h3>
+<ul>
+<li>项目内支持自动推进或逐步批准。研究记录保留假设、预测、反证条件、实际结果、挽回及新增失败样本。示例库可回放两次运行，导出 Markdown 和 JSON。</li>
+<li>在委托中绑定项目版本、云端目标、候选动作、预算与停止条件。只有确认执行命令未发出时才允许续交。发出后失联只取回原结果。恢复时重新检查版本与回执。</li>
+<li>可选主 Agent 直接规划或委派同连接内最多两位专家。每轮最多四跳，整个委托最多八次调用，逐跳记录用量与失败。越界计划会暂停，用户可以改用规则继续。</li>
+<li>CPU 与 GPU 独立探测解释器和依赖。读码仅使用云端 CPU，未在 Mac 上运行图像实验。SQLite 保持默认，未重建 Cloud SQL。</li>
+</ul>
+<h3>验证范围和未决项</h3>
+<p>云端中间版本通过 124 项 Python 测试和 9 项 JavaScript 测试。另用临时 MySQL 8.0.46 完成 4 项集成测试，已确认数据库进程关闭。MySQL 8.4 镜像拉取未完成。最新定向回归 102 项通过，与前述测试有重叠。页面交互用临时 FastAPI 服务和 jsdom 验证，模型委派与 IAP 传输使用模拟接口。</p>
+<p>T4 创建请求配置 25 分钟自动停机并保留磁盘。前 13 次新增尝试明确返回容量不足，后续控制台连接中断，未确认最终分配、停机、磁盘或赠金抵扣情况。云端 CPU 复验不能证明专用实例的 GPU 或 IAP 链路已验证。</p>
+<p><a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/v0.3.md">完整验收记录</a> · <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/evidence/vl03-first-run.json">首次运行</a> · <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/evidence/vl03-confirmed.json">冻结复验</a> · <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/evidence/vl03-replicates.json">追加五组</a> · <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/gce.md">云端运行手册</a></p>
+<h2 id="section-9">2026-12-16 · 工业视觉实验迁往 GCE</h2>
+<p>工位 Mac 仅承担提交、传输、回传校验与展示。工作台和 CLI 的 ZXing 改用云端 CPU，PaDiM 与 PatchCore 使用同一张 T4 串行执行。搜索、消融和独立复算移到远端脚本内，未通过实例和环境检查时停止。新增运行中实例查询、远端锁、命令超时、作业编号与断线后取回成功结果的入口。实例创建方案只打印待审查的命令，工作台不会创建计费资源。</p>
+<p>本次通过 17 项控制逻辑、参数、接口和模拟传输检查，以及前端脚本语法检查。未运行本机训练、图像解码、优化和复算。控制台查看时项目实例列表为空。尚待确认 T4 配额、网络、镜像和实际实例。首次云端验收优先核对 ZXing 开发包与独立复算，再验证真实 GPU 和断线恢复。详见 <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/gce.md">GCE 运行手册</a>。</p>
+<h3>2026-12-16 · T4 首次云端分配检查</h3>
+<p>已核对项目全局 GPU 配额 1、东京 T4 配额 1，提交前占用均为 0。通过 Google Cloud Shell 选定官方 PyTorch 2.9 / CUDA 12.9 / NVIDIA 580 镜像。实例设置为单 T4、无公网 IP、无服务账号、100 GB 标准持久盘、25 分钟后 STOP，低于首测 30 分钟的上限。无服务账号的创建命令须同时指定 --no-scopes，已修正计划生成器。</p>
+<p>东京 asia-northeast1-a 与 asia-northeast1-c 的 n1-standard-4、n1-standard-2 及 n1-highmem-2 组合均收到 ZONE_RESOURCE_POOL_EXHAUSTED。最后核对实例与同名磁盘为空。配额审批与可用区即时库存应分别记录，创建过程中暂时出现的 STOPPING 不算启动成功。</p>
+<p>启动检查脚本见 <a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/scripts/t4_smoke.sh">t4_smoke.sh</a>。以 12 张随机输入构造逐像素二分类目标，用小型卷积网络做 41 步更新，在另外 8 张合成图上核对正确率。通过条件为在 T4 上实际完成 CUDA 计算、损失下降、验证准确率超过 95%。脚本语法验证不能替代 GPU 运行结果。该测试只用于确认硬件和训练环境，不能作为真实分割效果或工业任务验收结果。</p>
+<h2 id="section-10">2026-12-14 · 分阶段实施与验收</h2>
+<h3>P0　运行监控与主 Agent</h3>
+<p>通用研究和参考实验按版本关联运行。可选旧大屏采集库，保留任务决策、损失曲线、最佳验证步、mIoU、最新图像，支持放大、筛选和分栏。当前本机已单独建立「ZXing · 工业读码复验」，关联 ZXing-CPU-development-1214。旧采样 patch-example 可选，未改绑既有研究。</p>
+<p>默认与主 Agent 对话。主模型判断直接答复或委派，编写子任务和目的。专家分别处理授权范围内的证据，主模型汇总冲突与下一步。手动角色可用于直接咨询。跨连接共享默认关闭，每轮可限制为一、三或四次模型调用，同一消息重发不会重复扣用调用次数。已接通 agent.message、agent.delegate、runtime.submit 和 costs.ledger。</p>
+<h3>P1　角色、执行与预算</h3>
+<p>建立主 Agent 与九类专业角色的版本化指令。任务版本、调用上限、资料开关与路由摘要随本轮固定。记录模型、委派、耗时、报告用量和失败状态。使用合成工件划分问题进行小额测试，未发送真实研究资料。补齐 SOCKS 支持。DeepSeek Flash 两次在汇总环节因测试输出限制未返回正文，关闭该型号短对话的思考模式后，主模型、实验设计专家、主模型三次调用完整通过，共 1,175 Token。Astra 同流程通过，共 1,327 Token。各自用同一连接验证三个角色步骤，跨连接与双专家使用模拟测试。各次测试合计已报告 8,347 Token，含失败调用。使用独立临时库，测试对话不写入个人研究项目。</p>
+<p>工作台可启动本地 ZXing，或向预先运行、无公网 IP、带指定标签的东京单卡 VM 提交两项工业质检实验。IAP 传输、单元和 GPU 状态回传、远端脚本时限、开发产物取回均已实现。远端部分只做模拟测试，没有创建或使用计费 VM。脚本时限不能停止实例计费。未接入实时金额账单。</p>
+<h3>P2　开发集搜索、消融与独立复算</h3>
+<p>ZXing 在 264 张合成校准图上搜索八种组合，按误读数最少、正确数最多选出两倍放大且不拉伸。独立进程读取 PNG 并重做解码。以下同一批诊断数据来自 48 个编码，每个编码 11 张图，封存集保持关闭。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>策略</th>
+<th style="text-align: right;">正确</th>
+<th style="text-align: right;">误读</th>
+<th style="text-align: right;">拒读</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直接读</td>
+<td style="text-align: right;">447</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">81</td>
+</tr>
+<tr>
+<td>原方案，拉伸并放大三倍</td>
+<td style="text-align: right;">490</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">38</td>
+</tr>
+<tr>
+<td>仅拉伸</td>
+<td style="text-align: right;">451</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">77</td>
+</tr>
+<tr>
+<td>仅放大两倍</td>
+<td style="text-align: right;">510</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr>
+<td>拉伸并放大两倍</td>
+<td style="text-align: right;">492</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">36</td>
+</tr>
+</tbody>
+</table></div>
+<p>PaDiM 和 PatchCore 支持开发分数层面的模型、阈值选择与消融，独立进程从分数表复算误报和漏检。仅用合成分数验证，尚未在真实螺钉数据或新工件上复验。调参入口由用户显式启用，模型不能自行启动云训练。</p>
+<h3>验证边界</h3>
+<p>72 项 Python 测试和 9 项 Node 测试通过。浏览器核对了主 Agent 默认入口、旧运行列表、放大大屏、预算页和消融结果。两张图、开发 ZIP、调参 JSON 均通过带令牌的接口读取。Cloud SQL 管理接口显示实例在运行，当前执行环境无法建立数据库连接，扩大权限的请求被环境策略拒绝。本机备用 MySQL 8.4 初始化崩溃，三项 MySQL 测试留待可连接的专用测试库验证。</p>
+<h2 id="section-11">2026-12-14 · 研究工作台与 Agent 调度检查</h2>
+<p>本机 SQLite 环境中，旧大屏有 10 条采样。专用任务能显示曲线、图像和动作日志，普通研究缺少运行关联，直接查询返回 404。四条已有对话均按手选阶段发起。模拟主模型返回委派指令时，系统仅保存文本，未调用专家，预留委派接口返回 501。相关 35 项测试通过，说明原有功能正常，尚未覆盖目标工作流。</p>
+<ol>
+<li>P0 先关联研究版本、运行和监控大屏，再统一主 Agent 对话，支持自主判断、编写委派任务和汇总意见，保留手动指定。</li>
+<li>P1 建立分角色系统指令、专业 Skill 与任务约束，打通 GCE 运行和数据回传，登记调用用量并控制 GPU 预算。</li>
+<li>P2 支持自主调参、消融和独立复验。开发集与封存集保持隔离，记录决策依据和可复查的结果。</li>
+</ol>
+<h2 id="section-12">2026-12-12 · 通用研究入口、参考实验与模型连接</h2>
+<p>首页改为问题输入和最近项目，原分割回放、街景诊断、合成故障及质检模板移入示例库。参考实验支持手动记录与任意表头 CSV。立项指标可带入实验，选择分组、配对、均值或逐条判定。研究和原始证据以版本保存。以前的本地草稿可在项目库主动导入。</p>
+<p>增加本机研究与模型接口，连接可复用到六个对话阶段。默认在 Mac 上使用钥匙串，也可只在本次服务会话保管密钥。凭据只绑定已确认的服务地址。模型回复和用量按项目版本记录，研究者可选择附加证据与历史。通用实验执行器、外部仓库接入和训练尚未启动。</p>
+<p>用两批订单服务数据复核均值与逐条验收。平均延迟从 102.5 ms 降到 98.5 ms，满足 100 ms 上限。吞吐量平均增加 3 r/s，但第二批只增加 1 r/s，未达到每批至少增加 2 r/s 的标准。桌面与窄屏走查覆盖项目恢复、配对明细、简报和连接设置。系统钥匙串使用无效占位文本验证写入与移除，四种在线协议通过模拟响应检查。没有向外部服务发送真实项目或使用付费密钥。</p>
+<h2 id="section-13">2026-12-12 · 工作台改版与动态布局设计</h2>
+<h3>已实现的工作台与复用边界</h3>
+<p>本机工作台已将实验预览、指标、训练监控与研究助手放在同一页。打开首页时，前端按预设布局读取建筑分割的历史数据。用户可以从天空 IoU 退步的提示直接发起逐图诊断，或调整验收判据后重新计算。当前布局由前端代码定义，助手使用本地规则，报告由程序根据任务快照生成。</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>部分</th>
+<th>当前能复用什么</th>
+<th>换课题时需要处理什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>工作台框架</td>
+<td>项目库、任务书草稿、阶段模型配置、执行控制、决策时间线、证据与报告入口</td>
+<td>可执行任务仍限历史回放、配对结果、逐图诊断与合成故障四种模式。工业质检目前提供任务书模板。</td>
+</tr>
+<tr>
+<td>通用图表</td>
+<td>监控接口能按任务返回曲线和图像帧，用户可选择视图与列数</td>
+<td>实时曲线读取训练与验证损失。呈现学习率、吞吐量等指标还需要声明字段、单位和横轴。</td>
+</tr>
+<tr>
+<td>分割专用视图</td>
+<td>原图与掩码对比、逐种子 IoU、天空限降判据、逐图像素诊断</td>
+<td>将这些组件和评测规则归入分割扩展。只有任务提供对应产物时才展示。</td>
+</tr>
+</tbody>
+</table></div>
+<p>本轮已在桌面和窄屏检查界面，走通 CSV 导入、逐步执行、历史任务恢复、逐图诊断与报告生成。实时曲线和图像帧使用隔离测试数据验证。自动化测试 34 项通过，2 项因缺少独立 MySQL 测试库跳过。</p>
+<h3>设计决定 · 由可视化子智能体编排研究视图</h3>
+<p>保留项目导航、目标、预算、运行控制、助手对话和决策日志的位置。中央区域随研究阶段与可用证据调整。主 Agent 指明当前要回答的问题，实验执行器登记产物，Visualization Sub-Agent 选择视图、数据来源、排列方式和允许的交互。Report Sub-Agent 根据同一份证据整理结论、适用范围与复验步骤。二者可以共用模型，各自使用独立的 Skill 和上下文。</p>
+<p><strong>计划按以下顺序实现。</strong></p>
+<ol>
+<li><strong>组件注册表（Widget Registry）</strong>。登记曲线、分布图、表格、热图、图像及文本对比等组件，注明所需输入和支持的交互。领域扩展可随 Skill 一并提供评测工具、专用视图和报告模板。</li>
+<li><strong>实验产物规范（Artifact Schema）</strong>。统一记录任务和版本、来源、数据划分、字段类型、单位、指标方向和访问范围，使图表与报告都能追溯到同一次实验。</li>
+<li><strong>动态布局渲染器（Dynamic Layout Renderer）</strong>。可视化子智能体只提交声明式配置。Harness 校验组件、字段、版本与权限，前端调用已注册组件。缺少产物时说明缺口，配置无效时保留上一次有效布局。用户可以固定、缩放组件，拒绝自动调整或恢复历史布局。</li>
+<li><strong>可视化 Skill（Visualization Skill）</strong>。初始化时突出研究问题与数据，训练时突出收敛和资源，诊断时突出反例与对照，交付时突出结论与证据。新产物出现、阶段切换、关键异常或用户要求分析时，按需重新编排。逐轮数值刷新、缩放与拖动由前端直接处理，避免每个 Epoch 都调用模型。</li>
+</ol>
+<h3>迁移验收计划</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>课题</th>
+<th>中央区域应呈现的内容</th>
+<th>验收重点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>建筑语义分割</td>
+<td>原图与掩码、类别 IoU、逐种子变化</td>
+<td>迁入分割扩展后，用同一批输入核对现有指标、限降判断与证据链接。</td>
+</tr>
+<tr>
+<td>工业螺钉漏检</td>
+<td>异常热图、正常品与缺陷品的分数分布、阈值模拟</td>
+<td>调整阈值时复用已有分数，联动显示漏检数和复检量。模拟结果与已冻结的验收结果分别标识。</td>
+</tr>
+<tr>
+<td>图像分类与语言模型训练（后续走查）</td>
+<td>分类任务展示错分样本与混淆矩阵。nanoGPT 展示不同检查点的生成文本、验证集困惑度与每秒处理的 Token 数。</td>
+<td>在没有分割掩码的项目中，工作台能按实际产物组织视图，保留核心交互和用户固定的布局。</td>
+</tr>
+</tbody>
+</table></div>
+<p>首轮用建筑分割与工业质检检验同一套渲染器。记录新增组件、适配代码、人工配置时间和布局编排调用次数。若接入第二个课题仍需在首页按项目名称编写分支，回到组件与产物规范修订。以上动态编排和迁移验收均待实施。</p>
+<h2 id="section-14">2026-12-12 · 工业质检选型与首轮复现实验设计</h2>
+<p><strong>本次完成。</strong> 核对行业调研、开源实现与数据说明，选定螺钉漏检诊断作为第二类视觉课题。Mordor Intelligence 估算，2025 年制造业占全球 CV 市场收入的 28.49%，检测与质量保证占应用收入的 41.08%。Grand View Research 在较窄的机器视觉市场估算质检占 44.0%。企业使用调查中，维修维护、产线监控或检查、质量检测分别占受访者的 34%、33%、32%。这些数据支持试点选题；客户需求与付费意愿仍待现场验证。<a href="https://www.mordorintelligence.com/industry-reports/computer-vision-market">全球 CV 市场估算</a> · <a href="https://www.grandviewresearch.com/industry-analysis/machine-vision-market">机器视觉市场估算</a> · <a href="https://eu.connect.panasonic.com/sites/default/files/media/document/2024-04/Visions%20of%20the%20Future%20-%20How%20Computer%20Vision%20Technology%20is%20Transforming%20Industries.pdf#page=8">Panasonic Connect 企业调查，第 8 页</a></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>开源项目</th>
+<th>选型依据</th>
+<th>拟验证的问题</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anomalib / PaDiM，首选</td>
+<td>预训练 ResNet-18 提取局部特征，从正常品估计各位置的特征分布，可输出整图异常分数和热图。<a href="https://github.com/open-edge-platform/anomalib/blob/main/examples/api/03_models/padim.py">官方示例</a></td>
+<td>用 MVTec AD 的 screw 类别检查细划痕漏检，先在本机测拟合耗时、峰值内存与推理延迟。</td>
+</tr>
+<tr>
+<td>Amazon Science / PatchCore，同数据对照</td>
+<td>保存正常图像的代表性局部特征；作者示例使用 WideResNet-50 和 GPU 近邻检索。<a href="https://github.com/amazon-science/patchcore-inspection">作者实现</a></td>
+<td>在相同数据划分和误报约束下缩减特征库，观察内存、查询时间与分缺陷漏检数。</td>
+</tr>
+<tr>
+<td>ZXing-C++，低算力备选</td>
+<td>支持生成、读取条码，有 Python 接口，无需训练视觉模型。<a href="https://github.com/zxing-cpp/zxing-cpp">项目与接口</a></td>
+<td>用已知内容的 Data Matrix 码分别改变模糊、分辨率和对比度，区分正确读取、拒读、误读；迁移到工位前补做实拍对照。</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>首轮实验待执行。</strong></p>
+<ol>
+<li>固定 Anomalib 版本、权重、随机种子和样本清单。仅用正常拟合样本建立基线；另留正常图校准阈值。将带标注的评估图片预先划为诊断和封存复验两组，记录各缺陷样本数。这样得到的子集成绩单列，不冒充完整公开基准成绩。<a href="https://www.mvtec.com/research-teaching/datasets/mvtec-ad">数据、标注与评测脚本</a></li>
+<li>保存逐图原始分数、热图、配置与耗时。在诊断集上按缺陷类型查漏检，对照标注判断缺陷位置是否已有响应。若响应清楚，先重用已有分数检查降低阈值的误报代价；若小划痕处响应很弱，固定其他设置，只改变输入分辨率，按同一规则重新校准后做配对比较。每轮先登记预测和推翻条件。</li>
+<li>给固定顺序与 Agent 自选检查相同的数据、动作、模型和预算，记录得到可复验证据前的实验次数、人工时间与算力。独立评测程序在封存样本上复算锁定方案，报告各类漏检数、正常品误报数、各自分母和单图耗时。不能复验的解释保留为未决。</li>
+<li>公开数据用于按许可开展研究复现。进入工业现场后，以获准使用的工厂历史批次和现行质检结果建立基线，再对接单工位并行记录。按工件关联采图时间、预测、人工判定和批次，抽检放行件，并测量包含采集与传输的端到端延迟。扩围、停用与回退条件见<a href="product-plan.html">产品设计流大纲</a>。</li>
+</ol>
+<p>本次没有运行 PaDiM、采集工厂数据或改动执行器。下一项可核验的产物是螺钉任务书、数据划分清单和本机单类别基线记录。</p>
+<h2 id="section-15">2026-12-11 · 确定三份产品文档的分工</h2>
 <p>《产品立项》用于快速了解项目背景与功能展望。《产品设计流大纲》作为当前需求基线，指导后续开发和验收，需求发生变更时同步修订。《设计与开发日志》持续记录各阶段的设计考虑、实施方法和更新内容。本次将大纲全文接入作品集，并在立项页提供大纲和日志的阅读入口。</p>
-<h2 id="section-2">2026-12-11 · 大屏记录 Agent 决策和执行结果</h2>
-<p>为让研究者看清一次动作的依据和结果，Agent 在进入 Act 前写入分析摘要、决策摘要和时间戳，返回后以同一执行编号登记成功或失败。本地大屏按事件序号刷新，作品集公开回放一次类别映射诊断的检查、修复和反向复现，共六条事件。验证覆盖执行失败后重试，以及网页日志窗口独立滚动。<a href="https://github.com/NormanNeumann/VisionLabAgent/commit/f955f2ed7c34d9bb87ce2750cc4be641b1493419">Agent 提交</a> · <a href="https://normanneumann.github.io/projects/visionlab/monitor/">监控与数据大屏</a></p>
-<h2 id="section-3">2026-12-10 · 路由纠正与逐图诊断</h2>
-<p>恢复产品推荐配置。Astra / Sol 临时测试独立保存在 routes.astra-sol.test.json，用户已有的 routes.local.json 使用原有映射。新增逐图诊断入口，在线计划的真实假设、事前预测、模型及调用 ID 与实际动作绑定。历史任务沿用原有展示逻辑。离线策略与应用外双模型试验的证据分别记录。<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/main/docs/street-diagnosis.md">诊断结果</a></p>
+<h2 id="section-16">2026-12-11 · 大屏记录 Agent 决策和执行结果</h2>
+<p>为让研究者看清一次动作的依据和结果，Agent 在进入 Act 前写入分析摘要、决策摘要和时间戳，返回后以同一执行编号登记成功或失败。本地大屏按事件序号刷新，作品集公开回放一次类别映射诊断的检查、修复和反向复现，共六条事件。验证覆盖执行失败后重试，以及网页日志窗口独立滚动。<a href="https://github.com/NormanNeumann/VisionLabAgent/commit/f955f2ed7c34d9bb87ce2750cc4be641b1493419">Agent 提交</a> · <a href="./monitor/">监控与数据大屏</a></p>
+<h2 id="section-17">2026-12-11 · 本机工作台接入自有实验</h2>
+<p>从工作台新建任务时可直接导入真实配对 CSV。任务绑定原始文本摘要与实际种子，通过同一 Harness 执行比较和独立复算。可从任务目录跨会话恢复、查看逐种子证据，导出报告与原始输入。CLI 和网页共用任务、计分与复核路径。数据格式与使用入口见<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/README.md">项目首页</a>。</p>
+<h2 id="section-18">2026-12-10 · 路由纠正与逐图诊断</h2>
+<p>恢复产品推荐配置。Astra / Sol 临时测试独立保存在 routes.astra-sol.test.json，用户已有的 routes.local.json 使用原有映射。新增逐图诊断入口，在线计划的真实假设、事前预测、模型及调用 ID 与实际动作绑定。历史任务沿用原有展示逻辑。离线策略与应用外双模型试验的证据分别记录。<a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/street-diagnosis.md">诊断结果</a></p>
 <p>SQLite 继续服务个人离线回放与 Colab 采集，MySQL 用于多进程共享任务、配额和模型调用记录。低延迟的本地只读检查目前在短事务中完成。未来将较慢训练或远端推理接入 Worker 时，使用短事务认领任务与预留额度，事务外运行，最后幂等提交证据和结算。大文件保存于文件或对象存储，MySQL 存索引、内容摘要和关联键。</p>
-<h2 id="section-4">2026-12-10 · Module 2 下一阶段</h2>
+<h2 id="section-19">2026-12-10 · Module 2 下一阶段</h2>
 <p>基础测试采用 Astra / Sol 两种模型，复用同一 API 连接凭据。沿用 Astra 审查、严格研究和独立复核的预设，其余角色使用 Sol。当前 CLI 实际调用 clarify 和 research。其他角色的配置供后续实现使用，最终实验结论仍须由程序复算。</p>
 <p>核对<a href="https://github.com/NormanNeumann/single-image-segmentation-showcase/tree/44b976c68dbad504c02f9370a6618092a13ca75d/experiments">原始实验固定版本</a>后，确认已有三个种子的单图与多图编码器、两套配置对应的聚类中心、推理脚本、分区清单和逐图结果。确认集的 168 条配对记录覆盖 56 张图，41 张在所有种子上提升，1 张在所有种子上下降。图像 ADE_train_00018388 的逐图指标平均变化约为 −13.03 个百分点。该指标是当张图中存在的目标类别的平均 IoU，并非逐图天空 IoU。</p>
 <p>首个里程碑是让分析器按样本 ID 和种子检索反例，规划器在执行前登记竞争假设、预期结果与判断条件，再由独立计分工具返回逐图混淆矩阵。每次根据结果更新假设并记录对应证据。先用历史 CSV 和冻结权重复核，再用独立样本检查迁移。用相同模型、工具和预算对比固定顺序与动态选查，统计经复验的故障诊断率、无故障误报、无效动作和耗时。</p>
-<h2 id="section-5">2026-12-09 · 设计与首轮实现</h2>
+<h2 id="section-20">2026-12-09 · 设计与首轮实现</h2>
 <h3>01　实验基础设施</h3>
 <p><a href="https://github.com/NormanNeumann/VisionLabAgent/commit/82429a7660d6faec1e097db81bac44a8280baf18">82429a7</a>　引入 SQLAlchemy、SQLite 离线库、MySQL 服务配置与原 Monitor 写入器。24 条训练记录、90 条选型和 24 条历史评测共 138 条。重复导入应新增零行，同主键异值必须拒绝。采集器事件可按来源单独导入。</p>
 <h3>02　任务与执行边界</h3>
@@ -74,4 +783,4 @@
 <li>将当前显式字段确认与 CRISP 草拟、审查、版本差异展示串联。扩充未决假设的动态生成、独立复核与人工消融请求。</li>
 <li>在真实提供方接入前加入 API 金额预留和限额、租赁合同分摊、按模型的完整评测。外部检索、新代码隔离执行与正式 A/B 研究单独验收。</li>
 </ul>
-<footer><a href="./">← 产品立项</a><a href="product-plan.html">产品设计流大纲</a><a href="https://github.com/NormanNeumann/VisionLabAgent/blob/main/docs/development.md">仓库原文 ↗</a></footer></main></div></body></html>
+<footer><a href="./">← VisionLab 工作台</a><a href="product-plan.html">产品设计流大纲</a><a href="https://github.com/NormanNeumann/VisionLabAgent/blob/product/local-workbench/docs/development.md">仓库原文 ↗</a></footer></main></div></body></html>

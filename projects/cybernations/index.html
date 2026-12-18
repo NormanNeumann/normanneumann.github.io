@@ -2,10 +2,11 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23234ce8' d='M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z'/%3E%3C/svg%3E">
 <title>CyberNations · 多人桌游数字化｜Colin Wen</title>
 <meta name="description" content="ANU TechLauncher 团队项目。Godot 与 C# 客户端如何呈现六边形棋盘、对接 C++ 房间服务器，并用五个本地会话验证回合切换。">
-<link rel="stylesheet" href="../../portfolio-v2.css"><link rel="stylesheet" href="case.css">
-</head>
+<link rel="stylesheet" href="../../portfolio-v2.css?v=046"><link rel="stylesheet" href="case.css">
+<link rel="stylesheet" href="../../pager.css"></head>
 <body id="top">
 <header><a href="../../" class="brand"><svg class="logo" viewBox="0 0 36 36" fill="#234ce8" aria-hidden="true"><path d="M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z"/></svg>Colin Wen</a>
 <nav><a href="../../#work">← 作品集</a><a href="#docs">项目原文 ↓</a></nav></header>
@@ -114,7 +115,7 @@ RETURNING version;</pre>
 <p>验证脚本用 Python 和 SQLite 将一次业务写入简化为房间版本递增，从版本 41 开始。每组使用独立数据库，脚本同时断言最终版本、回执数量、待发事件数量和重放内容。</p>
 <div class="cases"><div><b>同一操作并发 16 次</b><span>1 次写入，15 次重放原回执</span><small>v42 · 1 份回执 · 1 条事件</small></div><div><b>不同操作竞争版本 41</b><span>1 次写入，15 次版本冲突</span><small>v42 · 1 份回执 · 1 条事件</small></div><div><b>提交成功后丢失响应</b><span>重试返回原结果，无额外写入</span><small>v42 · 1 份回执 · 1 条事件</small></div><div><b>写入后、提交前中断</b><span>状态与占位回滚，重试成功一次</span><small>v42 · 1 份回执 · 1 条事件</small></div><div><b>同一操作 ID 更换参数</b><span>拒绝第二次提交，保留首次结果</span><small>v42 · 1 份回执 · 1 条事件</small></div><div><b>版本 43 收到旧操作重试</b><span>返回版本 42 的回执，当前版本仍为 43</span><small>v43 · 2 份回执 · 2 条事件</small></div></div>
 <p class="scope">并发用例用屏障同时释放 16 个线程，每个请求独立连接。SQLite 通过 <code>BEGIN IMMEDIATE</code> 串行化写事务。结果验证本地事务语义，吞吐量与多实例网络表现需另行测量。</p>
-<div class="refs"><a href="https://github.com/NormanNeumann/normanneumann.github.io/blob/main/projects/cybernations/verify_idempotency.py">Python 验证脚本 ↗</a><a href="idempotency-results.json">六组结果 JSON ↗</a></div>
+<div class="refs"><a href="https://github.com/NormanNeumann/normanneumann.github.io/blob/main/projects/cybernations/verify_idempotency.py">Python 验证脚本 ↗</a><a href="idempotency-results.json">六组结果 JSON →</a></div>
 <details><summary>复现方法与设计参考</summary><p>用 Python 3.10 或更高版本运行 <code>python3 verify_idempotency.py</code>。脚本只依赖标准库，在临时目录中建库，断言通过后输出结果。</p>
 <div class="refs"><a href="https://www.sqlite.org/lang_transaction.html">SQLite 事务 ↗</a><a href="https://www.postgresql.org/docs/current/sql-insert.html">PostgreSQL 并发插入 ↗</a><a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS 退避与抖动 ↗</a><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">事务型 Outbox ↗</a></div></details>
 </section>
@@ -128,7 +129,7 @@ RETURNING version;</pre>
 <p id="explain">P2 提前提交，服务端保持 P1 行动。其余会话没有收到新的广播快照。</p></div>
 <figcaption>点击上方请求查看记录。界面编号从 P1 开始，原始数据中的玩家编号从 0 开始。本页只回放数据，不连接游戏服务器。</figcaption></figure>
 <p>越序操作没有改变当前行动者。随后五次有效跳过，其余四个会话每次都收到与发起方一致的控制器快照，共 20 次核对。最后一人跳过后，服务器从 Envision 切换到 Traverse。以上结果来自本地顺序请求和轮询测试，统计范围为服务端接口。</p>
-<div class="refs"><a href="room-trace.json">精简记录 JSON ↗</a><a href="https://github.com/NormanNeumann/normanneumann.github.io/blob/main/projects/cybernations/verify_room.py">复测脚本 ↗</a><a href="https://github.com/CyberNations01/Cybernation_Server/tree/78480b71c93bbd19b4c861b1cf83df20c85b63ce">服务端版本 · 78480b7 ↗</a></div>
+<div class="refs"><a href="room-trace.json">精简记录 JSON →</a><a href="https://github.com/NormanNeumann/normanneumann.github.io/blob/main/projects/cybernations/verify_room.py">复测脚本 ↗</a><a href="https://github.com/CyberNations01/Cybernation_Server/tree/78480b71c93bbd19b4c861b1cf83df20c85b63ce">服务端版本 · 78480b7 ↗</a></div>
 <details><summary>如何复核这组数据</summary><p>在独立环境检出上方服务器版本，将 <code>src/net/room-http-server.cpp</code> 中的监听地址和端口由 <code>0.0.0.0:8081</code> 改为 <code>127.0.0.1:18871</code>，同步修改启动提示。将脚本放在仓库根目录。复测没有改动游戏逻辑。在仓库根目录编译，使用 Python 3 运行下载的脚本。</p>
 <pre>make room-server
 python3 verify_room.py ./out/room-server 18871</pre>
@@ -152,8 +153,11 @@ python3 verify_room.py ./out/room-server 18871</pre>
 <a href="https://docs.google.com/document/d/1iXlCZOjghiu7QTCoB87aH5fheWYysRNM8v6egD77RyM/edit?tab=t.0#heading=h.9szeoxpgwrhw"><b>Handover Document ↗</b><span>查看 §4 的已交付功能、§5 的运行说明和 §6 的测试记录</span></a>
 <a href="https://sites.google.com/view/cybernations2025/whats-new"><b>What’s New ↗</b><span>对照 Web 演示、Godot 原型与后端的阶段成果</span></a>
 </div></section>
-</div></div></main>
-<footer><span>© 2026 Colin Wen</span><a href="#top">回到顶部 ↑</a></footer>
+</div></div><nav class="project-pager" aria-label="切换其他项目">
+<a class="pager-prev" href="../vision/"><small>上一个项目</small><strong>← 无监督建筑图像分割</strong></a>
+<a class="pager-next" href="../visionlab/"><small>下一个项目</small><strong>VisionLab Agent →</strong></a></nav>
+</main>
+<footer><span>© 2026 文振宇 · Colin Wen</span><a href="#top">回到顶部 ↑</a></footer>
 <script>
 const requests = [{"actor": 1, "before": 0, "after": 0, "phase": "ENVISION", "notified": 0, "round": 1}, {"actor": 0, "before": 0, "after": 1, "phase": "ENVISION", "notified": 4, "round": 1}, {"actor": 1, "before": 1, "after": 2, "phase": "ENVISION", "notified": 4, "round": 1}, {"actor": 2, "before": 2, "after": 3, "phase": "ENVISION", "notified": 4, "round": 1}, {"actor": 3, "before": 3, "after": 4, "phase": "ENVISION", "notified": 4, "round": 1}, {"actor": 4, "before": 4, "after": 0, "phase": "TRAVERSE", "notified": 4, "round": 1}];
 const buttons = [...document.querySelectorAll('#choices button')];

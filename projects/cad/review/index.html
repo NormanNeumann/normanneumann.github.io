@@ -1,7 +1,8 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23234ce8' d='M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z'/%3E%3C/svg%3E">
 <title>绘改工作台 · True-AutoCAD-BIM</title><link rel="stylesheet" href="style.css"></head>
 <body><header><div class="wrap line"><a class="brand" href="../"><svg viewBox="0 0 38 38" width="35" height="35" aria-hidden="true"><rect width="38" height="38" rx="7" fill="#d9562c"/><path d="M6 30L18 7H21L32 30H26L19.5 16L12 30ZM16 28L19.5 21L23 28Z" fill="white"/></svg>True-AutoCAD-BIM</a>
-<nav><a href="#board">需求与指令</a><a id="analysisLink" hidden href="#analysis">过程分析</a><a href="#method">数据与口径</a></nav><a href="../">返回项目 ↗</a></div></header>
+<nav><a href="#board">需求与指令</a><a id="analysisLink" hidden href="#analysis">过程分析</a><a href="#method">数据与口径</a></nav><a href="../">← 返回项目说明</a></div></header>
 <main class="wrap" id="board">
 <div class="line hero"><div><div class="eyebrow">DESIGN REVIEW　 /　 DXF</div><h1>图纸绘改工作台</h1><p>从一句需求生成操作清单，确认后预览图纸并导出副本。</p></div><a class="button" href="sample.zip" download>样本与原图 ↓</a></div>
 <section class="two intake">
@@ -44,6 +45,6 @@
 <p>对当前保留项可以标记漏改，对拟改项可以标记错改。每件只保留最近一次标记，纠正后标记计入已处理，撤销可恢复初始状态。单张图纸的待核项及未处理标记清空后允许导出。系统不判断实际交付结果。</p></details>
 <details><summary>验证边界与下一轮试验</summary><p>这批图纸包含预设的错误类型，判定规则与图纸构造假设相关。未覆盖普通 DWG、外部参照、嵌套图块与跨图索引变更。下一轮请使用脱敏真实图集，安排同一任务的交叉盲审，对比院内现有脚本并记录全部工时。关键豁免仍有误改时停止扩展。</p></details>
 </section>
-<footer class="line"><a href="../">← AutoCAD 绘改助手</a><a class="button" href="https://normanneumann.github.io/autocad-agent-plugin-market-research/#decision">市场调研与试点标准 ↗</a></footer>
+<footer class="line"><a href="../">← AutoCAD 绘改助手</a><a class="button" href="../../../autocad-agent-plugin-market-research/#decision">市场调研与试点标准 →</a></footer>
 </main><dialog id="modal"><h2>连接分析模型</h2><p>公开版提供离线统计和规则解读。在线解读仅在已配置模型的自托管工作台中可用。仅点击分析时发送汇总数字，不发送图纸。API 调用可能计费。</p><div class="line"><button onclick="this.closest('dialog').close()">关闭</button></div></dialog>
 <script src="data.js"></script><script src="commands.js"></script><script src="engine.js"></script><script src="app.js"></script></body></html>
