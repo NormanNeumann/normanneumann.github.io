@@ -36,9 +36,37 @@ dialog{max-width:min(560px,92vw);color:var(--fg);border:1px solid var(--line);bo
 @media print{button,nav{display:none!important}*{print-color-adjust:exact}.board{box-shadow:none}}
 .brand{text-decoration:none}.back,.onward a{color:var(--teal);font-size:14px;text-underline-offset:4px}
 .cases{margin:20px 0 0;display:flex;gap:6px;background:#e8efea;padding:5px;border-radius:12px}
-.cases button{flex:1;line-height:1.45;border-radius:8px;padding:10px 2px;font-weight:650;color:#4c655d}
-.cases [aria-pressed=true]{color:#fff;background:#095b4a;box-shadow:0 2px 5px #12382d20}
+.cases button{flex:1;line-height:1.45;border-radius:8px;padding:10px 2px;font-weight:650;color:#4c655d;transition:background-color 220ms cubic-bezier(.22,1,.36,1),color 180ms ease,box-shadow 220ms ease,transform 120ms ease}
+.cases button:active{transform:scale(.98)}
+.cases [aria-pressed=true]{color:#fff;background:#095b4a;box-shadow:0 4px 12px rgba(9,91,74,.22)}
 .cases span{font-size:12px;margin-left:10px;font-weight:450;opacity:.87}
+.step{transition:color 180ms ease,border-color 240ms cubic-bezier(.22,1,.36,1)}
+.primary,.soft{transition:background-color 180ms ease,border-color 180ms ease,transform 140ms cubic-bezier(.22,1,.36,1),box-shadow 200ms ease}
+.primary:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(8,99,79,.22)}
+.primary:active,.soft:active{transform:scale(.98)}
+.primary span{transition:transform 200ms cubic-bezier(.34,1.45,.64,1)}
+.primary:hover span{transform:translateX(4px)}
+.tag:before{animation:studioPulse 2.4s ease-in-out infinite}
+#stage > *,#story > *{animation:studioStageIn 300ms cubic-bezier(.22,1,.36,1) both}
+#story > :nth-child(2){animation-delay:40ms}
+#story > :nth-child(3){animation-delay:80ms}
+#story > :nth-child(4){animation-delay:120ms}
+#story > :nth-child(5){animation-delay:160ms}
+.digit{transition:transform 220ms cubic-bezier(.22,1,.36,1),border-color 180ms ease,box-shadow 220ms ease;animation:studioCardIn 320ms cubic-bezier(.22,1,.36,1) both}
+.digit:nth-child(2){animation-delay:55ms}
+.digit:nth-child(3){animation-delay:110ms}
+.digit:hover{transform:translateY(-3px);border-color:#78d7b2;box-shadow:0 10px 22px rgba(0,0,0,.22)}
+.track i{transform-origin:left center;animation:studioBarGrow 460ms cubic-bezier(.22,1,.36,1) both}
+.bar span{transform-origin:left center;animation:studioBarGrow 460ms cubic-bezier(.22,1,.36,1) both}
+.bar span:nth-child(2){animation-delay:70ms}
+.bar span:nth-child(3){animation-delay:140ms}
+.matrix{animation:studioStageIn 380ms cubic-bezier(.22,1,.36,1) both}
+dialog[open]{animation:studioDialogPop 240ms cubic-bezier(.22,1,.36,1) both}
+@keyframes studioStageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes studioCardIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes studioBarGrow{from{transform:scaleX(.08);opacity:.4}to{transform:scaleX(1);opacity:1}}
+@keyframes studioPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+@keyframes studioDialogPop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 .intro{padding:22px 0 13px}.onward{padding:20px 0;border-bottom:1px solid var(--line)}
 #moreInfo a{display:inline-block;margin:0 20px 20px 0}
 .options{flex-wrap:wrap;gap:6px 18px;margin-bottom:18px}
@@ -56,4 +84,4 @@ dialog{max-width:min(560px,92vw);color:var(--fg);border:1px solid var(--line);bo
 @media(max-width:780px){.cases span{display:block;margin:2px 0 0}.photo{margin:3px 0}.intro{padding:22px 0 12px}.data-row span{min-width:76px}.data-row b{min-width:69px;font-size:12px}.onward a{font-size:12px}}
 @media(max-width:560px){.version{display:none}header .row{gap:8px}header button,.back{font-size:12px}.cases button{font-size:13px}.cases span{font-size:11px}.cases{margin-top:12px}.onward{flex-wrap:wrap}.intro h1{font-size:clamp(24px,6.7vw,30px)}.intro .eyebrow{font-size:10px;letter-spacing:.2px}}
 @media(max-width:370px){.brand svg{display:none}.back{font-size:11px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
