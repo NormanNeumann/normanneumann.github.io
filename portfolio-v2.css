@@ -110,8 +110,8 @@ h1,h2,h3,p,figure{margin:0}p{color:var(--gray)}
 /* Project card hover & SVG micro-interactions */
 .project{display:flex;flex-direction:column;min-width:0;background:white;border:1px solid var(--line);border-radius:12px;padding:14px;transition:transform var(--dur-med) var(--ease-expo),box-shadow var(--dur-med) var(--ease-expo),border-color var(--dur-fast) var(--ease-expo)}
 .project:hover{color:inherit;box-shadow:var(--shadow-hover);transform:translateY(-4px);border-color:var(--blue)}
-.project h3 span{font-weight:400;display:inline-block;transition:transform var(--dur-fast) var(--ease-spring),color var(--dur-fast) ease}
-.project:hover h3 span{transform:translateX(4px);color:var(--blue)}
+.project h3 span{font-weight:400;font-size:15px;display:inline-block;transition:transform var(--dur-fast) var(--ease-spring),color var(--dur-fast) ease}
+.project:hover h3 span{transform:scale(1.14) rotate(-8deg)}
 .project .vl-bar{transition:transform var(--dur-med) var(--ease-expo)}
 .project .vl-bar-pos{transform-origin:195px 77px}
 .project .vl-bar-neg{transform-origin:195px 117px}

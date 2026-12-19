@@ -268,7 +268,7 @@ function chooseCase(){
  document.querySelector('h1').textContent=entry.title;
  document.querySelector('.eyebrow').textContent='实验回放　/　'+entry.label;
  document.querySelector('.intro p').textContent=entry.intro;
- $('nextCase').href='#'+next;$('nextCase').textContent='下一案例 · '+cases[next].label+' →';
+ $('nextCase').href='#'+next;$('nextCase').textContent='下一案例 · '+cases[next].label+' 🔗';
  for(const button of document.querySelectorAll('[data-case]')){
   button.setAttribute('aria-pressed',button.dataset.case===active);
   button.onclick=()=>{if(active!==button.dataset.case)linkTo(button.dataset.case)};

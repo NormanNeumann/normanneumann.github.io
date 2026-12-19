@@ -153,8 +153,8 @@ figure{padding:13px}table,small,.small,figcaption{font-size:9pt}th,td{padding:6p
 .doc-grid a{font-size:14px;padding:10px 12px;border-radius:6px;background:#ffffffa6}
 .tour-index{display:grid;gap:12px;min-width:0}
 .tour-index a{display:grid;gap:5px;border:1px solid #c2d5cb;border-radius:12px;padding:17px 44px 17px 22px;background:white;text-decoration:none;position:relative;transition:transform 240ms cubic-bezier(.22,1,.36,1),border-color 180ms ease,box-shadow 240ms cubic-bezier(.22,1,.36,1)}
-.tour-index a:after{position:absolute;right:19px;top:40%;content:'→';font-size:19px;transition:transform 220ms cubic-bezier(.34,1.45,.64,1)}
-.tour-index a:hover:after{transform:translateX(4px)}
+.tour-index a:after{position:absolute;right:19px;top:38%;content:'🔗';font-size:15px;transition:transform 220ms cubic-bezier(.34,1.45,.64,1)}
+.tour-index a:hover:after{transform:scale(1.14) rotate(-8deg)}
 .tour-index a:first-of-type{background:#113e38;color:white;border-color:#113e38}
 .tour-index a:first-of-type strong{color:#f3fff9}
 .tour-index a:first-of-type small{color:#a9e8cc}

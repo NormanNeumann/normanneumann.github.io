@@ -6,7 +6,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23234ce8' d='M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z'/%3E%3C/svg%3E">
 <title>VisionLab Agent · 可控研究工作台｜文振宇</title>
   <meta name="description" content="体验 VisionLab 的三次研究决策，核对真实验收结果，了解从任务书到复验的工程实现。">
-  <link rel="stylesheet" href="report.css?v=047">
+  <link rel="stylesheet" href="report.css?v=048">
 <link rel="stylesheet" href="../../pager.css"></head>
 <body id="top">
 <header>
@@ -24,7 +24,7 @@
      <a href="studio/#zxing"><b>99.55%</b>2,640 张合成图，零误读</a>
      <a href="development.html#p046"><b>233 + 27</b>Python 与 Node 测试</a>
     </div>
-    <div class="actions"><a href="studio/">体验轻量工作台 →</a><a href="https://github.com/NormanNeumann/VisionLabAgent/tree/product/local-workbench">GitHub 源码 ↗</a></div>
+    <div class="actions"><a href="studio/">体验轻量工作台 🔗</a><a href="https://github.com/NormanNeumann/VisionLabAgent/tree/product/local-workbench">GitHub 源码 🔗</a></div>
     <small>每个案例可自动播放 30 秒。数据来自真实实验，访客操作在浏览器内模拟。</small>
   </div>
   <section class="tour-index" aria-label="三个真实案例">
@@ -35,9 +35,9 @@
   </section>
 </div></div>
 <div class="doc-grid">
-<a href="product-plan.html">产品设计流大纲 →</a><a href="development.html">设计与开发日志 →</a>
-<a href="research/">模型选型与成本试算 →</a><a href="proposal-v0.5.html">早期立项与实验设计 →</a>
-<a href="monitor/">历史监控大屏 v0.1 →</a><a href="design-v0.2.html">工程设计 v0.2 →</a>
+<a href="product-plan.html">产品设计流大纲 🔗</a><a href="development.html">设计与开发日志 🔗</a>
+<a href="research/">模型选型与成本试算 🔗</a><a href="proposal-v0.5.html">早期立项与实验设计 🔗</a>
+<a href="monitor/">历史监控大屏 v0.1 🔗</a><a href="design-v0.2.html">工程设计 v0.2 🔗</a>
 </div>
 <div class="layout">
 <aside><div class="kicker">目录</div><nav aria-label="项目目录">
@@ -52,13 +52,13 @@
     <h2>总分提高了，天空却更容易认错</h2>
     <p>在 56 张单独留作验证的照片上，更换配置后，四类物体的平均识别得分提高了 <strong>9.90 个百分点</strong>，其中天空的得分下降了 <strong>9.96 个百分点</strong>。</p>
     <p>如果这项研究要求保住天空识别效果，换配置就需要更多依据。研究者接下来要找出哪些照片出了问题，再做一次对照，检查自己的解释是否成立。</p>
-    <figcaption>数据来自前期建筑分割研究，展示了用户面对的取舍。<a href="proposal-v0.5.html#case">查看原始对照与交互数据 →</a></figcaption>
+    <figcaption>数据来自前期建筑分割研究，展示了用户面对的取舍。<a href="proposal-v0.5.html#case">查看原始对照与交互数据 🔗</a></figcaption>
   </figure>
   <section id="system">
     <h2>一次运行经过哪些检查？</h2>
     <p><strong>任务书与预算。</strong>研究者先约定指标、可接受的退步和算力。主模型可以按授权委派给专家，每次调用都预留额度，项目改版后仍沿用同一本账。长文本、低返工情景下，先澄清再审查的费用测算比直接审查低 33.59%。这个估计取决于文本长度、回看率与单价，尚未用实际账单验证。</p>
     <p><strong>执行与复验。</strong>FastAPI 服务在本机独立进程中运行已审阅的适配器。开发集选型后冻结候选，半自动模式等待人工审批，再使用封存样本。工作台核对已登记的样本、源图和批次，批准修订也不能跳过检查。</p>
-    <p id="test"><strong>可复核的交付。</strong>SQLite 或 MySQL 保存版本、审计和账本。分类实验可以用外部标签表复算准确率和宏平均召回率。<a href="https://github.com/NormanNeumann/VisionLabAgent/actions/runs/50241128488">查看 v0.4.6 自动化验收 ↗</a></p>
+    <p id="test"><strong>可复核的交付。</strong>SQLite 或 MySQL 保存版本、审计和账本。分类实验可以用外部标签表复算准确率和宏平均召回率。<a href="https://github.com/NormanNeumann/VisionLabAgent/actions/runs/50241128488">查看 v0.4.6 自动化验收 🔗</a></p>
     <p>通用实验仍需可信适配器，读码案例只在已注册动作中选择。样本清单不能阻止不可信脚本读取文件，云端训练审批只做了模拟传输测试。</p>
   </section>
   <section id="problem">
@@ -76,13 +76,13 @@
   </section>
   <section id="delivery">
     <h2>当前能力与下一步目标</h2>
-    <p><strong>本机工作台。</strong>本机工作台可以导入同一批实验的两组成绩，逐项比较、独立复算，并导出报告和原始输入。监控页面可查看训练进度，也可以回看一次诊断中助手采取的行动和实际结果。<a href="monitor/">查看早期监控大屏 →</a></p>
+    <p><strong>本机工作台。</strong>本机工作台可以导入同一批实验的两组成绩，逐项比较、独立复算，并导出报告和原始输入。监控页面可查看训练进度，也可以回看一次诊断中助手采取的行动和实际结果。<a href="monitor/">查看早期监控大屏 🔗</a></p>
     <p><strong>下一步目标。</strong>让个人用户从自己的研究问题开始，在同一个工作台上提交课题、跟踪实验、按需介入，最后带走一份能复查的研究记录。记录里要说清发现了什么、结论在哪些情况下成立、如何重做，以及花了多少时间和费用。</p>
     <p>随着试点积累，团队计划用实验反馈和获准使用的历史记录改进助手选择下一步的方式。每次调整都要在预留课题上检验，看它是否更常选中能回答问题的实验。</p>
   </section>
   <section id="industry">
     <h2>工厂怎样用它减少漏检？</h2>
-    <p>一枚带划痕的螺钉通过了检查。质量工程师可以把报警门槛调低，但随之而来的问题是，每班要多复查多少合格品？VisionLab 的第一项工业课题，就是帮助工程师用样本查明漏检原因，算清每种改法的代价。选择质检也有产业依据：按 Mordor Intelligence 对 2025 年全球计算机视觉市场的收入估算，制造业是最大的终端行业，检测与质量保证是最大的应用。<a href="https://www.mordorintelligence.com/industry-reports/computer-vision-market">市场报告 ↗</a></p>
+    <p>一枚带划痕的螺钉通过了检查。质量工程师可以把报警门槛调低，但随之而来的问题是，每班要多复查多少合格品？VisionLab 的第一项工业课题，就是帮助工程师用样本查明漏检原因，算清每种改法的代价。选择质检也有产业依据：按 Mordor Intelligence 对 2025 年全球计算机视觉市场的收入估算，制造业是最大的终端行业，检测与质量保证是最大的应用。<a href="https://www.mordorintelligence.com/industry-reports/computer-vision-market">市场报告 🔗</a></p>
     <p>计划先用公开螺钉照片验证方法，再与工厂用获准使用的历史批次核对。离线结果达标后，在一个工位并行记录建议，由质检员照常判定放行。双方根据每班漏掉的缺陷数、额外复检量和检测耗时，决定是否扩大试用。当前已完成开源方案调研，本机复现与工厂试点均待开展。</p>
   </section>
   <section id="roadmap">
@@ -99,8 +99,8 @@
 <a class="pager-prev" href="../cybernations/"><small>上一个项目</small><strong>← CyberNations</strong></a>
 <a class="pager-next" href="../nanogpt/"><small>下一个项目</small><strong>五句故事生成器 →</strong></a></nav>
   <footer>
-    <div class="doc-entry"><a href="product-plan.html">产品设计流大纲 →</a><small>供资方技术人员与需求方核对功能、范围和验收条件</small></div>
-    <div class="doc-entry"><a href="development.html">设计与开发日志 →</a><small>供工程人员与项目团队查阅实现、测试和历次变更</small></div>
+    <div class="doc-entry"><a href="product-plan.html">产品设计流大纲 🔗</a><small>供资方技术人员与需求方核对功能、范围和验收条件</small></div>
+    <div class="doc-entry"><a href="development.html">设计与开发日志 🔗</a><small>供工程人员与项目团队查阅实现、测试和历次变更</small></div>
   </footer>
 </main></div>
 </body></html>
