@@ -268,7 +268,7 @@ function chooseCase(){
  document.querySelector('h1').textContent=entry.title;
  document.querySelector('.eyebrow').textContent='实验回放　/　'+entry.label;
  document.querySelector('.intro p').textContent=entry.intro;
- $('nextCase').href='#'+next;$('nextCase').textContent='下一案例 · '+cases[next].label+' 🔗';
+ $('nextCase').href='#'+next;$('nextCase').className='link-ref';$('nextCase').textContent='下一案例 · '+cases[next].label;
  for(const button of document.querySelectorAll('[data-case]')){
   button.setAttribute('aria-pressed',button.dataset.case===active);
   button.onclick=()=>{if(active!==button.dataset.case)linkTo(button.dataset.case)};
@@ -278,7 +278,7 @@ function chooseCase(){
  if(active!=='digits'){
   const top=node('div',null,'line');top.append(node('h2',entry.label),btn('关闭',()=>$('info').close(),'soft'));
   $('moreInfo').replaceChildren(top,node('p',entry.source));
-  for(const [name,url] of entry.links){const a=node('a',name);a.href=url;if(url.startsWith('https:')){a.target='_blank';a.rel='noopener'}$('moreInfo').append(a)}
+  for(const [name,url] of entry.links){const a=node('a',name,'link-ref');a.href=url;if(url.startsWith('https:')){a.target='_blank';a.rel='noopener'}$('moreInfo').append(a)}
  }
  resetCase();window.scrollTo(0,0);
 }

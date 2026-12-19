@@ -3,7 +3,7 @@ let worker,timer,paused=false,busy=false,local=[],remote=[],remoteID='',selected
 const ext=$('runs'), browserPanel=$('browser-controls'), remotePanel=$('remote-controls');
 const notebook=document.createElement('a');
 notebook.href='https://colab.research.google.com/github/NormanNeumann/normanneumann.github.io/blob/main/projects/visionlab/monitor/VisionLab_Colab.ipynb';
-notebook.textContent='在 Colab 中试用内联曲线 🔗';
+notebook.className='link-ref';notebook.textContent='在 Colab 中试用内联曲线';
 notebook.target='_blank';remotePanel.prepend(notebook);
 function show(which){
  if(page==='live')sync();

@@ -75,11 +75,11 @@ def render(source):
     html = f"""<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23234ce8' d='M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z'/%3E%3C/svg%3E">
-<title>{title} · VisionLab Agent</title><link rel="stylesheet" href="report.css?v=048"></head>
+<title>{title} · VisionLab Agent</title><link rel="stylesheet" href="report.css?v=049"></head>
 <body id="top"><header><a href="./">← 返回 VisionLab 详情页</a><span>VisionLab Agent</span></header>
 <div class="layout"><aside><div class="kicker">目录</div><nav aria-label="文档目录">{''.join(headings)}</nav></aside>
 <main class="doc-body"><h1>{title}</h1>{content}
-<footer><a href="./">← VisionLab 工作台</a><a href="{sibling}.html">{sibling_title}</a><a href="{REPO_DOCS}{source.name}">仓库原文 🔗</a></footer></main></div></body></html>
+<footer><a href="./">← VisionLab 工作台</a><a href="{sibling}.html">{sibling_title}</a><a class="link-ref" href="{REPO_DOCS}{source.name}">仓库原文</a></footer></main></div></body></html>
 """
     (SITE / READERS[source.name]).write_text(html, encoding="utf-8")
 

@@ -5,7 +5,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23234ce8' d='M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z'/%3E%3C/svg%3E">
 <title>CyberNations · 多人桌游数字化｜Colin Wen</title>
 <meta name="description" content="ANU TechLauncher 团队项目。Godot 与 C# 客户端如何呈现六边形棋盘、对接 C++ 房间服务器，并用五个本地会话验证回合切换。">
-<link rel="stylesheet" href="../../portfolio-v2.css?v=046"><link rel="stylesheet" href="case.css">
+<link rel="stylesheet" href="../../portfolio-v2.css?v=049"><link rel="stylesheet" href="case.css">
 <link rel="stylesheet" href="../../pager.css"></head>
 <body id="top">
 <header><a href="../../" class="brand"><svg class="logo" viewBox="0 0 36 36" fill="#234ce8" aria-hidden="true"><path d="M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z"/></svg>Colin Wen</a>
@@ -16,11 +16,11 @@
 <h1>CyberNations</h1><h2>从实体桌游到可试玩的数字原型</h2>
 <p>我负责 Godot 客户端的棋盘交互和房间联调。玩家悬停即可预览整条路线的收益，展开团队目标即可查看未满足的条件。团队还交付了连接同一套 C++ 服务的 Web 试玩版。</p>
 <div class="tags"><span>Godot 4.6.1</span><span>C#</span><span>HTTP / JSON</span><span>C++17 联调</span></div>
-<div class="actions"><a class="primary" href="https://sites.google.com/view/cybernations2025/home">团队主页 · Landing Page 🔗</a><a href="#retries">重复请求与幂等设计 ↓</a></div></div>
+<div class="actions"><a class="primary" href="https://sites.google.com/view/cybernations2025/home">团队主页 · Landing Page</a><a href="#retries">重复请求与幂等设计 ↓</a></div></div>
 <figure><a href="godot.png" aria-label="查看 Godot 原型全尺寸截图"><img src="godot.png" width="3024" height="1898" alt="Godot 原型界面，左侧为五位玩家，中间是六边形棋盘和路径，右侧为状态摘要，下方为资源轨道"></a>
-<figcaption>Godot 开发模式下的模拟棋盘　·　<a href="https://github.com/CyberNations01/Cybernations_Godot_Engine#readme">客户端仓库原图 🔗</a></figcaption></figure>
+<figcaption>Godot 开发模式下的模拟棋盘　·　<a href="https://github.com/CyberNations01/Cybernations_Godot_Engine#readme" class="link-ref">客户端仓库原图</a></figcaption></figure>
 </div>
-<div class="strip"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine"><small>01 / GODOT · C#</small>客户端仓库 🔗</a><a href="https://github.com/CyberNations01/Cybernation_Server"><small>02 / C++17</small>房间服务器仓库 🔗</a><a href="https://sites.google.com/view/cybernations2025/repo-docs"><small>03 / ANU TECHLAUNCHER</small>团队交付资料索引 🔗</a></div>
+<div class="strip"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine"><small>01 / GODOT · C#</small><span class="link-ref">客户端仓库</span></a><a href="https://github.com/CyberNations01/Cybernation_Server"><small>02 / C++17</small><span class="link-ref">房间服务器仓库</span></a><a href="https://sites.google.com/view/cybernations2025/repo-docs"><small>03 / ANU TECHLAUNCHER</small><span class="link-ref">团队交付资料索引</span></a></div>
 <div class="layout">
 <aside><a href="#brief">01　个人成果</a><a href="#board">02　棋盘与交互</a><a href="#protocol">03A　房间与轮询</a><a href="#retries">03B　重复请求与幂等</a><a href="#trace">04　五会话实测</a><a href="#delivery">05　团队交付</a><a href="#docs">06　项目原文</a></aside>
 <div class="body">
@@ -33,7 +33,7 @@
 <div><h3>房间接入与同步</h3><p>接通加入房间、开始游戏、提交操作和轮询更新。将房间快照转换为界面数据，让当前行动者、阶段与可用操作同步刷新。</p></div>
 <div><h3>独立调试与复用</h3><p>同一套界面可以接入本地模拟数据或真实房间服务。开发者可以生成测试棋盘、查看状态响应，单独检查路径提示和面板更新。</p></div>
 </div>
-<div class="refs"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/commit/46df39c85c121b2c01d5f6e18db821785bd58ae2">个人提交 · 团队目标与界面 🔗</a><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/commit/0c3cd161ba988b37cecf56189da53f538740b2d6">个人提交 · 棋盘渲染与开发说明 🔗</a></div>
+<div class="refs"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/commit/46df39c85c121b2c01d5f6e18db821785bd58ae2" class="link-ref">个人提交 · 团队目标与界面</a><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/commit/0c3cd161ba988b37cecf56189da53f538740b2d6" class="link-ref">个人提交 · 棋盘渲染与开发说明</a></div>
 </section>
 <section id="board"><div class="label">02　/　个人实现</div>
 <h2>鼠标指向一条边，怎样找到整条路线？</h2>
@@ -43,10 +43,10 @@
 <figcaption>棋盘更新时建立连通关系，鼠标移动时复用汇总结果。</figcaption></figure>
 <p>我在 <code>HiveBoardView</code> 中用并查集合并两种连接，一种是同一块地形内相通的两条边，另一种是相邻地块接壤的边。按连通分量汇总资源后，每条边都可以查到对应的总量。鼠标仍停在同一条边时，不再重复发送悬停事件。</p>
 <p>例如，一条路线带来 4 点技术资源，也让冲突值升到 3。此时资源上限是 25 − 3 = 22。假设玩家原有 20 点技术资源，面板会同时显示“沿途收益 +4”和“预计结算 22/22”。玩家在选路前就能看出，实际只能增加 2 点。</p>
-<div class="refs"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/application/presenters/MainUiPresenter.cs#L866-L901">收益预览代码 🔗</a><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/main/components/HiveBoardView.cs#L365-L459">查看连通计算 🔗</a><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/commit/aa6f294c1740035433bfe4e4bb7d15a659b84aac">个人提交 · aa6f294 🔗</a></div>
+<div class="refs"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/application/presenters/MainUiPresenter.cs#L866-L901" class="link-ref">收益预览代码</a><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/main/components/HiveBoardView.cs#L365-L459" class="link-ref">查看连通计算</a><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/commit/aa6f294c1740035433bfe4e4bb7d15a659b84aac" class="link-ref">个人提交 · aa6f294</a></div>
 <h3>在客户端即时校验标记分配</h3>
 <p>反馈标记弹窗里，玩家需要把标记分配到轨道、袋子和储备区。界面检查是否选中了轨道位置、三个去向是否都有标记，以及同一枚标记有没有被重复使用。组合无效时，确认按钮保持禁用并显示提示。</p>
-<div class="refs"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/Envision%20Phase/FeedbackTrackManipulationPopup.cs#L228-L287">弹窗校验 🔗</a></div>
+<div class="refs"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/Envision%20Phase/FeedbackTrackManipulationPopup.cs#L228-L287" class="link-ref">弹窗校验</a></div>
 </section>
 <section id="protocol"><div class="label">03A　/　系统协作</div>
 <h2>点击 Pass 后，谁决定下一位玩家？</h2>
@@ -67,7 +67,7 @@
 <figcaption>调度示例 · 750 毫秒从发起时算起。两个条件都满足后，在下一次轮询检查时发出请求。</figcaption>
 </figure>
 <p>只有初始化完成、会话有效、到达下次发送时间且没有请求在途时，网关才发起查询。发出前设置 <code>_messagePollInFlight</code>，在 <code>finally</code> 释放。请求抛出异常时，将下一次尝试推迟 3 秒。这样既限制正常频率，也避免慢请求堆积。</p>
-<div class="refs"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/commit/028a3b99c5dfb6faac5bb8c2b3de758ab6c1828c">个人提交 · 房间联调 🔗</a><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/application/gateway/CybernationRestGameGateway.cs#L127-L173">轮询逻辑 🔗</a><a href="https://github.com/CyberNations01/Cybernation_Server/blob/78480b71c93bbd19b4c861b1cf83df20c85b63ce/src/net/Room.cpp#L19-L36">房间分发 🔗</a><a href="https://github.com/CyberNations01/Cybernation_Server/blob/78480b71c93bbd19b4c861b1cf83df20c85b63ce/src/game/RoundController.cpp#L28-L56">回合判定 🔗</a></div>
+<div class="refs"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/commit/028a3b99c5dfb6faac5bb8c2b3de758ab6c1828c" class="link-ref">个人提交 · 房间联调</a><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/application/gateway/CybernationRestGameGateway.cs#L127-L173" class="link-ref">轮询逻辑</a><a href="https://github.com/CyberNations01/Cybernation_Server/blob/78480b71c93bbd19b4c861b1cf83df20c85b63ce/src/net/Room.cpp#L19-L36" class="link-ref">房间分发</a><a href="https://github.com/CyberNations01/Cybernation_Server/blob/78480b71c93bbd19b4c861b1cf83df20c85b63ce/src/game/RoundController.cpp#L28-L56" class="link-ref">回合判定</a></div>
 </section>
 <section id="retries"><div class="label">03B　/　接口设计与验证</div>
 <h2>一次操作发了两遍，怎样只结算一次？</h2>
@@ -75,7 +75,7 @@
 <h3>我在客户端预留了哪些扩展点？</h3>
 <p>我把消息封装、业务操作和 REST 传输分开。<code>PacketEnvelope</code> 中的 <code>msg_id</code> 标识单条消息，<code>req_id</code> 可关联原请求，<code>seq</code> 预留给序号。每次重新封包都会生成新的消息 ID，因此跨重试识别同一次操作，还需要一个稳定的业务标识。</p>
 <p>交付版 <code>POST /action</code> 的对接范围是会话、动作类型和参数。因此，我把消息关联与序号保留在客户端协议层，联调时用在途标记控制轮询，由服务端检查玩家身份、行动顺序和阶段。针对写操作的超时重试，我设计了一套网关与房间服务共同执行的幂等协议，并用独立实验验证了关键事务。</p>
-<div class="refs"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/commit/e0900a015a7907cb88b2e3db5f4dcdca9ccbdfbd">个人提交 · 通信框架 🔗</a><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/application/protocol/ProtocolPackets.cs#L3-L13">消息结构 🔗</a><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/application/protocol/GamePacketCodec.cs#L114-L136">封包逻辑 🔗</a><a href="https://github.com/CyberNations01/Cybernation_Server/blob/78480b71c93bbd19b4c861b1cf83df20c85b63ce/src/net/room-http-server.cpp#L210-L249">房间接口 🔗</a></div>
+<div class="refs"><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/commit/e0900a015a7907cb88b2e3db5f4dcdca9ccbdfbd" class="link-ref">个人提交 · 通信框架</a><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/application/protocol/ProtocolPackets.cs#L3-L13" class="link-ref">消息结构</a><a href="https://github.com/CyberNations01/Cybernations_Godot_Engine/blob/c7a97f8975f6505c0da52b9d1bcc8004a90e1b1e/scripts/application/protocol/GamePacketCodec.cs#L114-L136" class="link-ref">封包逻辑</a><a href="https://github.com/CyberNations01/Cybernation_Server/blob/78480b71c93bbd19b4c861b1cf83df20c85b63ce/src/net/room-http-server.cpp#L210-L249" class="link-ref">房间接口</a></div>
 <h3>设计方案　/　区分消息、操作和状态版本</h3>
 <figure class="command"><small>POST /action　·　协议示例</small>
 <pre>Idempotency-Key: op-7fa2
@@ -115,9 +115,9 @@ RETURNING version;</pre>
 <p>验证脚本用 Python 和 SQLite 将一次业务写入简化为房间版本递增，从版本 41 开始。每组使用独立数据库，脚本同时断言最终版本、回执数量、待发事件数量和重放内容。</p>
 <div class="cases"><div><b>同一操作并发 16 次</b><span>1 次写入，15 次重放原回执</span><small>v42 · 1 份回执 · 1 条事件</small></div><div><b>不同操作竞争版本 41</b><span>1 次写入，15 次版本冲突</span><small>v42 · 1 份回执 · 1 条事件</small></div><div><b>提交成功后丢失响应</b><span>重试返回原结果，无额外写入</span><small>v42 · 1 份回执 · 1 条事件</small></div><div><b>写入后、提交前中断</b><span>状态与占位回滚，重试成功一次</span><small>v42 · 1 份回执 · 1 条事件</small></div><div><b>同一操作 ID 更换参数</b><span>拒绝第二次提交，保留首次结果</span><small>v42 · 1 份回执 · 1 条事件</small></div><div><b>版本 43 收到旧操作重试</b><span>返回版本 42 的回执，当前版本仍为 43</span><small>v43 · 2 份回执 · 2 条事件</small></div></div>
 <p class="scope">并发用例用屏障同时释放 16 个线程，每个请求独立连接。SQLite 通过 <code>BEGIN IMMEDIATE</code> 串行化写事务。结果验证本地事务语义，吞吐量与多实例网络表现需另行测量。</p>
-<div class="refs"><a href="https://github.com/NormanNeumann/normanneumann.github.io/blob/main/projects/cybernations/verify_idempotency.py">Python 验证脚本 🔗</a><a href="idempotency-results.json">六组结果 JSON 🔗</a></div>
+<div class="refs"><a href="https://github.com/NormanNeumann/normanneumann.github.io/blob/main/projects/cybernations/verify_idempotency.py" class="link-ref">Python 验证脚本</a><a href="idempotency-results.json" class="link-ref">六组结果 JSON</a></div>
 <details><summary>复现方法与设计参考</summary><p>用 Python 3.10 或更高版本运行 <code>python3 verify_idempotency.py</code>。脚本只依赖标准库，在临时目录中建库，断言通过后输出结果。</p>
-<div class="refs"><a href="https://www.sqlite.org/lang_transaction.html">SQLite 事务 🔗</a><a href="https://www.postgresql.org/docs/current/sql-insert.html">PostgreSQL 并发插入 🔗</a><a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/">AWS 退避与抖动 🔗</a><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html">事务型 Outbox 🔗</a></div></details>
+<div class="refs"><a href="https://www.sqlite.org/lang_transaction.html" class="link-ref">SQLite 事务</a><a href="https://www.postgresql.org/docs/current/sql-insert.html" class="link-ref">PostgreSQL 并发插入</a><a href="https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/" class="link-ref">AWS 退避与抖动</a><a href="https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html" class="link-ref">事务型 Outbox</a></div></details>
 </section>
 <section id="trace"><div class="label">04　/　交付后复测　·　2026.12.08</div>
 <h2>五个会话完成轮转，20 次快照核对全部一致</h2>
@@ -129,7 +129,7 @@ RETURNING version;</pre>
 <p id="explain">P2 提前提交，服务端保持 P1 行动。其余会话没有收到新的广播快照。</p></div>
 <figcaption>点击上方请求查看记录。界面编号从 P1 开始，原始数据中的玩家编号从 0 开始。本页只回放数据，不连接游戏服务器。</figcaption></figure>
 <p>越序操作没有改变当前行动者。随后五次有效跳过，其余四个会话每次都收到与发起方一致的控制器快照，共 20 次核对。最后一人跳过后，服务器从 Envision 切换到 Traverse。以上结果来自本地顺序请求和轮询测试，统计范围为服务端接口。</p>
-<div class="refs"><a href="room-trace.json">精简记录 JSON 🔗</a><a href="https://github.com/NormanNeumann/normanneumann.github.io/blob/main/projects/cybernations/verify_room.py">复测脚本 🔗</a><a href="https://github.com/CyberNations01/Cybernation_Server/tree/78480b71c93bbd19b4c861b1cf83df20c85b63ce">服务端版本 · 78480b7 🔗</a></div>
+<div class="refs"><a href="room-trace.json" class="link-ref">精简记录 JSON</a><a href="https://github.com/NormanNeumann/normanneumann.github.io/blob/main/projects/cybernations/verify_room.py" class="link-ref">复测脚本</a><a href="https://github.com/CyberNations01/Cybernation_Server/tree/78480b71c93bbd19b4c861b1cf83df20c85b63ce" class="link-ref">服务端版本 · 78480b7</a></div>
 <details><summary>如何复核这组数据</summary><p>在独立环境检出上方服务器版本，将 <code>src/net/room-http-server.cpp</code> 中的监听地址和端口由 <code>0.0.0.0:8081</code> 改为 <code>127.0.0.1:18871</code>，同步修改启动提示。将脚本放在仓库根目录。复测没有改动游戏逻辑。在仓库根目录编译，使用 Python 3 运行下载的脚本。</p>
 <pre>make room-server
 python3 verify_room.py ./out/room-server 18871</pre>
@@ -144,14 +144,14 @@ python3 verify_room.py ./out/room-server 18871</pre>
 <div><h3>规则仿真与分析</h3><p>团队用独立的 Java 仿真工具运行规则实验，导出 JSON，再用 Python 分析反馈标记的变化和棋盘终态分布。</p></div>
 <div><h3>可复用的交付资料</h3><p>团队整理了四个仓库的用途、启动步骤、测试记录和开发路线。后续团队可以按需启动房间服务、客户端或仿真环境。</p></div>
 </div>
-<div class="refs"><a href="https://sites.google.com/view/cybernations2025/whats-new">查看阶段演示 🔗</a><a href="https://sites.google.com/view/cybernations2025/repo-docs">四个仓库与交付文档 🔗</a></div>
+<div class="refs"><a href="https://sites.google.com/view/cybernations2025/whats-new" class="link-ref">查看阶段演示</a><a href="https://sites.google.com/view/cybernations2025/repo-docs" class="link-ref">四个仓库与交付文档</a></div>
 </section>
 <section id="docs"><div class="label">06　/　团队公开原文</div><h2>从最初计划到最终交接</h2>
 <div class="docs">
-<a href="https://sites.google.com/view/cybernations2025/home"><b>Landing Page 🔗</b><span>团队主页、项目介绍视频与教育目标</span></a>
-<a href="https://docs.google.com/document/d/1XSGggPSf9VKBMwe39Z9Qy_lyzrYnLmL734lxMjlBh3M/edit?tab=t.0#heading=h.nozqtn8svdwk"><b>Statement of Work 🔗</b><span>查看 §7–8 的原型目标、迭代计划与交付范围</span></a>
-<a href="https://docs.google.com/document/d/1iXlCZOjghiu7QTCoB87aH5fheWYysRNM8v6egD77RyM/edit?tab=t.0#heading=h.9szeoxpgwrhw"><b>Handover Document 🔗</b><span>查看 §4 的已交付功能、§5 的运行说明和 §6 的测试记录</span></a>
-<a href="https://sites.google.com/view/cybernations2025/whats-new"><b>What’s New 🔗</b><span>对照 Web 演示、Godot 原型与后端的阶段成果</span></a>
+<a href="https://sites.google.com/view/cybernations2025/home"><b class="link-ref">Landing Page</b><span>团队主页、项目介绍视频与教育目标</span></a>
+<a href="https://docs.google.com/document/d/1XSGggPSf9VKBMwe39Z9Qy_lyzrYnLmL734lxMjlBh3M/edit?tab=t.0#heading=h.nozqtn8svdwk"><b class="link-ref">Statement of Work</b><span>查看 §7–8 的原型目标、迭代计划与交付范围</span></a>
+<a href="https://docs.google.com/document/d/1iXlCZOjghiu7QTCoB87aH5fheWYysRNM8v6egD77RyM/edit?tab=t.0#heading=h.9szeoxpgwrhw"><b class="link-ref">Handover Document</b><span>查看 §4 的已交付功能、§5 的运行说明和 §6 的测试记录</span></a>
+<a href="https://sites.google.com/view/cybernations2025/whats-new"><b class="link-ref">What’s New</b><span>对照 Web 演示、Godot 原型与后端的阶段成果</span></a>
 </div></section>
 </div></div><nav class="project-pager" aria-label="切换其他项目">
 <a class="pager-prev" href="../vision/"><small>上一个项目</small><strong>← 无监督建筑图像分割</strong></a>

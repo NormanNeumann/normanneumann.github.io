@@ -107,11 +107,13 @@ h1,h2,h3,p,figure{margin:0}p{color:var(--gray)}
 .hero-svg .kpi-card:hover rect{stroke:#67b4a2;fill:#1a413e}
 #hero-status{transition:opacity var(--dur-fast) ease}
 
+/* 统一单色矢量线性链接图标（用于正文、图注与表格感链接，严格置于文字最前方） */
+.link-ref::before{content:"";display:inline-block;width:.92em;height:.92em;margin-right:.36em;vertical-align:-.14em;flex:none;background-color:currentColor;opacity:.78;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/svg%3E") no-repeat center/contain;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71'/%3E%3Cpath d='M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71'/%3E%3C/svg%3E") no-repeat center/contain;transition:opacity var(--dur-fast) ease,transform var(--dur-fast) var(--ease-spring)}
+.link-ref:hover::before{opacity:1;transform:scale(1.08)}
+
 /* Project card hover & SVG micro-interactions */
 .project{display:flex;flex-direction:column;min-width:0;background:white;border:1px solid var(--line);border-radius:12px;padding:14px;transition:transform var(--dur-med) var(--ease-expo),box-shadow var(--dur-med) var(--ease-expo),border-color var(--dur-fast) var(--ease-expo)}
 .project:hover{color:inherit;box-shadow:var(--shadow-hover);transform:translateY(-4px);border-color:var(--blue)}
-.project h3 span{font-weight:400;font-size:15px;display:inline-block;transition:transform var(--dur-fast) var(--ease-spring),color var(--dur-fast) ease}
-.project:hover h3 span{transform:scale(1.14) rotate(-8deg)}
 .project .vl-bar{transition:transform var(--dur-med) var(--ease-expo)}
 .project .vl-bar-pos{transform-origin:195px 77px}
 .project .vl-bar-neg{transform-origin:195px 117px}

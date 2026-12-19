@@ -6,7 +6,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Cpath fill='%23234ce8' d='M0 9 18 0 36 9 18 18Z M0 15 6 12 18 18 30 12 36 15 18 24Z M0 22 6 19 18 25 30 19 36 22 18 31Z'/%3E%3C/svg%3E">
 <title>VisionLab Agent · 早期立项与实验设计｜Colin Wen</title>
 <meta name="description" content="从建筑分割的 30 组配置出发，设计多模型调度与新手诊断两组实验。交互试算合格交付成本、排查耗时和最坏顺序下的提速空间。">
-<link rel="stylesheet" href="report.css?v=046">
+<link rel="stylesheet" href="report.css?v=049">
 <script src="report.js" defer></script>
 <script src="trials.js" defer></script>
 </head>
@@ -16,11 +16,11 @@
 <div><div class="kicker">早期立项与实验设计　/　存档　　V0.5　·　2026.12.08</div>
 <h1>VisionLab Agent</h1><div class="subtitle">面向计算机视觉的自主科研助手</div>
 <p>从一次建筑分割实验出发，我们希望研究者可以带着仓库、数据和开放问题，让 Agent 自主诊断、开展实验并复验。本页介绍立项背景和产品功能展望。后续开发与验收以《产品设计流大纲》为依据。</p>
-<div class="project-entry"><div class="actions"><a href="monitor/" aria-describedby="monitor-caption">监控与数据大屏 🔗</a></div>
+<div class="project-entry"><div class="actions"><a href="monitor/" aria-describedby="monitor-caption">监控与数据大屏</a></div>
 <small id="monitor-caption">产品界面的一部分，用于实时展示、监控训练进度和数据分析及可视化，实时展示当前步骤决策</small></div>
 <div class="doc-entry"><a href="product-plan.html" aria-describedby="plan-caption">产品设计流大纲</a><small id="plan-caption">服务对象，需求，解决方案，决策边界，性能及交付边界，验收方案，预计迭代改进方案</small></div>
 <div class="doc-entry"><a href="design-v0.2.html">早期设计与开发日志</a><small>v0.2 · 早期设计思路与实施方法</small></div>
-<div class="project-resources"><a href="research/">模型选型调研</a><a href="https://github.com/NormanNeumann/VisionLabAgent">VisionLab Agent 的 GitHub 仓库 🔗</a></div></div>
+<div class="project-resources"><a href="research/">模型选型调研</a><a href="https://github.com/NormanNeumann/VisionLabAgent" class="link-ref">VisionLab Agent 的 GitHub 仓库</a></div></div>
 <figure class="coverplot">
 <div class="kicker">图 01　/　前期分割实验　·　8/8 相对 4/4</div>
 <h3>平均分都在提高，天空得分却反向变化</h3>
@@ -97,7 +97,7 @@
 <tbody id="seeds"></tbody></table>
 <p>三个种子均有方向反转，种子 1 的降幅尤其大。同一数据集上的多次运行不能替代独立抽样。要估计图像差异带来的不确定性，需保留逐图混淆矩阵，在各组内对两种配置配对重采样，再重算汇总 IoU。</p></details>
 <noscript>启用 JavaScript 可切换验收规则、查看每组配置。原始记录可在第八节下载。</noscript>
-<div class="links"><a href="../vision/?from=visionlab">阅读分割项目 🔗</a><a href="selection_by_seed.csv" download>选型记录 ↓</a><a href="confirmation.csv" download>确认记录 ↓</a></div></section>
+<div class="links"><a href="../vision/?from=visionlab" class="link-ref">阅读分割项目</a><a href="selection_by_seed.csv" download>选型记录 ↓</a><a href="confirmation.csv" download>确认记录 ↓</a></div></section>
 <section id="solution"><div class="kicker">03　/　产品方案</div>
 <h2>把目标写成可以被实验推翻的判断</h2>
 <blockquote>“在不重新训练编码器的条件下，提高建筑 IoU，天空 IoU 最多下降两个百分点。请解释两个数据集上的差异，并交付可复跑的实验。”<small>示例任务　/　约束由研究者设定</small></blockquote>
@@ -225,11 +225,11 @@
 <section id="sources"><div class="kicker">08　/　资料索引</div>
 <h2>数据、方法与参考项目</h2>
 <p>分割数据固定于 <a href="https://github.com/NormanNeumann/single-image-segmentation-showcase/tree/44b976c68dbad504c02f9370a6618092a13ca75d">single-image-segmentation-showcase · 44b976c</a>。选型集包含 30 组配置 × 3 个种子，确认集仅摘录多图编码器的两组配置 × 3 个种子。先按每次运行汇总像素计算 IoU，再取种子均值。</p>
-<div class="links"><a href="selection_by_seed.csv" download>选型集 · 90 条 CSV ↓</a><a href="confirmation.csv" download>确认集 · 6 条 CSV ↓</a><a href="https://github.com/NormanNeumann/single-image-segmentation-showcase/blob/44b976c68dbad504c02f9370a6618092a13ca75d/experiments/rerank_k.py">评估代码 🔗</a><a href="https://github.com/NormanNeumann/single-image-segmentation-showcase/blob/44b976c68dbad504c02f9370a6618092a13ca75d/experiments/k_results/confirmation.csv">原始确认表 🔗</a></div>
+<div class="links"><a href="selection_by_seed.csv" download>选型集 · 90 条 CSV ↓</a><a href="confirmation.csv" download>确认集 · 6 条 CSV ↓</a><a href="https://github.com/NormanNeumann/single-image-segmentation-showcase/blob/44b976c68dbad504c02f9370a6618092a13ca75d/experiments/rerank_k.py" class="link-ref">评估代码</a><a href="https://github.com/NormanNeumann/single-image-segmentation-showcase/blob/44b976c68dbad504c02f9370a6618092a13ca75d/experiments/k_results/confirmation.csv" class="link-ref">原始确认表</a></div>
 <ul class="refs">
-<li><a href="https://www.anthropic.com/research/claude-black-hole-physics">Anthropic · Claude Fable 5.2 物理研究案例 🔗</a>　借鉴以已知结果检查方法、再独立复核关键结论的做法。</li>
-<li><a href="https://github.com/QwenLM/Qwen-Agent">Qwen-Agent 🔗</a>　参考自定义工具接口和模型调用方式。</li>
-<li><a href="https://github.com/Alibaba-NLP/DeepResearch/blob/main/WebAgent/WebResearcher/README.md">通义 · WebResearcher 🔗</a>　借鉴滚动更新的研究报告，原始证据另外保存。</li>
-<li><a href="https://github.com/SakanaAI/AI-Scientist-v2">Sakana AI · The AI Scientist-v2 🔗</a>　参考分阶段实验搜索、消融与重复验证。<a href="https://pub.sakana.ai/ai-scientist-v2/paper/paper.pdf">论文 PDF 🔗</a></li>
+<li><a href="https://www.anthropic.com/research/claude-black-hole-physics" class="link-ref">Anthropic · Claude Fable 5.2 物理研究案例</a>　借鉴以已知结果检查方法、再独立复核关键结论的做法。</li>
+<li><a href="https://github.com/QwenLM/Qwen-Agent" class="link-ref">Qwen-Agent</a>　参考自定义工具接口和模型调用方式。</li>
+<li><a href="https://github.com/Alibaba-NLP/DeepResearch/blob/main/WebAgent/WebResearcher/README.md" class="link-ref">通义 · WebResearcher</a>　借鉴滚动更新的研究报告，原始证据另外保存。</li>
+<li><a href="https://github.com/SakanaAI/AI-Scientist-v2" class="link-ref">Sakana AI · The AI Scientist-v2</a>　参考分阶段实验搜索、消融与重复验证。<a href="https://pub.sakana.ai/ai-scientist-v2/paper/paper.pdf" class="link-ref">论文 PDF</a></li>
 </ul><p class="small">以上为方案参考。实际采用的依赖、版本和许可证将在实现仓库中单列。</p></section>
 <footer><a href="../../#work">← 返回作品集</a><a href="#top">回到顶部 ↑</a></footer></main></div></body></html>
